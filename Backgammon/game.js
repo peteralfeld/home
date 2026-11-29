@@ -179,6 +179,7 @@ class BackgammonGame {
     // Set when the game ends because a doubling offer was declined; forces the win
     // to score as a single (cube value), not a gammon/backgammon.
     this.winByDecline = false;
+    this.winBySurrender = false;
 
     // Doubling cube state
     this.doublingCubeValue = 1;
@@ -232,6 +233,7 @@ class BackgammonGame {
     this.hasRolled = false;
     this.winner = null;
     this.winByDecline = false;
+    this.winBySurrender = false;
     this.doublingCubeValue = 1;
     this.doublingCubeOwner = null;
     this.turnHistory = [];
@@ -971,6 +973,16 @@ rollDice(d1 = null, d2 = null) {
     // never a gammon/backgammon, even though the loser has borne off nothing and
     // still has checkers all over the board. Flag it so scoring skips the multiplier.
     this.winByDecline = true;
+  }
+
+  /**
+   * The player on roll surrendered and the opponent accepted (11/29): the opponent wins a
+   * plain single at the current cube value, like a declined double — no gammon/backgammon,
+   * whatever the board shows. Human players only; the AI never offers or answers one.
+   */
+  surrender(loser) {
+    this.winner = loser === 1 ? 2 : 1;
+    this.winBySurrender = true;
   }
 
   /** Names of all available AI personalities (used to populate the player menus). */

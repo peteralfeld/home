@@ -185,11 +185,11 @@ Figure 2 shows an image of the control column.  Each row of that column is expla
     <a class="cc-circle cc-hotspot" style="top:4.92%  " href="#CC2"  title="Row 2: Documentation link">2</a>
     <a class="cc-circle cc-hotspot" style="top:7.46%  " href="#CC3"  title="Row 3: HOST / CODE / JOIN / LEAVE">3</a>
     <a class="cc-circle cc-hotspot" style="top:10.08% " href="#CC4"  title="Row 4: Network status line">4</a>
-    <a class="cc-circle cc-hotspot" style="top:13.28% " href="#CC5"  title="Row 5: START / STOP / NEW GAME / DUPLO / RESET">5</a>
+    <a class="cc-circle cc-hotspot" style="top:13.28% " href="#CC5"  title="Row 5: START / STOP / NEW / DUPLO / RESET / VIEW">5</a>
     <a class="cc-circle cc-hotspot" style="top:17.59% " href="#CC6"  title="Row 6: White player (WP) setup">6</a>
     <a class="cc-circle cc-hotspot" style="top:20.83% " href="#CC7"  title="Row 7: Red player (RP) setup">7</a>
     <a class="cc-circle cc-hotspot" style="top:27.93% " href="#CC8"  title="Row 8: Message / instruction box">8</a>
-    <a class="cc-circle cc-hotspot" style="top:36.02% " href="#CC9"  title="Row 9: Dice, UNDO, doubling cube, VIEW">9</a>
+    <a class="cc-circle cc-hotspot" style="top:36.02% " href="#CC9"  title="Row 9: Dice, UNDO, doubling cube, SURRENDER">9</a>
     <a class="cc-circle cc-hotspot" style="top:46.58% " href="#CC10" title="Row 10: Move-history table">10</a>
     <a class="cc-circle cc-hotspot" style="top:54.95% " href="#CC11" title="Row 11: Time-travel navigation">11</a>
     <a class="cc-circle cc-hotspot" style="top:59.00% " href="#CC12" title="Row 12: Examine row (EX/CB/CT/IN/MOV/PLAY)">12</a>
@@ -229,7 +229,7 @@ This line just provides a clickable link to this manual page.
 <OL>
   <LI>As host click on the button labeled <e>HOST</e>.    A code (usually a three digit integer) will appear in the text field labeled <e>CODE</e>.  Communicate that code to the guest.</LI>
   <LI>As guest enter the code into your CODE text field, by clicking on the word CODE and typing the code for your game session.   The word CODE will disappear in the process. Establish the connection by pressing the <e>enter</e> key, or by clicking on the button labeled <e>JOIN</e>.  Once the connection is established a notification will appear in row 4.</LI>
-  <LI>As host click on <e>START</e> (in row 5) and then click on the playing dice in row 9 to determine who starts the game.  If you have already played a game, and you want to play another, as host click on <e>NEW GAME</e> in row 5.</LI>
+  <LI>As host click on <e>START</e> (in row 5) and then click on the playing dice in row 9 to determine who starts the game.  If you have already played a game, and you want to play another, as host click on <e>NEW</e> in row 5.</LI>
   <LI>The two of you can then play a game as described below.</LI>
 <LI> The <e>LEAVE</e> button severs the network connection.   It does not reload the page or reset the board; it simply disconnects you from your opponent. Either player can leave and continue on their own computer.</LI>
 
@@ -245,14 +245,25 @@ When this line is green you can play over the network.  It will also notify you 
 <!-- Row 4: Network status line -->
 
 <h2 id="CC5" class="cc-target"><a class="cc-circle cc-badge" href="#ccfig" title="Back to the figure">5</a>3.5. Game Control</h2>
-<!-- Row 5: START / STOP / NEW GAME / DUPLO / RESET -->
+<!-- Row 5: START / STOP / NEW / DUPLO / RESET / VIEW selector -->
 
 
 
 
 
 
-<p> These buttons control the flow of a game.  <e>START</e> begins a game.  <e>STOP</e> pauses a game in progress at the position currently on the board; it resets nothing.  While a game is paused &mdash; after <e>STOP</e>, or after you have traveled back in the move list of row 10 &mdash; the START button reads <e>RESUME</e>, and pressing it continues the game from the position on the board: an AI on roll picks up where it left off, and a human on roll gets the dice rolled (after a jump back in the move list that is the roll recorded at that point of the game).   The status field in row 8 says who is on roll and which button to press.  <e>NEW GAME</e> ends the current game and immediately begins the next one: the board returns to the starting position and the player who did <e>not</e> open the previous game opens this one.  The scores in rows 6 and 7 are carried over rather than cleared &mdash; use <e>Z</e> or <e>START</e> to zero them.  (If the previous game was launched from a position you set up by hand in examination mode, NEW GAME instead reproduces that same position, the same opening player and the same opening dice.)  <e>RESET</e> reloads the game page and thereby returns all settings to their defaults.
+<p> These buttons control the flow of a game.  <e>START</e> begins a game.  <e>STOP</e> pauses a game in progress at the position currently on the board; it resets nothing.  While a game is paused &mdash; after <e>STOP</e>, or after you have traveled back in the move list of row 10 &mdash; the START button reads <e>RESUME</e>, and pressing it continues the game from the position on the board: an AI on roll picks up where it left off, and a human on roll gets the dice rolled (after a jump back in the move list that is the roll recorded at that point of the game).   The status field in row 8 says who is on roll and which button to press.  <e>NEW</e> ends the current game and immediately begins the next one: the board returns to the starting position and the player who did <e>not</e> open the previous game opens this one.  The scores in rows 6 and 7 are carried over rather than cleared &mdash; use <e>Z</e> or <e>START</e> to zero them.  (If the previous game was launched from a position you set up by hand in examination mode, NEW instead reproduces that same position, the same opening player and the same opening dice.)  <e>RESET</e> reloads the game page and thereby returns all settings to their defaults.
+
+<p> To the right of <e>RESET</e> is <e>the View Menu</e>, labeled <e>V:</e>.  It lets you choose the orientation of the game board on your screen.   There are five options:
+  <ol>
+    <li><e>White.</e>  White's home board is on the bottom right.   This is the view shown in Figure 1, and the view White would have when viewing a physical board.</li>
+    <li><e>Red.</e> Similarly, the view Red would have.  Red's home board is in the bottom left quadrant. </li>
+    <li><e>Home.</e> This is one view a spectator might have.  The home boards are at the bottom of the screen.</li>
+    <li><e>Outer.</e> The view a spectator on the other side of the board would have.   The outer boards are at the bottom of the screen.</li>
+    <li><e>Magriel.</e> A view that is consistent with the diagrams in Magriel's book, with White corresponding to X and Red corresponding to O.   It can be obtained by reflecting the White view across the bar, or the Red view across the horizontal axis. </li>
+    </ol>
+   The <e>default view</e> is White, except that
+   when playing a networked game the default view of  the guest is Red.
 
 <p> <e>STOP</e> does double duty: when a tournament, a competition, an evolution or a training run is under
 way it stops that instead, since there is no interactive game underneath to pause.   Whatever had been played
@@ -268,7 +279,7 @@ of the planned matches were actually played, and a stopped training run saves an
 <h2 id="CC6" class="cc-target"><a class="cc-circle cc-badge" href="#ccfig" title="Back to the figure">6</a>&nbsp;<a id="CC7" class="cc-circle cc-badge" href="#ccfig" title="Back to the figure" style="scroll-margin-top:12px">7</a>3.6 &ndash; 3.7. Player Selection</h2>
 <!-- Rows 6 & 7: WP (White player) and RP (Red player) setup — brain, score, Z reset, depth (described together) -->
 Here you can select  the players, the white player in row 6, and the red player in row 7.
- The options offered in the first menu in those rows are either <e>Human</e> (the default) or any one of nineteen <e>AI</e> players: nine <e>linear AIs</e> and ten <e>nets</e> (the two kinds are described <a href="#sec-types">below</a>), each group ranked by decreasing performance. A detailed description of how these AIs work is <a href="AIs.html">here</a>.  The cyan text field keeps track of the <e>score</e> in a multi game match.   The button labeled <e>Z</e> resets the score field to zero.   The <i>depth menu</i> lets you select the <i>search depth</i> for AI players, measured in <i>plies</i> (half moves, the action of one player).   <e>1 ply</e> is the default.  At that depth the system examines every board that can be reached with the given dice roll, and picks the move that optimizes the score.  At  <e>0 plies</e> the AI picks the first available legal move. You can use this setting if you are looking for a crazy opponent, or for other experiments.  
+ The options offered in the first menu in those rows are either <e>Human</e> (the default) or any one of nineteen <e>AI</e> players: nine <e>linear AIs</e> and ten <e>nets</e> (the two kinds are described <a href="#sec-types">below</a>), each group ranked by decreasing performance. A detailed description of how these AIs work is <a href="AIs.html">here</a>.  The cyan text field keeps track of the <e>score</e> in a multi game match.   The buttons labeled <e>+</e> and <e>-</e> raise and lower the score by one (it never goes below zero); in a network game either player can use them, and the change appears on both computers.   The button labeled <e>Z</e> resets the score field to zero.   The <i>depth menu</i> lets you select the <i>search depth</i> for AI players, measured in <i>plies</i> (half moves, the action of one player).   <e>1 ply</e> is the default.  At that depth the system examines every board that can be reached with the given dice roll, and picks the move that optimizes the score.  At  <e>0 plies</e> the AI picks the first available legal move. You can use this setting if you are looking for a crazy opponent, or for other experiments.  
 <e>2 plies</e> considers all possible dice rolls and moves after the first ply, and then computes an expected score for the board after the first ply. A three-ply search goes one level deeper.   The extra depth is worth having: the strongest net searching 2 plies beat itself searching 1 ply in 1,155 of 2,000 matches (57.8%), and each further ply roughly halves its rate of error; see the <a href="AIs.html#sec-run-depth">AI page</a> for the measurements.  
 
 
@@ -282,7 +293,7 @@ Here you can select  the players, the white player in row 6, and the red player 
 
 
 <h2 id="CC9" class="cc-target"><a class="cc-circle cc-badge" href="#ccfig" title="Back to the figure">9</a>3.9. Game Mechanics</h2>
-<!-- Row 9: Dice, UNDO, doubling cube, VIEW selector -->
+<!-- Row 9: Dice, UNDO, doubling cube, SURRENDER -->
 
 <p> You use the controls in this row during a game against a human or an AI.  Specifically, there are:
 
@@ -290,26 +301,14 @@ Here you can select  the players, the white player in row 6, and the red player 
 
   <OL>
     <LI><e>The Playing Dice.</e>  Initially one of the dice is white, and the other is red, as in Figure 1.  Clicking on them will constitute the first roll.   The player whose die shows the higher number makes the first move.  Subsequently the first move alternates between White and Red.  Otherwise,  the color of the dice indicates the player whose turn it is.  As the game proceeds the color of the dice will change and match the player who is making the current turn. When the dice are blank the corresponding player can roll the dice by clicking on them.
- For example, in Figure 2 the dice are white, so it is White's turn, and they show the 3 and the 5 that White
- has rolled and not yet played. As you make your moves the dice turn blank.  For example, if you roll 5-3 and move one checker 5 spots forward then the die showing the 5 will turn blank and the other die will continue to show 3.   After you make the second move of 3 spots forward the dice will turn white, and it will be the other player's turn.  Thus the dice always show what  moves you can still make.  If you roll a double both dice will continue to show the pips after your first two partial moves, and then will turn blank one at a time. </li>
+ For example, in Figure 2 the dice are white and blank, so it is White's turn and White has not rolled yet.
+ Once you have rolled, the dice show the numbers, and as you make your moves they turn blank again.  For example, if you roll 5-3 and move one checker 5 spots forward then the die showing the 5 will turn blank and the other die will continue to show 3.   After you make the second move of 3 spots forward the dice will turn white, and it will be the other player's turn.  Thus the dice always show what  moves you can still make.  If you roll a double both dice will continue to show the pips after your first two partial moves, and then will turn blank one at a time. </li>
 
     <li><e>The Doubling Cube.</e>  You offer a Double by clicking on the Doubling Cube.  Your opponent is notified of your offer and can accept it by clicking on the playing dice, or reject it and resign by clicking on the doubling cube.   The color of the Doubling cube indicates the current owner of the cube.  Initially it is gray, indicating that either player may offer a Double.</li>
     
 <li><e>The Undo Button.</e>  If you have made a move but you still have moves available you can undo the last move by using this button.   Thus you can always undo the first move, and when rolling a double you can undo the first three moves.   However, after you make the last move of your current roll the game automatically switches to the other player and the undo button is ineffective. </li>
 
-    <li><e>The View Menu.</e>
-  This menu lets you choose the orientation of the game board on your screen.   There are five options:
-  <ol>
-    <li><e>White.</e>  White's home board is on the bottom right.   This is the view shown in Figure 1, and the view White would have when viewing a physical board.</li>
-    <li><e>Red.</e> Similarly, the view Red would have.  Red's home board is in the bottom left quadrant. </li>
-    <li><e>Home.</e> This is one view a spectator might have.  The home boards are at the bottom of the screen.</li>
-    <li><e>Outer.</e> The view a spectator on the other side of the board would have.   The outer boards are at the bottom of the screen.</li>
-    <li><e>Magriel.</e> A view that is consistent with the diagrams in Magriel's book, with White corresponding to X and Red corresponding to O.   It can be obtained by reflecting the White view across the bar, or the Red view across the horizontal axis. </li>
-    </ol>
-   The <e>default view</e> is White, except that
-   when playing a networked game the default view of  the guest is Red.    
-
-</li>
+    <li><e>The Surrender Button.</e>  During your turn &mdash; before you roll, after you roll, or between moves &mdash; you can offer to surrender by clicking this button.  The game stops until your opponent answers.  Clicking the playing dice accepts: the game ends as a single game, at the current value of the doubling cube, never a gammon or backgammon.  Clicking <e>SURRENDER</e> declines, and play continues exactly where it stopped.  The button is meant for ending a game whose outcome is obvious, the way two players at a board might simply agree on it.  It is available only when both players are human; in a network game you offer it on your own computer, and your opponent answers on theirs.</li>
     </OL>
 
 <h2 id="CC10" class="cc-target"><a class="cc-circle cc-badge" href="#ccfig" title="Back to the figure">10</a>3.10. Move List and Game Navigation</h2>
@@ -344,7 +343,7 @@ as a percentage, and a linear AI a score in its own band of roughly &plusmn;1000
     <li><e>MOV</e> lists the available legal moves in the move list field, best first, with two numbers for each: the probability that White wins the game if that move is made, and the equity the move is ranked by. The equity is the expected number of points won, counting gammons and backgammons. The probability of winning is shown as a percentage in White's view, so that a number below 50 means Red is ahead. Percentages below 50 are printed in red, and 50 and above in white. This matches the numbers and the convention in the score column of row 10.         By default the winning probability and the equity are computed by the neural net selected in row 18.   Turning the <e>NET ANALYSIS</e> setting off in row 21 hands the analysis to the AI selected in row 13.</li>
     <li><e>PLAY</e> applies the top-ranked move to the board and hands the roll to the other side, leaving you in examination mode.  </li>
     <li>The <e>START</e>  button in row 5 starts a game from the currently set up position.</li>
-    <li>The <e>NEW GAME</e>  button, also in row 5, begins a new game from the same position as the most recent game. You can navigate in a set up game exactly as you would in a regular game. By default, doubling is turned off in examination mode (to prevent immediate terminations in lopsided positions).</li>
+    <li>The <e>NEW</e>  button, also in row 5, begins a new game from the same position as the most recent game. You can navigate in a set up game exactly as you would in a regular game. By default, doubling is turned off in examination mode (to prevent immediate terminations in lopsided positions).</li>
 
       </UL>
 

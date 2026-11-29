@@ -627,6 +627,21 @@ body {
   cursor: not-allowed;
 }
 
+/* SURRENDER (11/29): yellow on magenta (inline); dimmed like UNDO when it cannot be used,
+   and pulsing like a pending double while an offer waits for its answer. */
+#btn-surrender:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+#btn-surrender.surrender-pending {
+  animation: surrender-pending-pulse 1s ease-in-out infinite;
+}
+@keyframes surrender-pending-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(250, 204, 21, 0.4); }
+  50%      { box-shadow: 0 0 14px rgba(250, 204, 21, 0.95); }
+}
+
 /* White Owns Cube */
 .doubling-cube.owned-p1 {
   background: radial-gradient(circle at 30% 30%, #ffffff 0%, #d1d5db 60%, #9ca3af 100%);

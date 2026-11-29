@@ -210,6 +210,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.value = (parseInt(el.value, 10) || 0) + pts;
   }
   function resetScore(player) { const el = scoreEl(player); if (el) el.value = 0; }
+  // The + / - buttons: change one seat's score by 1 (never below 0). In a network game
+  // either player may press them, and the NEW VALUE (not the step) is sent, so the two
+  // machines end up showing the same number even if they had drifted.
+  function bumpScore(player, step) {
+    const el = scoreEl(player);
+    if (!el) return;
+    const v = Math.max(0, (parseInt(el.value, 10) || 0) + step);
+    el.value = v;
+    netSend({ type: 'score_set', player, value: v });
+  }
   function resetBothScores() { resetScore(1); resetScore(2); }
   // Track dice roll animation lock
   let isRolling = false;
@@ -226,6 +236,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // While set, the dice are locked; the doubled player clicks the dice to accept
   // or the cube to decline.
   let pendingDouble = null;
+  // A pending SURRENDER offer (11/29): { by: <the player on roll, who offers to concede> }.
+  // While it is set the game is frozen — no roll, no checker move, no undo, no double, no
+  // auto-end — until the opponent answers: playing dice = accept, SURRENDER button = decline.
+  let pendingSurrender = null;
+  // Declared up here, not beside its handlers: updateUI() reads it and runs during start-up,
+  // long before the handler block further down is reached (a `const` there is still in its TDZ).
+  const btnSurrender = document.getElementById('btn-surrender');
   const opponentOf = (p) => (p === 1 ? 2 : 1);
   // Show Score (default ON): score column in the move list and the exported list.
   // Declared early because renderHistoryList() reads it during the first render.
@@ -457,6 +474,13 @@ function sysLog(msg) {
       }
       return;
     }
+    // A pending surrender: the opponent clicks the dice to ACCEPT it (game over).
+    if (pendingSurrender) {
+      if (isNetworkGame && localPlayerRole !== opponentOf(pendingSurrender.by)) return;
+      netSend({ type: 'surrender_accept' });
+      applyAcceptSurrender();
+      return;
+    }
     // A pending double: the doubled player clicks the dice to ACCEPT.
     if (pendingDouble) {
       const responder = opponentOf(pendingDouble.by);
@@ -473,6 +497,7 @@ function sysLog(msg) {
   });
   btnUndo.addEventListener('click', () => {
     if (!gameStarted || game.playerTypes[game.currentPlayer] === 'ai') return;
+    if (pendingSurrender) return;
     handleUndoClick();
   });
   // Restart Button Listener — delegates to handleRestartClick() for correct network sync
@@ -489,6 +514,11 @@ function sysLog(msg) {
   // Per-seat score reset buttons (Z). Zero one seat's running score; local only.
   document.getElementById('p1-scorereset')?.addEventListener('click', () => resetScore(1));
   document.getElementById('p2-scorereset')?.addEventListener('click', () => resetScore(2));
+  // Per-seat + / - buttons. Unlike Z these are shared in a network game (bumpScore sends).
+  document.getElementById('p1-scoreplus')?.addEventListener('click',  () => bumpScore(1, +1));
+  document.getElementById('p1-scoreminus')?.addEventListener('click', () => bumpScore(1, -1));
+  document.getElementById('p2-scoreplus')?.addEventListener('click',  () => bumpScore(2, +1));
+  document.getElementById('p2-scoreminus')?.addEventListener('click', () => bumpScore(2, -1));
 
 
 // ── Export Menu ────────────────────────────────────────────
@@ -763,7 +793,7 @@ function sysLog(msg) {
       const loserStr  = game.winner === 1 ? 'Red'   : 'White';
       const loserIdx  = game.winner === 1 ? 2 : 1;
       let winType = 'defeated';
-      if (!game.winByDecline && game.borneOff[loserIdx] === 0) {
+      if (!game.winByDecline && !game.winBySurrender && game.borneOff[loserIdx] === 0) {
         winType = 'gammoned';
         let isBackgammon = game.bar[loserIdx] > 0;
         if (!isBackgammon) {
@@ -774,7 +804,7 @@ function sysLog(msg) {
         }
         if (isBackgammon) winType = 'backgammoned';
       }
-      txt += ` ${winnerStr} ${winType} ${loserStr}\n`;
+      txt += ` ${winnerStr} ${winType} ${loserStr}${game.winBySurrender ? ' (surrendered)' : ''}\n`;
     }
 
     // ── Who played, how long they took, and (for an AI) with what parameters ──
@@ -943,13 +973,14 @@ function sysLog(msg) {
       if (hu) seats.push({ player: hu[1] === 'White' ? 1 : 2, name: null, depth: null });
     }
 
-    // The result line, for a game that ended on a declined double (no bear-off on the board).
-    let win = null;
+    // The result line, for a game that ended on a declined double or an accepted surrender
+    // (no bear-off on the board). "(surrendered)" after it marks the latter.
+    let win = null, surrendered = false;
     for (const line of lines) {
-      const r = line.match(/^\s*(White|Red)\s+(defeated|gammoned|backgammoned)\s+(White|Red)\s*$/);
-      if (r) { win = r[1] === 'White' ? 1 : 2; break; }
+      const r = line.match(/^\s*(White|Red)\s+(defeated|gammoned|backgammoned)\s+(White|Red)\s*(\(surrendered\))?\s*$/);
+      if (r) { win = r[1] === 'White' ? 1 : 2; surrendered = !!r[4]; break; }
     }
-    return { starter, initial, turns, win, seats };
+    return { starter, initial, turns, win, surrendered, seats };
   }
 
   // Replay a record into the live game. Returns true on success; on failure nothing has
@@ -973,7 +1004,7 @@ function sysLog(msg) {
       g.bar = { ...rec.initial.bar };
       g.borneOff = { ...rec.initial.borneOff };
     }
-    g.doublingCubeValue = 1; g.doublingCubeOwner = null; g.winner = null; g.winByDecline = false;
+    g.doublingCubeValue = 1; g.doublingCubeOwner = null; g.winner = null; g.winByDecline = false; g.winBySurrender = false;
     g.beginGameWithStarter(rec.starter);
     g.futureRolls = []; g.futureRollIndex = 0;
 
@@ -1021,13 +1052,13 @@ function sysLog(msg) {
       if (snap) snap.elapsedMs = t.ms;
     }
     // A game that ended on a declined double leaves no bear-off win on the board.
-    if (!g.winner && rec.win) { g.winner = rec.win; g.winByDecline = true; }
+    if (!g.winner && rec.win) { g.winner = rec.win; if (rec.surrendered) g.winBySurrender = true; else g.winByDecline = true; }
 
     // ── Commit: the replay succeeded, so adopt it. ──
     haltEverything();
     if (setupMode) exitSetup();
     for (const k of ['points', 'bar', 'borneOff', 'currentPlayer', 'dice', 'movesLeft', 'hasRolled',
-                     'winner', 'winByDecline', 'doublingCubeValue', 'doublingCubeOwner',
+                     'winner', 'winByDecline', 'winBySurrender', 'doublingCubeValue', 'doublingCubeOwner',
                      'turnCount', 'gameHistory', 'turnHistory', 'playedMovesThisTurn',
                      'futureRolls', 'futureRollIndex']) game[k] = g[k];
 
@@ -1409,6 +1440,7 @@ function sysLog(msg) {
 
   doublingCubeEl.addEventListener('click', () => {
     if (!gameStarted) return;
+    if (pendingSurrender) return;   // the game is frozen until the surrender offer is answered
     // A pending double: the doubled player clicks the cube to DECLINE (forfeit).
     if (pendingDouble) {
       const responder = opponentOf(pendingDouble.by);
@@ -1581,11 +1613,20 @@ renderBorneOff();
     }
 
       // 7c. Update dice container styling classes (rollable/initial-roll-off)
-    const canRoll = (!game.hasRolled || initialRollOff) && !pendingDouble;
+    const canRoll = (!game.hasRolled || initialRollOff) && !pendingDouble && !pendingSurrender;
     if (canRoll && !game.winner && !isRolling) {
       diceContainerEl.classList.add('rollable');
     } else {
       diceContainerEl.classList.remove('rollable');
+    }
+
+    // 7c'. The SURRENDER button: live when the player on roll may offer, or — while an offer is
+    // pending — for the player who answers it (it is the DECLINE). Disabled otherwise.
+    if (btnSurrender) {
+      const answering = !!pendingSurrender
+        && (!isNetworkGame || localPlayerRole === opponentOf(pendingSurrender.by));
+      btnSurrender.disabled = !(answering || canOfferSurrender());
+      btnSurrender.classList.toggle('surrender-pending', !!pendingSurrender);
     }
 
     // Waiting side of a network game: grey the dice (they're the opponent's roll, and this
@@ -1603,7 +1644,18 @@ renderBorneOff();
     renderHistoryList();
 
 // 8. Handle messages and turn advancement
-    if (pendingDouble) {
+    if (pendingSurrender) {
+      const by = pendingSurrender.by, responder = opponentOf(by);
+      const byName = by === 1 ? 'White' : 'Red', respName = responder === 1 ? 'White' : 'Red';
+      const pts = game.doublingCubeValue;
+      const stake = `${pts} point${pts === 1 ? '' : 's'}`;
+      if (isNetworkGame && localPlayerRole === by) {
+        gameMessageEl.textContent = `You offered to surrender (${respName} would win ${stake}). Waiting for ${respName}…`;
+      } else {
+        gameMessageEl.textContent = `${byName} offers to surrender: ${respName} would win ${stake}. ${respName}, press the playing dice to accept, or SURRENDER to decline and play on.`;
+      }
+      btnUndo.disabled = true;
+    } else if (pendingDouble) {
       const offered = game.doublingCubeValue === 1 ? 2 : game.doublingCubeValue * 2;
       const responder = opponentOf(pendingDouble.by);
       const byName = pendingDouble.by === 1 ? 'White' : 'Red';
@@ -1639,7 +1691,7 @@ renderBorneOff();
       // skip the gammon/backgammon test (the loser has borne off nothing and has
       // checkers all over the board, which would otherwise read as a backgammon).
       let mult = 1, verb = 'defeats';
-      if (!game.winByDecline && game.borneOff[loser] === 0) {
+      if (!game.winByDecline && !game.winBySurrender && game.borneOff[loser] === 0) {
         // Loser bore off nothing → at least a gammon; a backgammon if the loser
         // still has a checker on the bar or in the winner's home board.
         const homeLo = winner === 1 ? 1 : 19;
@@ -1652,7 +1704,9 @@ renderBorneOff();
         else { mult = 2; verb = 'gammons'; }
       }
       const pts = game.doublingCubeValue * mult;
-      gameMessageEl.textContent = game.winByDecline
+      gameMessageEl.textContent = game.winBySurrender
+        ? `Game over! ${loserName} surrendered. ${winnerName} wins ${pts} point${pts === 1 ? '' : 's'}.`
+        : game.winByDecline
         ? `Game over! ${loserName} declined the double. ${winnerName} wins ${pts} point${pts === 1 ? '' : 's'}.`
         : `Game over! ${winnerName} ${verb} ${loserName} and wins ${pts} point${pts === 1 ? '' : 's'}.`;
       // Tally the winner's game points once (this branch re-runs on every render).
@@ -1701,7 +1755,7 @@ renderBorneOff();
           // Scheduled ONCE and re-validated, like the two auto-ends below.
           if (!turnEndTimer) turnEndTimer = setTimeout(() => {
             turnEndTimer = null;
-            if (!game.hasRolled && !game.winner && !pendingDouble && game.currentPlayer === onRoll
+            if (!game.hasRolled && !game.winner && !pendingDouble && !pendingSurrender && game.currentPlayer === onRoll
                 && !game.hasAnyLegalMove(onRoll)) { game.skipTurn(); updateUI(); }
           }, 100);
         }
@@ -1723,7 +1777,7 @@ renderBorneOff();
         // unrecorded / the two machines out of sync). Re-validate before ending.
         if (!turnEndTimer) turnEndTimer = setTimeout(() => {
           turnEndTimer = null;
-          if (game.hasRolled && game.movesLeft.length === 0 && !game.winner) { game.endTurn(); updateUI(); }
+          if (game.hasRolled && game.movesLeft.length === 0 && !game.winner && !pendingSurrender) { game.endTurn(); updateUI(); }
         }, 100);
 } else if (!game.hasLegalMoves()) {
   // Total deadlock: a hand-set-up position where NEITHER player can play ANY roll. Without this
@@ -1747,7 +1801,7 @@ renderBorneOff();
   // two machines. Re-validate before ending in case the state changed meanwhile.
   if (!turnEndTimer) turnEndTimer = setTimeout(() => {
     turnEndTimer = null;
-    if (game.hasRolled && !game.hasLegalMoves() && !game.winner) { game.endTurn(); updateUI(); }
+    if (game.hasRolled && !game.hasLegalMoves() && !game.winner && !pendingSurrender) { game.endTurn(); updateUI(); }
   }, 2000);
       } else {
           if (turnEndTimer) {
@@ -1765,7 +1819,7 @@ renderBorneOff();
     // were the AI's to roll and only RESUME would move things on. Placed after the message block so
     // it wins over the roll prompt; the two deadlock freezes above `return` before reaching it.
     if (gameStarted && aiStopped && !game.winner && !setupMode && !isNetworkGame
-        && !pendingDouble && !initialRollOff && !skipping) {
+        && !pendingDouble && !pendingSurrender && !initialRollOff && !skipping) {
       const who = game.currentPlayer === 1 ? 'White' : 'Red';
       if (game.playerTypes[game.currentPlayer] === 'ai') {
         gameMessageEl.textContent = `Paused — ${who} (AI) is on roll. Press RESUME to continue.`;
@@ -1778,8 +1832,8 @@ renderBorneOff();
     // prompt aimed at an AI responder — the AI answers on its own.
     if (game.winner) {
       speakImportant(gameMessageEl.textContent);
-    } else if (pendingDouble
-               && game.playerTypes[opponentOf(pendingDouble.by)] === 'human') {
+    } else if (pendingSurrender || (pendingDouble
+               && game.playerTypes[opponentOf(pendingDouble.by)] === 'human')) {
       // Speak the doubling prompt on BOTH machines in a network game: the responder
       // hears "…DOUBLE. Click the dice…" and the offerer hears their own "You doubled
       // to N. Waiting…" line. (Suppressed only when the responder is an AI, which
@@ -1808,6 +1862,7 @@ renderBorneOff();
     if (!gameStarted) return;
     if (game.winner) return;
     if (pendingDouble) return;   // don't auto-roll while a double is pending
+    if (pendingSurrender) return;
     if (game.hasRolled && !initialRollOff) return;  // already rolled
     if (isRolling) return;                           // animation in progress
     if (game.playerTypes[game.currentPlayer] === 'ai') return; // AI handles its own roll
@@ -1971,6 +2026,7 @@ if (pointState.player === game.currentPlayer && game.hasRolled && game.movesLeft
    */
   function setupDragEvents(checker, source) {
     checker.addEventListener('dragstart', (e) => {
+      if (pendingSurrender) { e.preventDefault(); return; }
       selectedSource = source;
       
       // Set transfer settings synchronously
@@ -2028,6 +2084,7 @@ if (pointState.player === game.currentPlayer && game.hasRolled && game.movesLeft
    */
   function handleDrop(e, target) {
     e.preventDefault();
+    if (pendingSurrender) return;
     if (setupMode) {
       let loc = target;
       if (target === 'off') loc = (e.currentTarget === bearOffP1) ? 'tray1' : 'tray2';
@@ -2120,11 +2177,57 @@ let handleRollClick;
     pendingDouble = null;
     updateUI();
   }
+
+  // ── SURRENDER (11/29, Peter's design) ─────────────────────────────────────────────
+  // The player on roll may offer, at ANY point in the turn (before rolling, after rolling,
+  // between checker moves), to concede the game as a single at the current cube value. The
+  // game freezes until the opponent answers: playing dice = accept (game over), SURRENDER
+  // button = decline (play on exactly where it stopped). Like two people at a board agreeing
+  // on an outcome, so ONLY between two humans — no AI offers or answers one. On a network the
+  // offer can only be made on the on-roll player's own machine, and answered on the other.
+  function canOfferSurrender() {
+    if (!gameStarted || game.winner || setupMode || initialRollOff) return false;
+    if (pendingDouble || pendingSurrender || isRolling) return false;
+    const p = game.currentPlayer;
+    if (p !== 1 && p !== 2) return false;
+    if (game.playerTypes[1] !== 'human' || game.playerTypes[2] !== 'human') return false;
+    if (isNetworkGame && localPlayerRole !== p) return false;
+    return true;
+  }
+  function handleSurrenderClick() {
+    if (pendingSurrender) {                          // the opponent DECLINES
+      if (isNetworkGame && localPlayerRole !== opponentOf(pendingSurrender.by)) return;
+      netSend({ type: 'surrender_decline' });
+      applyDeclineSurrender();
+      return;
+    }
+    if (!canOfferSurrender()) return;
+    exitNavMode();                                   // like a roll, an offer commits to the board shown
+    selectedSource = null; legalDestinations = [];
+    pendingSurrender = { by: game.currentPlayer };
+    netSend({ type: 'surrender', by: pendingSurrender.by });
+    updateUI();
+  }
+  function applyAcceptSurrender() {
+    if (!pendingSurrender) return;
+    const loser = pendingSurrender.by;
+    pendingSurrender = null;
+    if (turnEndTimer) { clearTimeout(turnEndTimer); turnEndTimer = null; }
+    game.surrender(loser);
+    updateUI();
+  }
+  function applyDeclineSurrender() {
+    if (!pendingSurrender) return;
+    pendingSurrender = null;
+    updateUI();                                      // re-schedules any auto-end the offer held up
+  }
+  btnSurrender?.addEventListener('click', handleSurrenderClick);
 /**
    * Click interaction for points.
    */
   function handlePointClick(pointIdx) {
     if (setupMode) { setupClickLoc('p' + pointIdx); return; }
+    if (pendingSurrender) return;   // frozen until the surrender offer is answered
     if (!gameStarted || game.playerTypes[game.currentPlayer] === 'ai') return;
     if (isNetworkGame && game.currentPlayer !== localPlayerRole) return;
     const pointState = game.points[pointIdx];
@@ -2180,6 +2283,7 @@ let handleRollClick;
    */
   function handleBarClick(player) {
     if (setupMode) { setupClickLoc('bar' + player); return; }
+    if (pendingSurrender) return;
     if (!gameStarted || game.playerTypes[game.currentPlayer] === 'ai') return;
     if (isNetworkGame && game.currentPlayer !== localPlayerRole) return;
     if (game.currentPlayer !== player || !game.hasRolled || !game.hasCheckersOnBar(player)) {
@@ -2228,6 +2332,7 @@ let handleRollClick;
    */
   function handleBearOffClick(player) {
     if (setupMode) { setupClickLoc('tray' + player); return; }
+    if (pendingSurrender) return;
     if (!gameStarted || game.playerTypes[game.currentPlayer] === 'ai') return;
     if (isNetworkGame && game.currentPlayer !== localPlayerRole) return;
     if (game.currentPlayer !== player || selectedSource === null) return;
@@ -2294,6 +2399,7 @@ let handleRollClick;
    * Handle undo click.
    */
   function handleUndoClick() {
+    if (pendingSurrender) return;
     if (turnEndTimer) {
       clearTimeout(turnEndTimer);
       turnEndTimer = null;
@@ -2322,6 +2428,7 @@ let handleRollClick;
     legalDestinations = [];
     initialRollOff    = true;
     isRolling         = false;
+    pendingSurrender  = null;
     networkQueue      = [];
     isProcessingQueue = false;
 
@@ -2394,6 +2501,7 @@ let handleRollClick;
     initialRollOff    = false;   // opener is predetermined; the first roll is a normal roll
     isRolling         = false;
     pendingDouble     = null;
+    pendingSurrender  = null;
     networkQueue      = [];
     isProcessingQueue = false;
 
@@ -2743,6 +2851,7 @@ let handleRollClick;
    */
   function navigateTo(idx) {
     if (setupMode) return;  // history navigation is disabled during setup
+    if (pendingSurrender) return;   // frozen until the surrender offer is answered
     stopAI();               // navigating pauses AI so the board is readable
     if (!ensureNavBuffer()) return;
     idx = Math.max(0, Math.min(idx, historyNavBuffer.length - 1));
@@ -5276,6 +5385,7 @@ document.getElementById('btn-start-game').addEventListener('click', () => {
     if (game.winner) return;
     if (isAIPlaying) return;
     if (pendingDouble) return; // wait for the pending double to resolve first
+    if (pendingSurrender) return;
     if (aiStopped)   return;  // AI paused by STOP button or nav action
 
       if (isNetworkGame) return; // Completely disable AI routines during network play
@@ -5864,6 +5974,7 @@ function initNetworkGame(role) {
         // The pending offer travels too, so a peer whose accept/decline was lost can be
         // reconciled from the beat itself (see handleHeartbeat's cube reconciliation).
         pendingDouble: pendingDouble ? { by: pendingDouble.by } : null,
+        pendingSurrender: pendingSurrender ? { by: pendingSurrender.by } : null,
         winner: game.winner
       };
     }
@@ -5943,6 +6054,8 @@ function initNetworkGame(role) {
       game.winner = s.winner || null;
       game.playedMovesThisTurn = [];
       pendingDouble = null;
+      // Adopt the peer's surrender offer with its state (an offer survives a resync).
+      pendingSurrender = s.pendingSurrender ? { by: s.pendingSurrender.by } : null;
       if (turnEndTimer) { clearTimeout(turnEndTimer); turnEndTimer = null; }
       networkQueue = [];
       isProcessingQueue = false;
@@ -6039,6 +6152,7 @@ function initNetworkGame(role) {
       currentRoomCode = null;
       reconnecting   = false;
       pendingDouble  = null;
+      pendingSurrender = null;
       networkQueue   = [];
       isProcessingQueue = false;
 
@@ -6212,6 +6326,22 @@ connection.on('data', (data) => {
           applyDeclineDouble();
       }
 
+      // --- SURRENDER (offer from the player on roll; answer from the other) ---
+      else if (data.type === 'surrender') {
+          sysLog('[Network] Opponent offers to surrender.');
+          selectedSource = null; legalDestinations = [];
+          pendingSurrender = { by: data.by };
+          updateUI();
+      }
+      else if (data.type === 'surrender_accept') {
+          sysLog('[Network] Opponent accepted the surrender.');
+          applyAcceptSurrender();
+      }
+      else if (data.type === 'surrender_decline') {
+          sysLog('[Network] Opponent declined the surrender.');
+          applyDeclineSurrender();
+      }
+
       // --- PUSH ALL BOARD MUTATIONS TO THE QUEUE ---
       else if (data.type === 'move' || data.type === 'undo' || data.type === 'end_turn' || data.type === 'skip_turn') {
           networkQueue.push({ type: data.type, data: data });
@@ -6242,6 +6372,12 @@ connection.on('data', (data) => {
           }
       }
       
+      // The other player pressed + or - on a score (either side may; see bumpScore).
+      else if (data.type === 'score_set') {
+          const el = scoreEl(data.player);
+          if (el && Number.isInteger(data.value)) el.value = data.value;
+      }
+
       // Host stopped AI or used time travel controls
       else if (data.type === 'stop_ai') {
           sysLog('[Network] Stop signal received from host.');
@@ -6545,6 +6681,7 @@ const originalEndTurn = BackgammonGame.prototype.endTurn;
 
     if (isRolling) return;
     if (pendingDouble) return;   // dice are locked while a double is pending
+    if (pendingSurrender) return;
 
     // Any roll commits to the current (possibly navigated-to) game state
     exitNavMode();
