@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let pendingDouble = null;
   // A pending SURRENDER offer (11/29): { by: <the player on roll, who offers to concede> }.
   // While it is set the game is frozen — no roll, no checker move, no undo, no double, no
-  // auto-end — until the opponent answers: playing dice = accept, SURRENDER button = decline.
+  // auto-end — until the opponent answers: SURRENDER button = accept, playing dice = decline.
   let pendingSurrender = null;
   // Declared up here, not beside its handlers: updateUI() reads it and runs during start-up,
   // long before the handler block further down is reached (a `const` there is still in its TDZ).
@@ -474,11 +474,11 @@ function sysLog(msg) {
       }
       return;
     }
-    // A pending surrender: the opponent clicks the dice to ACCEPT it (game over).
+    // A pending surrender: the opponent clicks the dice to DECLINE it (play on).
     if (pendingSurrender) {
       if (isNetworkGame && localPlayerRole !== opponentOf(pendingSurrender.by)) return;
-      netSend({ type: 'surrender_accept' });
-      applyAcceptSurrender();
+      netSend({ type: 'surrender_decline' });
+      applyDeclineSurrender();
       return;
     }
     // A pending double: the doubled player clicks the dice to ACCEPT.
@@ -1652,7 +1652,7 @@ renderBorneOff();
       if (isNetworkGame && localPlayerRole === by) {
         gameMessageEl.textContent = `You offered to surrender (${respName} would win ${stake}). Waiting for ${respName}…`;
       } else {
-        gameMessageEl.textContent = `${byName} offers to surrender: ${respName} would win ${stake}. ${respName}, press the playing dice to accept, or SURRENDER to decline and play on.`;
+        gameMessageEl.textContent = `${byName} offers to surrender: ${respName} would win ${stake}. ${respName}, press SURRENDER to accept, or the playing dice to decline and play on.`;
       }
       btnUndo.disabled = true;
     } else if (pendingDouble) {
@@ -2181,8 +2181,8 @@ let handleRollClick;
   // ── SURRENDER (11/29, Peter's design) ─────────────────────────────────────────────
   // The player on roll may offer, at ANY point in the turn (before rolling, after rolling,
   // between checker moves), to concede the game as a single at the current cube value. The
-  // game freezes until the opponent answers: playing dice = accept (game over), SURRENDER
-  // button = decline (play on exactly where it stopped). Like two people at a board agreeing
+  // game freezes until the opponent answers: SURRENDER button = accept (game over), playing
+  // dice = decline (play on exactly where it stopped). (Swapped 11/29 evening at Peter's request.) Like two people at a board agreeing
   // on an outcome, so ONLY between two humans — no AI offers or answers one. On a network the
   // offer can only be made on the on-roll player's own machine, and answered on the other.
   function canOfferSurrender() {
@@ -2195,10 +2195,10 @@ let handleRollClick;
     return true;
   }
   function handleSurrenderClick() {
-    if (pendingSurrender) {                          // the opponent DECLINES
+    if (pendingSurrender) {                          // the opponent ACCEPTS (game over)
       if (isNetworkGame && localPlayerRole !== opponentOf(pendingSurrender.by)) return;
-      netSend({ type: 'surrender_decline' });
-      applyDeclineSurrender();
+      netSend({ type: 'surrender_accept' });
+      applyAcceptSurrender();
       return;
     }
     if (!canOfferSurrender()) return;
