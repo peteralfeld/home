@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprouts</title>
-<link rel="stylesheet" href="style.css?v=302">
+<link rel="stylesheet" href="style.css?v=313">
 <!-- Firebase (compat SDK): the relay for two-computer play (menu Net) — the one thing not self-contained, as in Backgammon -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -12,7 +12,7 @@
 <body>
 
 <div id="menubar">
-  <span id="app-version">SPROUTS v. 302</span>
+  <span id="app-version">SPROUTS v. 313</span>
   <div class="menu">
     <button class="menu-title" id="help-title" data-tip="m-help">Help</button>
     <div class="menu-panel">
@@ -130,6 +130,10 @@
         <input id="opt-glasssize" type="range" min="0.05" max="0.6" step="0.01" value="0.25"></label>
       <label class="row" data-tip="opt-glassmag">Magnification <span class="val" id="val-glassmag"></span>
         <input id="opt-glassmag" type="range" min="0.301" max="3" step="0.001" value="0.699"></label>
+      <button class="item" id="cmd-replay" data-tip="cmd-replay">Replay the game</button>
+      <button class="item" id="cmd-review" data-tip="cmd-review">Review the game</button>
+      <label class="row" data-tip="opt-reviewms">Review speed <span class="val" id="val-reviewms"></span>
+        <input id="opt-reviewms" type="range" min="0" max="1000" step="10" value="100"></label>
       <button class="item" id="cmd-area" data-tip="cmd-area">Size of the drawing area <kbd>Q</kbd></button>
       <label class="row" data-tip="cmd-window">App mode <kbd>Y</kbd> <input id="opt-window" type="checkbox"></label>
     </div>
@@ -182,7 +186,6 @@
     <button class="menu-title" data-tip="m-file">File</button>
     <div class="menu-panel">
       <button class="item" id="cmd-load" data-tip="cmd-load">Load game&hellip;</button>
-      <button class="item" id="cmd-replay" data-tip="cmd-replay">Replay the game</button>
       <button class="item" id="cmd-png" data-tip="cmd-png">Save picture as PNG <kbd>P</kbd></button>
       <button class="item" id="cmd-snap" data-tip="cmd-snap">Snapshot: picture, game and log <kbd>B</kbd></button>
       <button class="item" id="cmd-save" data-tip="cmd-save">Save game as JSON</button>
@@ -268,7 +271,7 @@
     <li>Random: anywhere, apart from each other.</li>
     <li>Place by hand: a blank window; click to place the spots, then <kbd>Enter</kbd> or <kbd>N</kbd> starts the game (key <kbd>0</kbd>).</li></ul>
     Before the first move a change shows at once.</div>
-  <div data-tip-for="opt-seed"><b>Random seed.</b> Empty: the random layout, the Random player and the tie-breaks among equally good moves are different every time. A number: they are repeatable &mdash; the same seed, number of spots and settings give the same spots and the same moves, game after game (the generator starts afresh with every new game). Monte Carlo&rsquo;s random games are not covered, so a Monte Carlo player can still vary.</div>
+  <div data-tip-for="opt-seed"><b>Random seed.</b> Empty: the random layout, the Random player and the tie-breaks among equally good moves are different every time. A number: they are repeatable &mdash; the same seed, number of spots and settings give the same spots and the same moves, game after game (the generator starts afresh with every new game). Monte Carlo&rsquo;s random games are covered when it plays a number of games, whatever the number of workers. A player limited by seconds (Monte Carlo or Parity search) can still vary: how many games it plays, or how deep it searches, depends on the computer&rsquo;s speed.</div>
   <div data-tip-for="opt-rules"><b>Game mode.</b> Normal play: whoever cannot move loses, so the last to move wins. Mis&egrave;re: whoever cannot move wins, so the last to move loses. It can be changed during a game; the computer players use it from their next move.</div>
   <div data-tip-for="size-head"><b>Drawing area size</b>, in pixels. The window grows or shrinks so that the drawing area gets the size chosen, and stays resizable by hand. A browser lets a page resize its own window only when the page has a window of its own &mdash; View &rarr; App mode (<kbd>Y</kbd>), or in Chrome a shortcut made with <i>Install page as app</i> or <i>Create shortcut&hellip; (Open as window)</i> &mdash; and the window is neither maximized nor in full screen; in an ordinary tab the drawing area is set to the size inside the window instead, with the page&rsquo;s dark background around it, and resizing the window by hand lets the drawing area fill the window again. Before the first move a new size lays the spots out afresh. After that (and for a game loaded from a file) the game&rsquo;s shape is fixed: the size asked for becomes the largest area of that shape inside it, and the picture is only scaled.</div>
   <div data-tip-for="opt-size"><b>Width and Height</b> of the drawing area &mdash; the part where curves can be drawn &mdash; in pixels: they show its present size. Type a size and press <kbd>Enter</kbd> or click <b>Set</b>.</div>
@@ -296,13 +299,13 @@
   <div data-tip-for="opt-depth"><b>Search depth</b> (parity search). How many moves ahead the search looks. Deeper: stronger, and much slower in a large position. Filling in this field empties the seconds below it, and the other way round.</div>
   <div data-tip-for="opt-parsec"><b>&hellip; or seconds per move</b> (parity search). Searches one move deeper at a time for as long as this allows, and plays the best move of the deepest search finished. Filling in this field empties the depth above it, and the other way round.</div>
 
-  <div data-tip-for="m-net"><b>Net:</b> play against someone on another computer. One of you clicks Host; the three-digit code appears in the field, and the other types it in and clicks Join. The host is Player 1 and starts the games; either may undo (<kbd>U</kbd> takes back the last move, whoever made it). Only the moves travel: each computer draws its own picture, with its own settings, colors, A and R. Your page has the Background while computing color (Colors menu) while it is not your turn.</div>
+  <div data-tip-for="m-net"><b>Net:</b> play against someone on another computer, and let others watch. One of you clicks Host; the three-digit code appears in the field, and the other types it in and clicks Join. The host is Player 1 and starts the games; either may undo (<kbd>U</kbd> takes back the last move, whoever made it). Only the moves travel: each computer draws its own picture, with its own settings, colors, A and R. Your page has the Background while computing color (Colors menu) while it is not your turn.</div>
   <div data-tip-for="cmd-host"><b>Host a game.</b> Opens a game room and shows its three-digit code in the Code field. Give the code to the other player, who joins as guest. As host you are Player 1 and start the games (<kbd>N</kbd>, Game menu); both players are human.</div>
   <div data-tip-for="opt-code"><b>Code.</b> The room&rsquo;s three-digit number: shown here when you host; typed in here by the guest before Join as guest.</div>
-  <div data-tip-for="cmd-guest"><b>Join as guest.</b> Joins the host&rsquo;s game with the code typed in the field. The guest is Player 2; the host starts the games.</div>
+  <div data-tip-for="cmd-guest"><b>Join as guest.</b> Joins the host&rsquo;s game with the code typed in the field. The guest is Player 2; the host starts the games. If someone plays as guest already, you watch instead: you see the game as it is played, and take no part in it.</div>
   <div data-tip-for="cmd-leave"><b>Leave.</b> Ends the connection to the other computer; the game stays on your screen and the player menus are free again.</div>
 
-  <div data-tip-for="m-view"><b>View.</b> Full screen; what the drawing shows besides the curves and spots (control polygons, spot indices); how initial seeds and stumps are drawn; the size of the drawing area. A checked box means the option is on.</div>
+  <div data-tip-for="m-view"><b>View.</b> Full screen; what the drawing shows besides the curves and spots (control polygons, spot indices); how initial seeds and stumps are drawn; the magnifier; replaying and reviewing the game; the size of the drawing area. A checked box means the option is on.</div>
   <div data-tip-for="opt-full"><b>Full screen</b> <kbd>F</kbd>. The page fills the screen; <kbd>F</kbd> again, unchecking the box or <kbd>Esc</kbd> leaves it. The box is checked whenever the page fills the screen &mdash; also when the browser itself is in full screen (<kbd>F11</kbd>, or started that way); then the status line says to press <kbd>F11</kbd> to leave it. The drawing scales with the window.</div>
   <div data-tip-for="opt-poly"><b>Control polygons</b> <kbd>C</kbd>. Shows, in gray, the control polygon of every cubic piece of every curve &mdash; the points that define the spline curves.</div>
   <div data-tip-for="opt-numbers"><b>Spot indices</b> <kbd>S</kbd>. Shows each spot&rsquo;s index, from 1 in the order the spots were made. The log and the status line name spots and curves by these indices (&ldquo;the curve 1-7-2&rdquo;).</div>
@@ -326,6 +329,7 @@
   <div data-tip-for="opt-glass"><b>Magnifier</b> <kbd>Alt</kbd>+click. A round glass over the drawing that shows the part under it magnified: the layout of the curves and spots is magnified, but not the thickness of the curves, the size of the spots or the indices, so places where curves run very close together can be seen apart. <kbd>Alt</kbd>+click puts it where you click, <kbd>Alt</kbd>+drag moves it, <kbd>Alt</kbd>+click inside it takes it away (or this box), <kbd>Alt</kbd>+mouse wheel magnifies more or less (over the glass the wheel alone does). Clicks, drags and right-clicks inside the glass act on what you see there: a spot, a side of a spot or a place in the magnified picture. Left out of the picture <kbd>P</kbd> saves; kept in the snapshot <kbd>B</kbd>, which records the screen.</div>
   <div data-tip-for="opt-glasssize"><b>Magnifier size.</b> The diameter of the glass, as a share of the drawing area&rsquo;s width or height, whichever is larger. Default 25%.</div>
   <div data-tip-for="opt-glassmag"><b>Magnification.</b> How many times the glass magnifies, from 2&times; to 1000&times; (the slider goes by factors). Default 5&times;. <kbd>Alt</kbd>+mouse wheel over the drawing, or the wheel alone over the glass, changes it too, a factor &radic;2 a notch.</div>
+  <div data-tip-for="opt-reviewms"><b>Review speed.</b> The pace of View &rarr; Review the game: from as fast as possible (a move each time the screen is redrawn) to one second a move. It can be changed while a review runs. Default 100 ms.</div>
 
   <div data-tip-for="m-room"><b>Room:</b> what happens automatically when a move does not fit in the drawing as it is, for a human&rsquo;s moves and the computer&rsquo;s; and Heroic mode. <kbd>M</kbd>, <kbd>R</kbd> and <kbd>Z</kbd> can always be pressed by hand too.</div>
   <div data-tip-for="room-head"><b>Automatically, when a move does not fit:</b> the steps are taken in the order M, R, Z (from the least to the most change to the picture), each once, until the move can be drawn. For a human&rsquo;s move the ladder stops at the first box not checked: the status row offers that step and the ones after it by hand (their keys), each of which tries the move again and then lets the ladder go on by the same rule. For the computer&rsquo;s move only the checked steps are taken; if none of them makes room, the game stops and says so. Default: only R for the computer &mdash; with <i>Moves always drawn</i> on, a move never needs room first, and the checked R and Z only tidy the picture afterwards (v234: R tidies after the computer's moves by default).</div>
@@ -358,25 +362,26 @@
   <div data-tip-for="cmd-snap"><b>Snapshot</b> <kbd>B</kbd>. Saves, at once and with one time stamp, the picture as drawn now (PNG), the game as it is now (JSON &mdash; while R or Z runs, the picture on the screen) and the log. Nothing stops; it works at any time, also while something is running.</div>
   <div data-tip-for="cmd-png"><b>Save picture as PNG</b> <kbd>P</kbd>. Saves the drawing area as it is now as an image (in the browser&rsquo;s download folder).</div>
   <div data-tip-for="cmd-replay"><b>Replay the game.</b> Plays the present game (loaded, or just played) again from the start: its seeds where they first stood, then its own moves, one after the other, each drawn as the computer draws its moves &mdash; with the Room menu&rsquo;s steps for the computer and the present settings. The moves are the game&rsquo;s, so the same game is played whatever version of the page replays it; only the picture may differ. Space pauses and continues; U takes moves back and the replay goes on from there. While it runs this item reads <b>Stop the replay</b>: the players set in the Player menus then take over. Not while connected to another computer, nor for a game with spots added by hand during play.</div>
+  <div data-tip-for="cmd-review"><b>Review the game.</b> Shows the present game as it grew, without drawing anything anew: the spots where they are in the present picture, then the moves (and any spots added by hand) one after another, each curve as it is in the present picture, the move&rsquo;s spot on it in its final place. View &rarr; Review speed sets the pace. Space pauses and goes on; <kbd>&lt;</kbd> and <kbd>&gt;</kbd> step while paused. Run to the end, the game is as it was. Stopped before the end (this item again, any other key, a click on the drawing), the game stays at the move reached: you can go on playing from there, and the computer players wait as after <kbd>&lt;</kbd>.</div>
   <div data-tip-for="cmd-save"><b>Save game as JSON.</b> Saves the whole game: the picture, the settings, the colors, the players, the drawing area&rsquo;s size and where the seeds first stood. The picture holds the moves in the order played, so a loaded game can be taken back move by move and replayed. Load game brings it all back.</div>
   <div data-tip-for="cmd-log"><b>Save log as text.</b> Saves this session&rsquo;s log: every move in words, the computer&rsquo;s thinking, room made or refused, with times and pixel figures &mdash; useful for reporting a problem.</div>
   <div data-tip-for="cmd-log-prev"><b>Save the log of the last session.</b> The log is kept in this browser as it grows, so after a crash or a reload the last session&rsquo;s log can still be saved. Only the one session before this one is kept.</div>
   <div data-tip-for="cmd-position"><b>Save position as text.</b> The present position in words: whose turn it is, every region with the spots met going round each of its boundaries, and every spot with its curves and lives.</div>
 </div>
 
-<script src="geom.js?v=302"></script>
-<script src="relax.js?v=302"></script>
-<script src="route.js?v=302"></script>
-<script src="engine.js?v=302"></script>
-<script src="describe.js?v=302"></script>
-<script src="room.js?v=302"></script>
-<script src="thin.js?v=302"></script>
-<script src="moves.js?v=302"></script>
-<script src="redraw.js?v=302"></script>
-<script src="layout.js?v=302"></script>
-<script src="ai.js?v=302"></script>
-<script src="net.js?v=302"></script>
-<script src="regions.js?v=302"></script>
-<script src="ui.js?v=302"></script>
+<script src="geom.js?v=313"></script>
+<script src="relax.js?v=313"></script>
+<script src="route.js?v=313"></script>
+<script src="engine.js?v=313"></script>
+<script src="describe.js?v=313"></script>
+<script src="room.js?v=313"></script>
+<script src="thin.js?v=313"></script>
+<script src="moves.js?v=313"></script>
+<script src="redraw.js?v=313"></script>
+<script src="layout.js?v=313"></script>
+<script src="ai.js?v=313"></script>
+<script src="net.js?v=313"></script>
+<script src="regions.js?v=313"></script>
+<script src="ui.js?v=313"></script>
 </body>
 </html>

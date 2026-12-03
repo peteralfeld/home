@@ -125,6 +125,39 @@
   }
   function randomCode() { return String(100 + Math.floor(Math.random() * 900)); }   // three digits, no leading zero to lose
 
+  /* ---------------- spectators (Peter 12/3: "Let's let the second and any more guests just be spectators") ----------------
+     A room has ONE playing guest: the first to claim the guest's place (a transaction on guestPresent, the flag
+     the guest's transport sets and removes on disconnect). Anyone who comes later with the code WATCHES: a
+     spectator writes nothing but its own presence (watchers/<id>, removed on disconnect), and follows the room's
+     STATE, which the host keeps current — { gid, n, rules, moves: [{ x, y, inside, key, mkey }, …] } (gid: the
+     game's id, new with every game) — drawing the moves itself, as the guest draws the host's. Spectators send no
+     messages, so the host and the guest never hear of them but for the count. */
+  /* Claim the guest's place: resolves true (this page plays) or false (someone plays already: watch). */
+  function claimGuest(db, code) {
+    return db.ref(roomPath(code) + '/guestPresent').transaction(function (cur) { return cur === true ? undefined : true; })
+      .then(function (r) { return !!r.committed; });
+  }
+  /* The host: the room's state, for the spectators. */
+  function publishState(db, code, state) {
+    try { db.ref(roomPath(code) + '/state').set(state); } catch (e) {}
+  }
+  /* The host: how many watch (cb(n) whenever it changes); returns a function that stops listening. */
+  function countWatchers(db, code, cb) {
+    var ref = db.ref(roomPath(code) + '/watchers'), f = function (snap) { cb(snap.numChildren()); };
+    ref.on('value', f);
+    return function () { try { ref.off('value', f); } catch (e) {} };
+  }
+  /* A spectator: present while watching; onState(state or null) on every change, onHost(present) when the host
+     comes or goes. Returns { close }. */
+  function watchRoom(db, code, onState, onHost) {
+    var roomRef = db.ref(roomPath(code)), meRef = roomRef.child('watchers').push();
+    meRef.set(true); meRef.onDisconnect().remove();
+    var stRef = roomRef.child('state'), hRef = roomRef.child('hostPresent');
+    var fs = function (snap) { onState(snap.val()); }, fh = function (snap) { onHost(snap.val() === true); };
+    stRef.on('value', fs); hRef.on('value', fh);
+    return { close: function () { try { stRef.off('value', fs); hRef.off('value', fh); meRef.remove(); } catch (e) {} } };
+  }
+
   /* ---------------- the session (the protocol) ----------------
      opts: role (1 host, 2 guest), version (string), connect() → a transport
      (called at the start and on every reconnect), state() → { k, key, mkey,
@@ -322,6 +355,7 @@
   }
 
   var api = { firebaseTransport: firebaseTransport, createRoom: createRoom, hostPresent: hostPresent, randomCode: randomCode,
+              claimGuest: claimGuest, publishState: publishState, countWatchers: countWatchers, watchRoom: watchRoom,
               createSession: createSession, HEARTBEAT_MS: HEARTBEAT_MS, INBOUND_SILENCE_MS: INBOUND_SILENCE_MS };
   root.SproutsNet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

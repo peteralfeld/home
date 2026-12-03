@@ -1458,16 +1458,22 @@
        leaves along its own leg) instead of with one tangent. At a sharp corner of the polyline at
        such a spot the one tangent (halfway between the legs) points along the third curve or back
        into the corner, and the curve hooks (9/29: 43-51-7 at 51, 36-38-1 at 38). */
+    /* (v305) a curve FAILS here when it comes too close to something or, as r2 and r3 are judged, bends tighter than a
+       spot — before, only the first: Peter's 17-spot game of 11/30, where r3 kept every curve clear (1.6 px) but 16 → 11,
+       18 px between two spots with three curves each, turned at a radius of 2.1 px; no curve came too close, so
+       neither the corners nor the straight curves below were tried, and R was refused as "came too close" (r's
+       reason, the first try's) */
+    function fails(gm, u, obs) { return Rm.certOf(gm, u, st.o, obs) <= 0 || leastRadius(gm, u.edges) < st.o.spotR; }
     var corners = {}, r4 = r3;
     for (;;) {                                      // corners only at the spots where the curves that fail meet
       var more = false, obs4 = Rm.allObstacles(r4.game, st.o);
       Rm.unitsOf(r4.game).forEach(function (u) {
-        if (Rm.certOf(r4.game, u, st.o, obs4) > 0) return;
+        if (!fails(r4.game, u, obs4)) return;
         ev.units.forEach(function (w) { if (w.z >= 0 && (w.z === u.a || w.z === u.b || w.z === u.z) && !corners[w.z]) { corners[w.z] = true; more = true; } });   // (v259: also the failing move's own spot)
       });
       if (!more) break;
       r4 = finishWith(ev, st.o.D, false, corners);
-      if (!r4.error) { r4.dense = true; r4.corners = Object.keys(corners).length; return r4; }
+      if (!r4.error && leastRadius(r4.game) >= st.o.spotR) { r4.dense = true; r4.corners = Object.keys(corners).length; return r4; }
     }
     /* (v259) Very last: the units that still fail are drawn as their polylines (straight pieces through their points,
        corners and all) — the descent kept the polylines apart, so the picture is the position with positive
@@ -1478,12 +1484,12 @@
     for (;;) {
       var more5 = false, obs5 = Rm.allObstacles(r5.game, st.o);
       Rm.unitsOf(r5.game).forEach(function (u) {
-        if (Rm.certOf(r5.game, u, st.o, obs5) > 0) return;
+        if (!fails(r5.game, u, obs5)) return;
         ev.units.forEach(function (w, wi) { if (!straight[wi] && w.edges.some(function (ei) { return u.edges.indexOf(ei) >= 0; })) { straight[wi] = true; more5 = true; } });
       });
       if (!more5) break;
       r5 = finishWith(ev, st.o.D, false, corners, straight);
-      if (!r5.error) { r5.dense = true; r5.corners = Object.keys(corners).length; r5.straight = Object.keys(straight).length; return r5; }
+      if (!r5.error && leastRadius(r5.game) >= st.o.spotR) { r5.dense = true; r5.corners = Object.keys(corners).length; r5.straight = Object.keys(straight).length; return r5; }
     }
     if (Rm.positionKey(r5.game) === st.key0) r.failing = worse(st, r5.game);   // (v269: for the repair — finishRedraw)
     return r;
@@ -1512,9 +1518,10 @@
     return ns;
   }
   /* The least radius of curvature over all curves, sampled (41 points a piece). */
-  function leastRadius(g) {
+  function leastRadius(g, only) {                // (v305: only — the edges to measure, e.g. a unit's; all when absent)
     var best = Infinity;
-    g.edges.forEach(function (e) {
+    g.edges.forEach(function (e, ei) {
+      if (only && only.indexOf(ei) < 0) return;
       e.pieces.forEach(function (b) {
         for (var k = 0; k <= 40; k++) {
           var t = k / 40, d1 = [], d2 = [];

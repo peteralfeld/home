@@ -39,18 +39,19 @@
      every random choice the page makes (the random layout, the Random player's move, the tie-breaks among equally
      good moves, the shuffle of the candidates) comes from rng(). Game → Random seed empty: Math.random, as before;
      a number: a seeded generator (mulberry32), started afresh by every new game, so the same seed, number of spots
-     and settings give the same seeds and the same moves. The Monte Carlo games on the workers are not seeded (each
-     worker draws its own), so a Monte Carlo player's choice can still differ between runs. */
+     and settings give the same seeds and the same moves. (v306) Monte Carlo with a number of games: each search
+     draws a base from rng(), and every random game gets its own generator from it (ai.js monteCarloGames), so the
+     result is the same with any number of workers. Anything limited by SECONDS (Monte Carlo, Parity search) still
+     depends on the machine's speed: how many games, how deep. */
   var seeded = null;
-  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function rng() { return seeded ? seeded() : Math.random(); }
-  function reseed() { var v = document.getElementById('opt-seed').value.trim(); seeded = v === '' || !isFinite(Number(v)) ? null : mulberry32(Math.floor(Number(v))); return seeded ? Math.floor(Number(v)) : null; }
+  function reseed() { var v = document.getElementById('opt-seed').value.trim(); seeded = v === '' || !isFinite(Number(v)) ? null : AI.mulberry32(Math.floor(Number(v))); return seeded ? Math.floor(Number(v)) : null; }
   var SNAP = 16;         // a stroke starts/ends at a spot if within this distance
   var STEP = Mv.STEP;    // arc-length spacing of the resampled stroke (moves.js)
   var TOL = Mv.TOL, CERT = Mv.CERT;   // the fitted spline: within TOL of the relaxed band, clearance at least CERT · d0 (moves.js)
   var STEPS_PER_FRAME = 4;
   var RELAY_FRAME_MS = 30;   // A / R: descent steps per animation frame for about this long (v51: they run to convergence)
-  var route = { d0: 6, D: 25, lambda: 1, animate: true, click: true, autoHuman: { M: false, R: false, Z: false }, autoAI: { M: false, R: true, Z: false }, keepSeeds: false, delayedTidy: true, tidyAfter: 2, heroic: false, thin: true, rFill: false, glassSize: 0.25, glassMag: 5, triangles: false, markStopped: true, smallDead: true, numbers: true, deadNumbers: false, seedNumbers: true, spotScale: 0.8, lineScale: 1, numberScale: 1.4 };   // (thin branch, 10/31: D 25, sizes × 0.8 / 1 / 1.4, every Room box off — Peter's snapshot sprouts-snap-2026-10-31T21-32-45; v160: defaults from Peter's game sprouts-2026-10-14T14-07-51 — d0 6, spots ×2.5, curves ×2.3, indices ×2; v161: T, G, H kept as before — off, on, on) the Settings and Room menus (v146: spot size and curve thickness from Peter's game sprouts-2026-10-02T14-49-06; v152: autoHuman / autoAI, the Room menu's eight boxes — see LADDER)
+  var route = { d0: 6, D: 25, lambda: 1, animate: true, click: true, autoHuman: { M: false, R: false, Z: false }, autoAI: { M: false, R: true, Z: false }, keepSeeds: false, delayedTidy: true, tidyAfter: 2, heroic: false, thin: true, rFill: false, glassSize: 0.25, glassMag: 5, reviewMs: 100, triangles: false, markStopped: true, smallDead: true, numbers: true, deadNumbers: false, seedNumbers: true, spotScale: 0.8, lineScale: 1, numberScale: 1.4 };   // (thin branch, 10/31: D 25, sizes × 0.8 / 1 / 1.4, every Room box off — Peter's snapshot sprouts-snap-2026-10-31T21-32-45; v160: defaults from Peter's game sprouts-2026-10-14T14-07-51 — d0 6, spots ×2.5, curves ×2.3, indices ×2; v161: T, G, H kept as before — off, on, on) the Settings and Room menus (v146: spot size and curve thickness from Peter's game sprouts-2026-10-02T14-49-06; v152: autoHuman / autoAI, the Room menu's eight boxes — see LADDER)
   var LINE_W = 2.5;
   var MIN_SEP = 4 * SNAP; // least distance between initial spots
 
@@ -181,7 +182,7 @@
      nor (`plain`) for messages about starting or loading a new game (v92). */
   function say(text, warn, detail, plain) {
     if (hush) return;
-    if (!plain && game && (game.phase === 'play' || game.phase === 'over') && !(net && net.role === 2 && !net.started)) text = 'Move ' + (game.moves + 1) + ': ' + text;
+    if (!plain && game && (game.phase === 'play' || game.phase === 'over') && !(net && net.role >= 2 && !net.started)) text = 'Move ' + (game.moves + 1) + ': ' + text;
     if (ai && warn) ai.lastWarn = text;
     statusEl.textContent = text;
     statusEl.classList.toggle('warn', !!warn);
@@ -284,17 +285,21 @@
     return 'Player ' + p;
   }
   function sayTurn() {
+    netPublish();                                 // (watch trial: the host keeps the room's state current for spectators)
     var w = net && net.session.waiting;
     if (w) {                                      // (v79: my action is on its way to the other computer — the page is gray meanwhile)
       say(w.type === 'move' ? 'Your move is being drawn on the other computer…' : w.type === 'undo' ? 'Undoing on the other computer…' : 'Starting the game on the other computer…');
     } else if (net && net.role === 2 && !net.started) {
       say('Connected as guest.   Waiting for the host to start a game…');
+    } else if (net && net.role === 3 && !net.started) {
+      say('Watching room ' + net.code + '.   Waiting for the host to start a game…');
     } else if (game.phase === 'place') {
       say('Click to place the spots (' + game.spots.length + ' so far), then press Enter or N to start.');
     } else if (game.phase === 'over') {
       sayGameOver();
     } else {
-      say(playerName(game.player) + (net ? (game.player === net.role ? ' (you)' : ' (the other computer)') : '') + ' to move   ' + countsText());
+      if (net && net.role === 3) say(playerName(game.player) + (game.player === 1 ? ' (the host)' : ' (the guest)') + ' to move   —   you are watching   ' + countsText());   // (watch trial)
+      else say(playerName(game.player) + (net ? (game.player === net.role ? ' (you)' : ' on the other computer') : '') + ' to move   ' + countsText());   // (v312, Peter 12/3: no computer plays in a net game — the player is on the other computer)
     }
   }
   /* "L=9  m=2  M=7  K=1" (Peter, 9/27, v75; L 9/28, v91): L the lives left on
@@ -829,9 +834,10 @@
   }
   function setFirst() { firstAt = {}; game.spots.forEach(function (s, i) { firstAt[i] = [s.x, s.y, game.W0, game.H0]; }); }
   function newGame(layout, preview, afresh) {
-    if (net && net.role === 2 && !netAllow) { say('Only the host starts games while connected (Net → Leave to play alone).', true, null, true); return; }   // (v79)
+    if (net && net.role >= 2 && !netAllow) { say('Only the host starts games while connected (Net → Leave to play alone).', true, null, true); return; }   // (v79)
     var nb = net && !netAllow ? netBlock(true) : null;
     if (nb) { say(nb, true, null, true); return; }
+    if (review) stopReview();                     // (v309)
     if (typeof layout !== 'string') layout = document.getElementById('opt-layout').value;
     var n = Math.floor(Number(document.getElementById('opt-spots').value));
     var W = stage.clientWidth, H = stage.clientHeight, pts = [], kept = null;
@@ -865,7 +871,6 @@
       phase: layout === 'manual' ? 'place' : 'play', rules: document.getElementById('opt-rules').value,   // ('manual kept' plays at once)
       spots: pts.map(function (p) { return { x: p[0], y: p[1], deg: 0 }; })
     };
-    writeLoadedMoves();
     setFirst();
     history = []; historyWhy = {}; stroke = null; band = null; armed = null; pendingRoom = null; roomSnapshot = false; aiCancel(); aiHeld = !!preview; aiHalt = false; titleKey = null; browsing = false; redoList = [];
     if (replay) { replay = null; setReplayLabel(); }
@@ -941,6 +946,14 @@
     maybeAI();
   }
   function stepForward() {
+    if (!redoList.length && reviewRest && reviewRest.key === gameKey()) {   // (v309) the next step of a review stopped part way
+      var rr = reviewRest.r; rr.k++;
+      if (rr.k >= rr.st.length) { reviewRest = null; game = rr.src; history = rr.history; historyWhy = rr.why; browsing = rr.browsing; redoList = rr.redo; titleKey = null; log('Redo: the review\'s last step — the game as it was.'); }
+      else { game = JSON.parse(JSON.stringify(reviewGame(rr.k, rr))); history = rr.st.slice(0, rr.k); titleKey = null; reviewRest.key = gameKey(); log('Redo: step ' + rr.k + ' of the review.'); }
+      sayTurn(); draw(); maybeAI();
+      return;
+    }
+    reviewRest = null;
     var r = redoList[redoList.length - 1];
     if (r && (history.length !== r.base || gameKey() !== r.after)) { redoList = []; r = null; }   // something else changed the game since
     if (!r) { say('Nothing to go forward to.', true); return; }
@@ -1036,9 +1049,10 @@
       return;
     }
     if (band || relaying || roomBusy || routeBusy) return;   // (roomBusy, routeBusy: room is made / a route found in a worker, v137, v139)
+    if (review) stopReview();                     // (v309: the game is the step reached; the click acts on it)
     var nb = net && (e.button === 0 || e.button === 2) ? netBlock(e.ctrlKey && e.button === 0) : null;   // (v79: not my turn, or the other computer is at work; Ctrl+drag moves spots any time)
     if (nb) { say(nb, true); return; }
-    if (ai || (game.phase === 'play' && isAI(game.player) && !browsing)) { say(replay ? 'A replay is running: Space pauses it, File → Stop the replay ends it and the players of the Player menus take over.' : playerName(game.player) + ' is played by the computer (' + aiKindName(game.player) + '); set it to Human in its menu to play yourself.', true); return; }
+    if (ai || (game.phase === 'play' && isAI(game.player) && !browsing)) { say(replay ? 'A replay is running: Space pauses it, View → Stop the replay ends it and the players of the Player menus take over.' : playerName(game.player) + ' is played by the computer (' + aiKindName(game.player) + '); set it to Human in its menu to play yourself.', true); return; }
     var marking = e.button === 2 || (e.button === 0 && e.shiftKey);
     if (e.button !== 0 && !marking) return;
     closeMenus();
@@ -1168,6 +1182,7 @@
     if (tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|number)$/.test(e.target.type))) return;   // (v158: a checkbox clicked last is not flipped by Space)
     e.preventDefault();
     if (!keysOverlay.hidden) { keysOverlay.hidden = true; return; }   // (v142) Space closes the keyboard list, and does nothing else
+    if (review) { reviewPause(); return; }        // (v309)
     if (aiHalt && !ai && !aiResume && !relaying && !band && !roomBusy && !routeBusy) { aiHalt = false; log('Continued (Space).'); maybeAI(); return; }   // a stopped game between two computers goes on
     if (bothAI() && game.phase === 'play' && !aiHalt) { aiHalt = true; log('Stopped (Space).'); }   // (v125) set first: finishRelaying below calls maybeAI
     if (relaying) { freezeRelaying(); return; }    // (thin branch, Peter 10/31: the picture as shown)
@@ -1395,6 +1410,7 @@
      with the least nesting becomes the outside (flip.js), and R rearranges from there, in R's worker with its
      helpers. One undo step. Needs workers. */
   function turnInsideOut() {
+    if (review) stopReview();                     // (v309)
     if (relaying || band || game.phase === 'place' || !game.edges.length) return;
     ensurePool();
     if (noWorkers) { say('Turning the picture inside out needs workers (the page is open as a file).', true, null, true); return; }
@@ -1404,6 +1420,7 @@
     startRedrawWorker(o, false, null, true);
   }
   function relayDrawing(kind, fresh) {
+    if (review) stopReview();                     // (v309: R, Z, I act on the step reached)
     if (relaying || band || game.phase === 'place' || !game.spots.length || (kind === 'redraw' && route.keepSeeds && !game.edges.length)) return;
     /* R or Z while a move waits for room (v50, Peter 9/24: offer R when the move cannot be made otherwise):
        redraw, then try that move again — from the same region, the marks kept */
@@ -2325,6 +2342,7 @@
     w.terminate();
   }
   function makeRoom() {
+    if (review) stopReview();                     // (v309)
     if (route.heroic) { say('Heroic mode: curves and spots are not moved locally.   R or Z: redraw' + (pendingRoom && armed ? ' and try again' : ''), true); return; }
     if (!pendingRoom || !armed) { say('Nothing is waiting for room just now.', true); return; }
     say('Making room for ' + (armed.a + 1) + ' → ' + (pendingRoom.b + 1) + '…   Space stops');
@@ -2729,7 +2747,13 @@
     log(line);
     marksUsed = null;
     if (game.phase === 'over') { log(gameOverText().replace(/\s{2,}/g, ' ')); }
-    if (net && !(ai && ai.remote)) net.session.moved(game.moves - 1, netDescribe(mv.a, mv.b));   // (v79: my move goes to the other computer; sayTurn says so)
+    if (net && !(ai && ai.remote)) {               // (v79: my move goes to the other computer; sayTurn says so)
+      var desc = netDescribe(mv.a, mv.b);
+      net.session.moved(game.moves - 1, desc);
+      if (net.role === 1) net.log[game.moves - 1] = { x: desc.x, y: desc.y, inside: desc.inside, key: desc.key, mkey: desc.mkey };
+    } else if (net && net.role === 1 && ai && ai.remote) {   // (watch trial: the guest's move, as it sent it)
+      var rm = ai.remote; net.log[game.moves - 1] = { x: rm.x, y: rm.y, inside: rm.inside, key: rm.key, mkey: rm.mkey };
+    }
     sayTurn(); draw();
     if (note) { statusEl.textContent += '   —   ' + note; statusEl.classList.add('warn'); note = null; }
     var committed = game.moves;
@@ -2789,7 +2813,7 @@
     log('Snapshot (B): sprouts-snap-' + st + ' .png, .json, -log.txt' + (relaying ? ' — during ' + relayWord().toLowerCase() + (relaying.st ? ', step ' + relaying.st.it : relaying.worker ? ', step ' + relaying.it : '') + ' (the picture on the screen)' : '') + '.');
     savePicture('sprouts-snap-' + st + '.png');
     saveFile('sprouts-snap-' + st + '.json', gameFileParts, 'application/json');
-    saveFile('sprouts-snap-' + st + '-log.txt', function () { return logParts('saved'); }, 'text/plain');
+    whenLogReady(function () { saveFile('sprouts-snap-' + st + '-log.txt', function () { return logParts('saved'); }, 'text/plain'); });   // (v308: once the loaded games' lines are in)
   }
   function savePNG() {
     var g = glass;                                // (v223: the picture without the magnifier — B's snapshot keeps it, as on the screen)
@@ -2925,7 +2949,7 @@
   function loadFromAddress() {
     var q = new URLSearchParams(location.search), name = q.get('game');
     if (!name) return;
-    /* (v261) index.html?game=FILE&replay: the game loaded, then File → Replay the game (the manual's "replay" links) */
+    /* (v261) index.html?game=FILE&replay: the game loaded, then View → Replay the game (the manual's "replay" links) */
     var then = q.has('replay') ? function () { whenIdle(replayCommand); } : null;
     fetch(name).then(function (r) { if (!r.ok) throw new Error('the server answered ' + r.status); return r.blob(); })
       .then(function (blob) { openFile(new File([blob], name.split('/').pop()), then); })
@@ -2933,7 +2957,7 @@
   }
   /* A game file's contents put in place (Load game; v166: also the game handed over by Y, `moved`) */
   function useLoaded(data, name, moved) {
-    writeLoadedMoves();
+    if (review) stopReview();                     // (v309)
     game = data.game; stroke = null; band = null; armed = null; pendingRoom = null; roomSnapshot = false; aiCancel(); aiHalt = false; titleKey = null;
     if (replay) { replay = null; setReplayLabel(); }
     aiHeld = false;                               // (v240: a hold for N left by a menu change before loading — Layout, Spots, a Player — belongs to the game replaced)
@@ -2975,46 +2999,80 @@
     maybeAI();
   }
   /* (v269, Peter 11/12: "can we just omit that and only generate it when we need it for downloading?") THE MOVES OF A
-     LOADED GAME ARE WRITTEN INTO THE LOG WHEN THEY ARE NEEDED, not on loading: a line for every move is worked out from
-     the position before it, 90 ms a move in his 500-seed game — the minute between "99% done" and the picture for the
-     1.5 GB snapshot. On loading only the first line is logged and the game as loaded is set aside as text
-     (loadedMoves). writeLoadedMoves puts the lines in at their place, under that first line and with its time: when
-     the log is saved (Save log, a snapshot), handed to a new window, or the game is replaced (a new game, another
-     file, a replay) — so no log ever lacks them. Made from the last move back to the first, each step taken off the
-     one after it (gameBefore). */
-  var loadedMoves = null;   // { at: where in logLines, t: the time of loading, game (text) }
+     LOADED GAME ARE NOT WRITTEN INTO THE LOG ON LOADING: a line for every move is worked out from the position before it
+     (90 ms a move in his 500-seed game). On loading only the first line is logged; the game as loaded is set aside as
+     text, and its lines go in under that first line, with its time. */
+  /* (v308, Peter 12/2: Replay of the loaded 800-seed game froze the page for four minutes — 2,034 moves described at
+     once, 0.14 s each) THE LINES ARE MADE IN THE BACKGROUND, from the moment of loading: sprouts-log-worker.js
+     (describe.js gameLines), the steps shared among as many workers as the Workers menu says, and put in at their
+     place in the log (under the first line, with its time) whenever they are ready. Nothing waits for them but what
+     needs the whole log: saving it (Save log, a snapshot's log file) and handing it to a new window (Y) — whenLogReady.
+     A new game, another file or a replay no longer waits: the lines still go in at their place. Without workers (a
+     page opened as a file) they are made on the page's thread when they are needed, as before. */
+  var logPending = [];   // { at: where in logLines, t: the time of loading, game (text), n: its steps, lines (when made), done, jobs }
   function logLoaded(name) {
     if (game.phase === 'place') { log('Loaded ' + name + ': ' + game.spots.length + ' spots placed so far.'); return; }
     log('Loaded ' + name + ': started with ' + (game.spots.length - game.moves - (game.added || 0)) + ' spots, ' + rulesName(game.rules) + '. The game so far:');
-    loadedMoves = { at: logLines.length, t: new Date().toTimeString().slice(0, 8), game: JSON.stringify(game) };
+    var item = { at: logLines.length, t: new Date().toTimeString().slice(0, 8), game: JSON.stringify(game), n: game.moves + (game.added || 0), lines: null, done: 0, names: { 1: playerName(1), 2: playerName(2) } };
+    logPending.push(item);
     if (game.phase === 'over') log(gameOverText().replace(/\s{2,}/g, ' '));
+    linesInWorkers(item);
   }
-  function writeLoadedMoves() {
-    var p = loadedMoves, lines = [], out = [];
-    if (!p) return;
-    loadedMoves = null;
-    var cur = JSON.parse(p.game), steps = stepsOf(cur);
-    for (var k = steps.length - 1; k >= 0; k--) {
-      var prev = gameBefore(cur, steps[k] === SPOT);
-      if (steps[k] === SPOT) {
-        var an = E.analyse(prev.spots, prev.edges), q = cur.spots[cur.spots.length - 1], r = an.regionAt([q.x, q.y]);
-        lines.push('Spot ' + cur.spots.length + ' added by hand (Ctrl+click)' + (r ? ', in ' + D.region(an, r) : '') + '.');
-      } else lines.push(D.move(prev, cur, playerName(cur.edges[cur.edges.length - 1].player)));
-      cur = prev;
+  function linesInWorkers(item) {
+    if (noWorkers || typeof Worker === 'undefined' || location.protocol === 'file:') return;
+    var k = Math.max(1, Math.min(poolSize() || 1, Math.ceil(item.n / 20))), parts = new Array(k), left = k;
+    item.jobs = [];
+    for (var w = 0; w < k; w++) (function (w) {
+      var from = Math.floor(w * item.n / k), to = Math.floor((w + 1) * item.n / k), wk, got = 0;
+      try { wk = new Worker('sprouts-log-worker.js' + version()); } catch (e) { item.jobs.forEach(function (j) { j.terminate(); }); item.jobs = null; return; }
+      item.jobs.push(wk);
+      wk.onmessage = function (e) {
+        if (e.data.done !== undefined) { item.done += e.data.done - got; got = e.data.done; return; }
+        parts[w] = e.data.lines; item.done += (to - from) - got; got = to - from; wk.terminate();
+        if (--left === 0 && logPending.indexOf(item) >= 0) { item.lines = [].concat.apply([], parts); item.jobs = null; flushLog(); }
+      };
+      wk.onerror = function (e) { e.preventDefault(); log('Script error in the log worker (' + e.message + '): the loaded game\'s moves are written on the page\'s thread when needed.'); if (item.jobs) item.jobs.forEach(function (j) { j.terminate(); }); item.jobs = null; };
+      wk.postMessage({ id: w, game: item.game, from: from, to: to, names: item.names });
+    })(w);
+  }
+  /* the lines that are ready put in at their place (the later items' places moved down by as many lines) */
+  var logWaiters = [];
+  function flushLog() {
+    for (var i = 0; i < logPending.length; i++) {
+      var p = logPending[i];
+      if (!p.lines) continue;
+      var out = [];
+      p.lines.forEach(function (ln) { ln.split('\n').forEach(function (l, j) { out.push((j ? '         ' : p.t + ' ') + l); }); });
+      logLines = logLines.slice(0, p.at).concat(out, logLines.slice(p.at));
+      if (areaLogAt >= p.at) areaLogAt += out.length;
+      logPending.forEach(function (o) { if (o !== p && o.at >= p.at) o.at += out.length; });
+      logPending.splice(i--, 1);
+      logDirty = true;
     }
-    for (k = lines.length - 1; k >= 0; k--) lines[k].split('\n').forEach(function (l, i) { out.push((i ? '         ' : p.t + ' ') + l); });
-    logLines = logLines.slice(0, p.at).concat(out, logLines.slice(p.at));
-    if (areaLogAt >= p.at) areaLogAt += out.length;
-    logDirty = true;
+    if (!logPending.length) { var ws = logWaiters; logWaiters = []; ws.forEach(function (f) { f(); }); }
+  }
+  /* then(): when every loaded game's lines are in the log. Those still being made in workers are waited for (the status
+     line counts them); those with no workers are made here and now */
+  function whenLogReady(then) {
+    logPending.forEach(function (p) { if (!p.lines && !p.jobs) p.lines = D.gameLines(JSON.parse(p.game), 0, p.n, p.names); });
+    flushLog();
+    if (!logPending.length) { then(); return; }
+    logWaiters.push(then);
+    var tick = function () {
+      if (!logPending.length) return;
+      var n = 0, d = 0; logPending.forEach(function (p) { n += p.n; d += Math.min(p.done, p.n); });
+      say('Writing the loaded game\'s moves into the log (' + d + ' of ' + n + ')… — what was asked for follows when they are done');
+      setTimeout(tick, 1000);
+    };
+    tick();
   }
 
-  function logParts() {
-    writeLoadedMoves();
+  function logParts() {                          // (v308: callers make sure the loaded games' lines are in — whenLogReady)
     var p = ['Sprouts log — ' + document.getElementById('app-version').textContent + ', saved ' + new Date().toString() + '\n\n'];
     logLines.forEach(function (l) { p.push(l, '\n'); });
     return p;
   }
-  function saveLog() { saveFile('sprouts-log-' + stamp() + '.txt', logParts, 'text/plain'); }
+  function saveLog() { whenLogReady(function () { saveFile('sprouts-log-' + stamp() + '.txt', logParts, 'text/plain'); }); }
   function savePreviousLog() {
     if (!previousLog) { say('No log of an earlier session is kept in this browser.', true); return; }
     saveFile('sprouts-log-previous-session-' + stamp() + '.txt', function () { return [previousLog]; }, 'text/plain');
@@ -3034,6 +3092,7 @@
     if (typeof r.numberScale === 'number') set('opt-numbersize', r.numberScale);
     if (typeof r.glassSize === 'number') set('opt-glasssize', r.glassSize);   // (v223)
     if (typeof r.glassMag === 'number' && r.glassMag > 0) set('opt-glassmag', Math.log10(r.glassMag));
+    if (typeof r.reviewMs === 'number') set('opt-reviewms', r.reviewMs);   // (v309)
     if (typeof r.animate === 'boolean') { document.getElementById('opt-animate').checked = r.animate; route.animate = r.animate; }
     if (typeof r.click === 'boolean') { document.getElementById('opt-click').checked = r.click; route.click = r.click; }
     if (typeof r.numbers === 'boolean') { document.getElementById('opt-numbers').checked = r.numbers; route.numbers = r.numbers; }   // (v244)
@@ -3060,14 +3119,15 @@
   function stamp() { return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); }
 
   var commands = { 'cmd-new': newOrStart, 'cmd-exit': exitPage, 'cmd-undo': undo,
-                   'cmd-png': savePNG, 'cmd-snap': saveSnapshot, 'cmd-save': saveGame, 'cmd-load': loadGame, 'cmd-replay': replayCommand,
+                   'cmd-png': savePNG, 'cmd-snap': saveSnapshot, 'cmd-save': saveGame, 'cmd-load': loadGame, 'cmd-replay': replayCommand, 'cmd-review': reviewCommand,
                    'cmd-log': saveLog, 'cmd-log-prev': savePreviousLog, 'cmd-position': savePosition, 'cmd-area': function () { sayArea(); } };   // (cmd-area: v156, View → Size of the drawing area, as Q)
   /* (v236) Saving goes any time, busy or not, as B always did — it changes nothing; the other commands wait
      while the drawing is busy and now SAY so (before, the click did nothing, silently). */
-  var anyTime = { 'cmd-replay': 1, 'cmd-png': 1, 'cmd-snap': 1, 'cmd-save': 1, 'cmd-log': 1, 'cmd-log-prev': 1, 'cmd-position': 1 };
+  var anyTime = { 'cmd-replay': 1, 'cmd-review': 1, 'cmd-png': 1, 'cmd-snap': 1, 'cmd-save': 1, 'cmd-log': 1, 'cmd-log-prev': 1, 'cmd-position': 1 };
   Object.keys(commands).forEach(function (id) {
     document.getElementById(id).addEventListener('click', function () {
       closeMenus();
+      if (review && !{ 'cmd-review': 1, 'cmd-png': 1, 'cmd-snap': 1, 'cmd-log': 1, 'cmd-log-prev': 1, 'cmd-area': 1 }[id]) stopReview();   // (v309: what acts on the game acts on the step reached)
       if (anyTime[id] || !(relaying || roomBusy || routeBusy)) commands[id]();
       else say('Busy (' + busyWith() + '): try again when that is finished.', true, null, true);
     });
@@ -3202,6 +3262,28 @@
     return 'the browser refused';
   }
   window.addEventListener('resize', function () { if (!sizing && fixedArea) setFixed(0); });   // (the window resized by hand: the drawing area fills it again)
+  /* (v304, Peter 11/30: "In app mode, when I resize the window … before a game has started the shape of the drawing
+     window is preserved. … the drawing field fills the available space") the window resized by hand before the first
+     move: the spots are laid out afresh in all of it, as Drawing area size does (willLayOut, previewLayout) — once the
+     resizing has come to rest (the area unchanged for two frames in a row: a drag resizes many times), and not for a
+     loaded game or one carried over by Y (its seeds are the file's), nor while a computer thinks about the first move */
+  var refitting = false;
+  function refitWanted() {
+    return !sizing && !fixedArea && !seedsLoaded && !ai && game.phase === 'play' && willLayOut() &&
+           (stage.clientWidth !== game.W0 || stage.clientHeight !== game.H0);
+  }
+  function refitLater() {
+    if (refitting || !refitWanted()) return;
+    refitting = true;
+    var last = null, same = 0;
+    (function tick() {
+      var now = stage.clientWidth + ' x ' + stage.clientHeight;
+      same = now === last ? same + 1 : 0; last = now;
+      if (same < 2) { requestAnimationFrame(tick); return; }
+      refitting = false;
+      if (refitWanted()) previewLayout(false);
+    })();
+  }
   function sizeFromFields() {
     var w = Math.round(Number(sizeW.value)), h = Math.round(Number(sizeH.value));
     if (!(w >= 1 && h >= 1)) { say('Width and height must be whole numbers of pixels.', true, null, true); return; }
@@ -3273,6 +3355,11 @@
     if (relaying || roomBusy || routeBusy) return;   // (the space bar is handled above; roomBusy, routeBusy: in a worker, v137, v139)
     if ((k === 'arrowleft' || k === 'arrowright') && tag === 'INPUT' && e.target.type === 'range') return;   // (v288: on a slider the arrows move the slider)
     var fn = keys[k];
+    if (review && fn) {                           // (v309) < and > step the review; any other command stops it where it is first
+      if (k === '<' || k === 'arrowleft') { e.preventDefault(); reviewStep(-1); return; }
+      if (k === '>' || k === 'arrowright') { e.preventDefault(); reviewStep(1); return; }
+      if (!/^[fcshtg\/qo]$/.test(k)) stopReview();   // (the view's own keys — F C S H T G / Q O — change only how it looks)
+    }
     if (fn) { e.preventDefault(); closeMenus(); fn(); }
   });
 
@@ -3500,6 +3587,7 @@
      slider in log10, 2× … 1000×) */
   bindSlider('opt-glasssize', 'val-glasssize', 'glassSize', function (v) { return Math.round(100 * v) + '%'; }, function (v) { return v; });
   bindSlider('opt-glassmag', 'val-glassmag', 'glassMag', glassMagText, function (v) { return Math.pow(10, v); });
+  bindSlider('opt-reviewms', 'val-reviewms', 'reviewMs', function (v) { return v === 0 ? 'as fast as possible' : v >= 1000 ? '1 s a step' : v + ' ms a step'; }, function (v) { return v; });   // (v309)
   ['opt-glasssize', 'opt-glassmag'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { if (glass) draw(); }); });
   document.getElementById('opt-glass').addEventListener('change', function (e) { setGlass(e.target.checked ? glass || { x: game.W0 / 2, y: game.H0 / 2 } : null); });
   ['opt-spotsize', 'opt-linewidth', 'opt-numbersize'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { draw(); }); });
@@ -3628,6 +3716,7 @@
   function aiKindName(p) { return replay ? 'replay' : kindName(players[p].kind); }
   function bothAI() { return isAI(1) && isAI(2) && !net; }
   function maybeAI() {
+    if (review) return;                           // (v309: the review shows the game; nobody plays meanwhile)
     if (replay && (replay.stopping || game.phase !== 'play' || game.moves >= replay.total) && !(ai || band || relaying || roomBusy || routeBusy || measuring)) replayEnd();
     if (aiHalt && !bothAI()) aiHalt = false;
     if (ai || band || relaying || roomBusy || routeBusy || measuring || stroke || armed || game.phase !== 'play' || !isAI(game.player)) return;
@@ -3825,11 +3914,12 @@
     ensurePool();
     var solved = function (sc, d) { return !!sc && (d >= opt.M || sc.every(function (v) { return Math.abs(v) === 2; })); };   // (v83: every candidate exact — solved by parts — or the depth reaches M)
     var mc = opt.kind === 'montecarlo', t0 = Date.now(), deadline = opt.seconds ? t0 + 1000 * opt.seconds : null;
+    var mcSeed = mc && !deadline && seeded ? Math.floor(rng() * 4294967296) | 0 : null;   // (v306: the random games' base, when the page is seeded)
     var ratio = function (r) { return r.wins.map(function (w, i) { return r.games[i] ? w / r.games[i] : 0; }); };
     var mcInfo = function (r) { return r.games[0] + ' games each'; };
     if (!pool.length) {                            // no workers: on the page's thread, after the gray background has been painted
       setTimeout(function () {
-        if (mc) { var r = deadline ? AI.monteCarloTimed(pos, cands, deadline, opt.misere) : AI.monteCarlo(pos, cands, opt.trials, opt.misere); done(ratio(r), mcInfo(r)); return; }
+        if (mc) { var r = deadline ? AI.monteCarloTimed(pos, cands, deadline, opt.misere) : AI.monteCarloGames(pos, cands, 0, opt.trials, opt.misere, mcSeed); done(ratio(r), mcInfo(r)); return; }
         if (!deadline) { var c0 = AI.newContext(); c0.sharp = opt.sharp; var sc0 = AI.paritySearch(pos, cands, opt.depth, opt.misere, opt.cap, null, null, c0); done(sc0, solved(sc0, opt.depth) ? 'exact' : null, solved(sc0, opt.depth)); return; }
         var last = null, d = 1, lastD = 0, ctx = AI.newContext(deadline), took = 0;
         ctx.sharp = opt.sharp;
@@ -3859,8 +3949,10 @@
       })(w);
     }
     if (mc) {
-      var n = pool.length, each = Math.ceil(opt.trials / n);
-      round(n, function () { return { kind: 'montecarlo', cands: cands, misere: opt.misere, trials: each, deadline: deadline }; }, null, function (res) {
+      /* (v306) worker w plays games w·T/n to (w + 1)·T/n − 1 of every candidate: T games in all, as asked (before, ⌈T/n⌉
+         each — 1,024 for 1,000 on 32 workers) */
+      var n = pool.length, T = opt.trials;
+      round(n, function (w) { return { kind: 'montecarlo', cands: cands, misere: opt.misere, from: Math.floor(w * T / n), to: Math.floor((w + 1) * T / n), seed: mcSeed, deadline: deadline }; }, null, function (res) {
         var wins = cands.map(function () { return 0; }), games = cands.map(function () { return 0; });
         res.forEach(function (r) { if (r.wins) r.wins.forEach(function (w, i) { wins[i] += w; games[i] += r.games[i]; }); });
         done(ratio({ wins: wins, games: games }), games[0] + ' games each');
@@ -4144,14 +4236,14 @@
     var after = a.used.length ? ', even after ' + ladderText(a.used) : '';
     if (a.replay) {                                // (v261) the replay pauses before the move; Space tries it again
       aiHalt = true;
-      log(a.who + ': move ' + (game.moves + 1) + ' of the game, ' + a.sent + ', could not be drawn here' + after + ': ' + a.failed.join('; ') + '. The replay pauses — R or Z by hand, then Space tries the move again; File → Stop the replay ends it.');
-      say('Move ' + (game.moves + 1) + ' of the game, ' + a.sent + ', could not be drawn here' + after + '.   R or Z by hand, then Space tries it again   —   File → Stop the replay ends the replay', true);
+      log(a.who + ': move ' + (game.moves + 1) + ' of the game, ' + a.sent + ', could not be drawn here' + after + ': ' + a.failed.join('; ') + '. The replay pauses — R or Z by hand, then Space tries the move again; View → Stop the replay ends it.');
+      say('Move ' + (game.moves + 1) + ' of the game, ' + a.sent + ', could not be drawn here' + after + '.   R or Z by hand, then Space tries it again   —   View → Stop the replay ends the replay', true);
       draw();
       return;
     }
     if (a.remote) {                                // the other computer's move (v79): refused there and taken back
-      log(a.who + ': its move ' + a.sent + ' could not be drawn here' + after + ': ' + a.failed.join('; ') + '. It is refused and taken back there.');
-      say('The move of the other computer could not be drawn here' + after + '; it was refused and taken back there.', true);
+      log(a.who + ': its move ' + a.sent + ' could not be drawn here' + after + ': ' + a.failed.join('; ') + (net && net.role === 3 ? '.' : '. It is refused and taken back there.'));
+      if (!(net && net.role === 3)) say('The move of the other computer could not be drawn here' + after + '; it was refused and taken back there.', true);
       draw();
       a.done(false, 'no way to draw it' + after);
       return;
@@ -4490,10 +4582,11 @@
     return fbDb;
   }
   /* Gray while I cannot move (Peter, 9/27): my action on its way, no game yet, or the other computer's turn. */
-  function netGray() { return !!(net && (net.session.waiting || (net.role === 2 && !net.started) || (game.phase === 'play' && game.player !== net.role))); }
+  function netGray() { return !!(net && net.role !== 3 && (net.session.waiting || (net.role === 2 && !net.started) || (game.phase === 'play' && game.player !== net.role))); }
   /* Why I may not act now, or null. anyTurn: the action is not a move (undo, moving a spot), so the turn does not matter. */
   function netBlock(anyTurn) {
     if (!net) return null;
+    if (net.role === 3) return 'You are watching room ' + net.code + ': only the host and the guest play (Net → Leave to play alone).';
     if (net.session.waiting) return 'Waiting for the other computer…';
     if (net.session.busy || (aiResume && aiResume.remote)) return 'The other computer\'s move is being drawn here — a moment.';
     if (net.role === 2 && !net.started) return 'Waiting for the host to start a game.';
@@ -4512,7 +4605,7 @@
     var inside = regs.length > 1 ? regs[0].spots.filter(function (s) { return s !== a && s !== b && s !== z; }) : null;
     return { x: a, y: b, inside: inside, key: k.key, mkey: k.mkey };
   }
-  /* ---------- File → Replay the game (v261, Peter 11/10) ----------
+  /* ---------- View → Replay the game (v261, Peter 11/10) ----------
      A seeded Random game did not repeat across versions: the drawing chooses WHICH interchangeable seeds a move
      encloses (easyEnclosure), and after one such choice the same random numbers picked other moves (the 50-seed
      game of v253 and v260 parted at move 18: 16, 17, 29, 44 enclosed there, 16, 17, 29, 33 here). Replay plays
@@ -4521,7 +4614,7 @@
      never changes a position) — as the two spots, the spots on one side and the position's keys, the form a
      move takes to the other computer in net play; it is found here by netCandidates and drawn by the computer's
      ladder (aiStart), as the other computer's move is. Both sides play (isAI) while it runs; Space pauses it
-     (aiHalt), U takes moves back and the replay goes on from there; File → Stop the replay hands the game to the
+     (aiHalt), U takes moves back and the replay goes on from there; View → Stop the replay hands the game to the
      players of the Player menus. The game must not have spots added by hand during play (their numbers would
      sit between the moves' spots). */
   var replay = null;   // { src: the game replayed (its final state), n0: its seeds, total: its moves, stopping }
@@ -4549,13 +4642,12 @@
     var W = stage.clientWidth, H = stage.clientHeight, first = firstPlaces(idx, W, H), noStart = !idx.every(function (i) { return firstAt[i]; });
     game = { W0: W, H0: H, edges: [], player: src.edges[0].player || 1, moves: 0, added: 0, phase: 'play', rules: src.rules || document.getElementById('opt-rules').value,
              spots: idx.map(function (i) { return { x: first[i][0], y: first[i][1], deg: 0 }; }) };
-    writeLoadedMoves();
     setFirst();
     history = []; historyWhy = {}; stroke = null; band = null; armed = null; pendingRoom = null; roomSnapshot = false; aiCancel(); aiHeld = false; aiHalt = false; titleKey = null; browsing = false; redoList = [];
     replay = { src: src, n0: n0, total: M, stopping: false };
     setReplayLabel();
     log('Replay: the ' + M + ' moves of the game, from its ' + n0 + ' seeds ' + (noStart ? 'where they are at the end (the game has no record of where they first stood)' : 'where they first stood') +
-        ', ' + rulesName(game.rules) + '. Space pauses; File → Stop the replay ends it.');
+        ', ' + rulesName(game.rules) + '. Space pauses; View → Stop the replay ends it.');
     resizeCanvas();
     sayTurn();
     maybeAI();
@@ -4598,6 +4690,89 @@
     if (game.phase === 'play' && bothAI()) aiHalt = true;   // (a game replayed only in part: Space goes on with the players as set)
     sayTurn();
   }
+  /* ---------- View → Review the game (v309, Peter 12/2) ----------
+     The game's own picture shown as it grew: the spots where they are in the present picture, then its steps — the
+     moves and the spots added by hand — one after another, each curve as it is in the present picture, the move's spot
+     on it in its final place. No routing and no rearranging: the picture after k steps is cut straight from the
+     present one (the seeds and the first k steps' spots, the first moves' curves — a picture never changes a
+     position). View → Review speed sets the pace, from as fast as possible (a step a frame) to a second a step.
+     Space pauses and goes on; < and > step while paused. Stopped by View → Stop the review — or by anything else
+     that acts on the game (a key, a click on the drawing, a new game, a file) — it STAYS at the step reached
+     (Peter): the game is then that position, the computer players wait as after <, and U and < go back from there. Run
+     to the end it is the game as it was, its undo steps and settings untouched. */
+  var review = null;   // { src: the game as it was, st: its steps (MOVE / SPOT), k: the steps shown, paused, timer, history, why, halt }
+  var reviewRest = null;   // after a review stopped part way: { r, key (the game as it stopped) } — > takes its next step
+  function setReviewLabel() { document.getElementById('cmd-review').textContent = review ? 'Stop the review' : 'Review the game'; }
+  function reviewCommand() {
+    if (review) { stopReview(); return; }
+    if (net) { say('Not while connected to another computer.', true, null, true); return; }
+    if (replay) { say('A replay is running: View → Stop the replay first.', true, null, true); return; }
+    if (ai || band || relaying || roomBusy || routeBusy || measuring) { say('Busy (' + busyWith() + '): try again when that is finished.', true, null, true); return; }
+    if (game.phase === 'place' || !(game.moves + (game.added || 0))) { say('There is nothing to review: load a game, or play one, first.', true, null, true); return; }
+    aiCancel(); stroke = null; armed = null; pendingRoom = null; roomSnapshot = false;
+    review = { src: game, st: D.steps(game), k: 0, paused: false, timer: null, history: history, why: historyWhy, halt: aiHalt, browsing: browsing, redo: redoList };
+    setReviewLabel();
+    log('Review: the ' + review.st.length + ' steps of the game (' + game.moves + ' moves' + (game.added ? ', ' + game.added + ' spots added by hand' : '') + '), from its seeds where they are in the picture. Space pauses; View → Stop the review ends it.');
+    reviewShow(0);
+    reviewLater();
+  }
+  /* the picture after the first k steps of the game reviewed */
+  function reviewGame(k, r) {
+    var src = r.src, n0 = src.spots.length - src.moves - (src.added || 0), mv = 0, i;
+    for (i = 0; i < k; i++) if (r.st[i] === MOVE) mv++;
+    if (k >= r.st.length) return src;
+    var g = Object.assign({}, src);
+    g.spots = src.spots.slice(0, n0 + k).map(function (sp) { return Object.assign({}, sp, { deg: 0 }); });
+    g.edges = src.edges.slice(0, 2 * mv);
+    g.edges.forEach(function (e) { g.spots[e.a].deg++; g.spots[e.b].deg++; });
+    g.moves = mv; g.added = k - mv; g.phase = 'play';
+    var next = src.edges[2 * mv];                 // the next move's first curve: whose turn it is
+    g.player = next && next.player ? next.player : src.player;
+    g.thin = (src.thin || []).filter(function (ei) { return ei < g.edges.length; });
+    delete g.endTidied;
+    return g;
+  }
+  function reviewShow(k) {
+    var r = review;
+    r.k = Math.max(0, Math.min(r.st.length, k));
+    game = reviewGame(r.k, r); titleKey = null;
+    say('Review: step ' + r.k + ' of ' + r.st.length + (r.paused ? ' (paused)' : '') + '   —   Space ' + (r.paused ? 'goes on' : 'pauses') + (r.paused ? ', < and > step' : '') + '   —   View → Stop the review stays here');
+    draw();
+  }
+  function reviewLater() {
+    var r = review;
+    if (!r || r.paused || r.timer) return;
+    var go = function () { r.timer = null; if (review !== r || r.paused) return; reviewShow(r.k + 1); if (r.k >= r.st.length) reviewEnd(); else reviewLater(); };
+    r.timer = route.reviewMs > 0 ? setTimeout(go, route.reviewMs) : requestAnimationFrame(go);
+  }
+  function reviewHalt() { var r = review; if (r.timer) { clearTimeout(r.timer); cancelAnimationFrame(r.timer); r.timer = null; } }
+  function reviewPause() {
+    var r = review; r.paused = !r.paused;
+    if (r.paused) reviewHalt(); else if (r.k >= r.st.length) { reviewEnd(); return; }
+    reviewShow(r.k);
+    if (!r.paused) reviewLater();
+  }
+  function reviewStep(d) { var r = review; if (!r.paused) { r.paused = true; reviewHalt(); } reviewShow(r.k + d); }
+  /* run to the end: the game as it was */
+  function reviewEnd() {
+    var r = review; reviewHalt(); review = null; setReviewLabel();
+    game = r.src; history = r.history; historyWhy = r.why; aiHalt = r.halt; browsing = r.browsing; redoList = r.redo; titleKey = null;
+    log('Review finished: all ' + r.st.length + ' steps.');
+    sayTurn(); draw(); maybeAI();
+  }
+  /* stopped before the end: the game stays at the step reached */
+  function stopReview() {
+    var r = review;
+    if (!r) return;
+    if (r.k >= r.st.length) { reviewEnd(); return; }
+    reviewHalt(); review = null; setReviewLabel();
+    game = JSON.parse(JSON.stringify(reviewGame(r.k, r)));   // (its own copy: play goes on from it)
+    history = r.st.slice(0, r.k); historyWhy = {}; redoList = []; browsing = true; aiHalt = r.halt;
+    titleKey = null;
+    reviewRest = { r: r, key: gameKey() };          // (> goes on with the review's next steps while nothing else has changed the game)
+    log('Review stopped at step ' + r.k + ' of ' + r.st.length + ' (move ' + game.moves + '): the game is that position now.');
+    sayTurn(); draw(); maybeAI();
+  }
   /* The moves here between the two spots that make the position sent, in
      either direction (the router draws from x; from y it may arrive at x by
      the other corner). One-boundary moves: the other boundaries whose spots
@@ -4637,7 +4812,7 @@
   function netDraw(msg, done) {
     if (game.phase !== 'play' || game.moves !== msg.k) { log('Net: move ' + (msg.k + 1) + ' of the other computer does not fit here (' + game.moves + ' moves, ' + game.phase + ').'); done(false, 'the positions differ'); return; }
     var an = E.analyse(game.spots, game.edges), pos = AI.fromAnalysis(an, game.spots), cands = netCandidates(pos, msg);
-    var who = playerName(game.player) + ' (the other computer)', sent = (msg.x + 1) + ' → ' + (msg.y + 1);
+    var who = playerName(game.player) + ' on the other computer', sent = (msg.x + 1) + ' → ' + (msg.y + 1);
     if (!cands.length) { log('Net: no move ' + sent + ' here makes the position the other computer sent — the positions differ (a bug: please save the game on both computers).'); say('The other computer\'s move ' + sent + ' does not exist here (a bug: please save the game).', true); done(false, 'no such move here'); return; }
     marksUsed = null; pendingRoom = null; roomSnapshot = false; armed = null;
     ai = { remote: msg, done: done, player: game.player, atMove: game.moves, who: who, sent: sent, an: an, pos: pos };
@@ -4689,6 +4864,7 @@
   function netGameStarted() {
     if (!net || net.role !== 1 || game.phase !== 'play') return;
     net.started = true;
+    net.gid = Date.now(); net.n = game.spots.length; net.log = [];   // (watch trial)
     net.session.sendGame(game.spots.length, game.rules);
     log('Net: the game (' + game.spots.length + ' spots, ' + rulesName(game.rules) + ') goes to the guest.');
   }
@@ -4707,13 +4883,14 @@
     log('Net: the host started a game: ' + msg.n + ' spots, ' + rulesName(game.rules) + '.');
     sayTurn(); draw();
   }
-  function netTitle() { document.getElementById('net-title').textContent = net ? 'Net: ' + (net.role === 1 ? 'host' : 'guest') + (net.session.connected ? '' : ' (alone)') : 'Net'; }   // (the code is in the menu's field, not here — Peter, 9/27)
+  function netTitle() { document.getElementById('net-title').textContent = !net ? 'Net' : net.role === 3 ? 'Net: watching' : 'Net: ' + (net.role === 1 ? 'host' : 'guest') + (net.session.connected ? '' : ' (alone)') + (net.watchers ? ' (' + net.watchers + ' watching)' : ''); }   // (the code is in the menu's field, not here — Peter, 9/27)
   function netStatus(text) { document.getElementById('net-status').textContent = text; }
   function netOpen(db, code, role) {
     var first = true, kinds = { 1: players[1].kind, 2: players[2].kind };
     aiCancel();
     [1, 2].forEach(function (p) { var sel = document.getElementById('opt-player' + p); sel.value = 'human'; sel.dispatchEvent(new Event('change')); sel.disabled = true; });   // (humans only over the net)
-    net = { role: role, code: code, started: false, kinds: kinds, session: null };
+    net = { role: role, code: code, started: false, kinds: kinds, session: null, db: db, log: [], watchers: 0 };
+    if (role === 1) net.stopCount = Nt.countWatchers(db, code, function (n) { if (!net) return; if (n !== net.watchers) log('Net: ' + n + ' watching.'); net.watchers = n; netTitle(); });   // (watch trial)
     net.session = Nt.createSession({
       role: role, version: document.getElementById('app-version').textContent, state: netState,
       connect: function () { if (!first) { try { db.goOffline(); db.goOnline(); } catch (e) {} } first = false; return Nt.firebaseTransport(db, code, role, log); }   // (a rebuild wants a fresh socket)
@@ -4724,6 +4901,69 @@
     say(role === 1 ? 'The room is open: tell the other player the code in the Net menu.   Waiting for the guest…' : 'Joining the room…');
     net.session.start();                           // (may find the other side there at once: its `open` overwrites the lines above)
     draw();
+  }
+  /* ---------- Spectators (watch trial; Peter 12/3: "Let's let the second and any more guests just be spectators") ----------
+     The host keeps the room's STATE current (netPublish, from sayTurn: whatever changed the game — a move here or the
+     guest's, an undo on either side, a move refused and taken back — ends with sayTurn): the game's id, its number of
+     spots and rules, and its moves as they travel (net.log). A spectator (role 3) follows it (netFollow): a new game is
+     laid out its own way, as the guest's is; moves it has not seen are drawn one at a time by netDraw, as the guest
+     draws the host's; moves it has that the host no longer has (undone) are taken back. It sends nothing, and takes no
+     part: netBlock refuses its clicks, U and N. */
+  function netPublish() {
+    if (!net || net.role !== 1 || !net.started || !net.db) return;
+    var st = { gid: net.gid, n: net.n, rules: game.rules, moves: net.log.slice(0, game.moves) }, j = JSON.stringify(st);
+    if (j === net.lastPub) return;
+    net.lastPub = j;
+    Nt.publishState(net.db, net.code, JSON.parse(j));
+  }
+  function netWatch(db, code) {
+    var kinds = { 1: players[1].kind, 2: players[2].kind };
+    aiCancel();
+    [1, 2].forEach(function (p) { var sel = document.getElementById('opt-player' + p); sel.value = 'human'; sel.dispatchEvent(new Event('change')); sel.disabled = true; });
+    var none = function () {};
+    net = { role: 3, code: code, started: false, kinds: kinds, db: db, gid: null, seen: [], following: false, state: undefined,
+            session: { waiting: null, busy: null, connected: true, peer: null, start: none, leave: none, moved: none, undone: none, sendGame: none } };
+    netTitle();
+    netStatus('Watching room ' + code + ': someone plays as guest already.');
+    log('Net: watching room ' + code + ' (the guest\'s place is taken).');
+    say('Someone plays as guest already: you are watching room ' + code + '.   Waiting for the game…');
+    net.watcher = Nt.watchRoom(db, code, function (st) { if (!net || net.role !== 3) return; net.state = st; netFollow(); },
+      function (present) {
+        if (!net || net.role !== 3) return;
+        if (!present) { netStatus('The host has left room ' + code + '.'); log('Net: the host has left.'); say('The host has left room ' + code + '.   Net → Leave to play alone.', true); }
+        else netStatus('Watching room ' + code + '.');
+      });
+    draw();
+  }
+  function netFollow() {
+    if (!net || net.role !== 3 || net.following) return;
+    var st = net.state;
+    if (!st) return;
+    if (st.gid !== net.gid) {                      // a new game
+      net.gid = st.gid; net.seen = [];
+      netNewGame({ n: st.n, rules: st.rules });
+      if (!net || game.spots.length !== st.n) return;
+    }
+    var mv = st.moves || [], p = 0;
+    while (p < net.seen.length && p < mv.length && mv[p] && net.seen[p].key === mv[p].key) p++;
+    if (game.moves > p) {                          // undone there: taken back here
+      while (game.moves > p && history.length) takeBackMove();
+      net.seen.length = game.moves;
+      log('Net: the game went back to ' + game.moves + ' moves.');
+      sayTurn(); draw();
+    }
+    if (game.moves >= mv.length || game.moves !== net.seen.length || !mv[game.moves]) return;
+    var m = mv[game.moves];
+    net.following = true;
+    whenIdle(function () {
+      if (!net || net.role !== 3) return;
+      netDraw({ k: game.moves, x: m.x, y: m.y, inside: m.inside || null, key: m.key, mkey: m.mkey }, function (ok) {
+        if (!net || net.role !== 3) return;
+        net.following = false;
+        if (ok) { net.seen.push(m); netFollow(); }
+        else say('Move ' + (game.moves + 1) + ' of the game could not be drawn here.   R or Z may make room; the next move there tries again.', true);
+      });
+    });
   }
   function netHost() {
     if (net) { say('Already connected (Net → Leave first).', true); return; }
@@ -4742,13 +4982,15 @@
     netStatus('Looking for room ' + code + '…');
     Nt.hostPresent(db, code).then(function (yes) {
       if (!yes) { netStatus('No host is waiting in room ' + code + '.'); say('No host is waiting in room ' + code + '.', true); return; }
-      if (!net) netOpen(db, code, 2);
+      return Nt.claimGuest(db, code).then(function (plays) { if (!net) { if (plays) netOpen(db, code, 2); else netWatch(db, code); } });   // (watch trial: someone plays already — watch)
     }).catch(function (e) { netStatus('Could not reach the room: ' + e.message); say('Could not reach the room: ' + e.message, true); });
   }
   function netLeave() {
     if (!net) { say('Not connected.', true); return; }
     var kinds = net.kinds;
     net.session.leave();
+    if (net.watcher) net.watcher.close();
+    if (net.stopCount) net.stopCount();
     net = null; netRedo = null;
     if (aiResume && aiResume.remote) aiResume = null;
     [1, 2].forEach(function (p) { var sel = document.getElementById('opt-player' + p); sel.disabled = false; sel.value = kinds[p]; sel.dispatchEvent(new Event('change')); });
@@ -4779,6 +5021,7 @@
   new ResizeObserver(function () {
     resizeCanvas();
     showSize();   // (v162: Game → Size's fields show the present size)
+    refitLater();   // (v304: before the first move the game fills the new area)
     var a = areaText();
     if (a === lastArea) return;
     /* v202 (Peter): the size is the least of what the status line can be saying, and it is always in the
@@ -4840,8 +5083,10 @@
     if (relaying || roomBusy || routeBusy || band) { say('Wait until the drawing is finished, then press Y again.', true, null, true); return; }
     var toOwn = !ownWindow();
     aiCancel();                                   // (the computer thinks again in the new window)
-    writeLoadedMoves();
-    window.__sproutsHandoff = { data: gameData(), menus: menuValues(), log: logLines.slice(), previous: previousLog, area: [stage.clientWidth, stage.clientHeight], own: toOwn };
+    /* (v308) lines still being made go with the log: the new window makes them (window.open must stay in the key's own handler) */
+    logPending.forEach(function (p) { if (p.jobs) p.jobs.forEach(function (j) { j.terminate(); }); p.jobs = null; });
+    window.__sproutsHandoff = { data: gameData(), menus: menuValues(), log: logLines.slice(), previous: previousLog, area: [stage.clientWidth, stage.clientHeight], own: toOwn,
+                                pending: logPending.map(function (p) { return { at: p.at, t: p.t, game: p.game, n: p.n, names: p.names, lines: p.lines }; }) };
     var w = toOwn ? window.open(location.pathname, 'sprouts', 'popup,width=' + stage.clientWidth + ',height=' + (stage.clientHeight + menubar.offsetHeight + statusbarEl.offsetHeight) +
                                 ',left=' + window.screenX + ',top=' + window.screenY)   // (v168, Peter: where the browser window was — its upper left corner. The way back cannot: a tab goes where the browser puts it)
                   : window.open(location.pathname, '_blank');
@@ -4871,6 +5116,9 @@
     });
     useLoaded(h.data, null, true);
     logLines = h.log.slice(); previousLog = h.previous;   // the log goes on where the tab left it
+    logPending = (h.pending || []).map(function (p) { return { at: p.at, t: p.t, game: p.game, n: p.n, names: p.names, lines: p.lines, done: 0 }; });   // (v308)
+    logPending.forEach(function (p) { if (!p.lines) linesInWorkers(p); });
+    flushLog();
     try { if (previousLog) localStorage.setItem(LOG_PREV, previousLog); } catch (e) { /* nothing kept */ }
     log(h.own ? 'The game moved to app mode (Y).' : 'The game moved back to a browser tab (Y).');
     try { window.opener.__sproutsMoved(); } catch (e) { /* the tab is gone already */ }

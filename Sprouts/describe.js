@@ -102,7 +102,40 @@
     return lines.join('\n');
   }
 
-  var api = { walk: walk, region: region, move: move, position: position };
+  /* (v308) THE LOG LINES OF A GAME'S STEPS — its moves and the spots added by hand, in the order made — from step
+     `from` to step `to` − 1 (0 = the first after the start), as ui.js logs them; `names` = { 1: …, 2: … }, the
+     players' names. Each step's state is cut straight from the final game (the spots and edges made so far), so any
+     range can be done on its own — by several workers at once (sprouts-log-worker.js). Was ui.js writeLoadedMoves,
+     on the page's thread: 2,034 moves of an 800-seed game took the page for four minutes (Peter, 12/2). */
+  function steps(g) {
+    var out = [], mine = {}, e = g.edges, i, n0 = g.spots.length - g.moves - (g.added || 0);
+    if (g.phase === 'place') return [];
+    for (i = 0; i + 1 < e.length; i += 2) if (e[i].b === e[i + 1].a) mine[e[i].b] = true;
+    for (i = n0; i < g.spots.length; i++) out.push(mine[i] ? 'move' : 'spot');
+    return out;
+  }
+  function stateAfter(g, st, k) {                // the game after its first k steps
+    var n0 = g.spots.length - g.moves - (g.added || 0), mv = 0;
+    for (var i = 0; i < k; i++) if (st[i] === 'move') mv++;
+    var edges = g.edges.slice(0, 2 * mv), spots = g.spots.slice(0, n0 + k).map(function (s) { return { x: s.x, y: s.y, deg: 0 }; });
+    edges.forEach(function (e) { spots[e.a].deg++; spots[e.b].deg++; });
+    return { spots: spots, edges: edges, moves: mv, added: k - mv };
+  }
+  function gameLines(g, from, to, names, progress) {
+    var st = steps(g), out = [], prev = stateAfter(g, st, from);
+    for (var k = from; k < to && k < st.length; k++) {
+      var cur = stateAfter(g, st, k + 1);
+      if (st[k] === 'spot') {
+        var an = E.analyse(prev.spots, prev.edges), q = cur.spots[cur.spots.length - 1], r = an.regionAt([q.x, q.y]);
+        out.push('Spot ' + cur.spots.length + ' added by hand (Ctrl+click)' + (r ? ', in ' + region(an, r) : '') + '.');
+      } else out.push(move(prev, cur, names[g.edges[2 * cur.moves - 1].player] || names[1]));
+      prev = cur;
+      if (progress) progress(k + 1 - from);
+    }
+    return out;
+  }
+
+  var api = { walk: walk, region: region, move: move, position: position, steps: steps, gameLines: gameLines };
   root.SproutsDescribe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : this);

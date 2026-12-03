@@ -880,8 +880,19 @@
         bd.spots.forEach(function (sp) { verts.add(tv[sp]); });
         return { verts: verts, legs: legs };
       }
+      /* (v307) THE REGION'S OUTER BOUNDARY MARKED: no curve inside the region can go round its own outer boundary, so the
+         blob is the complement — every other boundary that is NOT marked, and the other arc (or, for a loop, a's own
+         boundary if it was not marked) — the same move: the curve then has the marked ones, the outer boundary with
+         them, on its outside. Peter's 800-seed game of 12/1, move 1412: 183 → 613 enclosing 639-1381-1387-629-1892-1591,
+         the outer boundary of the region; the hug failed from either end, R could not help, and the game stopped. Drawn
+         as the complement (the rest of 183's tree and the seed 461 inside), it took 0.3 s. The judge is unchanged:
+         it already sets the marked boundaries on the outer boundary's side. */
+      var flip = anchor >= 0 && !!items[anchor].marked;
       var holes = [];
-      reg.boundaries.forEach(function (bd, k) { if (k !== ar.boundary && ar.marks[k]) holes.push(part(bd)); });
+      reg.boundaries.forEach(function (bd, k) {
+        if (k === ar.boundary || (reg.key >= 0 && bd.cycle === reg.key)) return;
+        if (!!ar.marks[k] !== flip) holes.push(part(bd));
+      });
       var n0 = rt.refineFree(Array.from(rt.regionOf(rt.at(a, okA))));
       var region = rt.regionOf(rt.at(a, okA));
       var o = { va: tv[a], vb: tv[b], holes: holes, okA: okA, n0: n0, region: region, arc: [], d0: S.route.d0 };
@@ -889,7 +900,7 @@
          straightened (simplify: across the corner's mouth, no spot cut off — the same move) */
       function hug() { var Q = rt.hug(o); return Q ? rt.simplify(Q, o.va, o.vb, S.route.d0) : null; }
       if (loop) {
-        var ownMarked = Object.keys(ar.arcMarks || {}).length > 0;
+        var ownMarked = (Object.keys(ar.arcMarks || {}).length > 0) !== (flip && !!cyc && own.spots.some(function (sp) { return sp !== a; }));
         if (!holes.length && !ownMarked) return rt.loopNothing(a, okA);
         if (ownMarked && cyc) o.base = part(own);
         var P1 = hug();
@@ -954,6 +965,7 @@
         arcOf = arcOfs[c];
         var mk = ar.mArc && ar.mArc.length ? 1 : 0;
         Object.keys(ar.arcMarks || {}).map(Number).forEach(function (sp) { cyc.halves.forEach(function (h, k) { if (h.tail === sp && sp !== a && sp !== b) mk = arcOf[k]; }); });
+        if (flip && mk) mk = 3 - mk;                 // (v307: the other arc goes with the blob)
         var tries = mk ? [mk] : [1, 2];
         for (var i = 0; i < tries.length; i++) {
           var legs = arcLegs(tries[i]);
@@ -1032,8 +1044,18 @@
         }
         return q;
       }
-      var e1 = exit(va, P[0], P[1]), e2 = exit(vb, P[n - 1], P[n - 2]);
-      P = [P[0]].concat(e1 === P[1] ? [] : [e1], P.slice(1, n - 1), e2 === P[n - 2] ? [] : [e2], [P[n - 1]]);
+      /* (v303) an end leg is cut where it leaves the spot's triangle only if the rest of it has room of its own: beyond
+         the cut, the certificate measures the curve against the curves at the spot too, which the whole end leg was
+         exempt from when the route was certified. Peter's 1000-seed game of 11/29, 329 → 2680: the rest of the last
+         leg lay within the tolerance of the curve 428 → 2680 (ending at 2680 itself); no curve could keep the room
+         asked of it there, and the pieces were cut in two for hours. Otherwise the whole end leg stays straight.
+         (A cut at the leg's own end — compared by coordinates, as exit() makes a new point — is no cut.) */
+      function cutAt(e, q) {
+        if (e[0] === q[0] && e[1] === q[1]) return null;
+        return !res.router || res.router.legClear(e, q, va, vb, false, false, G.dist(e, q) / 2) > 0 ? e : null;
+      }
+      var e1 = cutAt(exit(va, P[0], P[1]), P[1]), e2 = cutAt(exit(vb, P[n - 1], P[n - 2]), P[n - 2]);
+      P = [P[0]].concat(e1 ? [e1] : [], P.slice(1, n - 1), e2 ? [e2] : [], [P[n - 1]]);
       n = P.length;
       if (n < 4) return null;                      // (two legs only: a corner between its end legs — it stays a polyline)
       var U = [0];
@@ -1052,17 +1074,26 @@
          long loose pieces, tight places get points where they need them. (10/31 first: a piece was also cut
          wherever its middle strayed farther from the polyline than the polyline had room — the curve then
          clung to the polyline everywhere, a polygon with rounded corners, and thousands of pieces.) */
-      /* the room of each leg of the polyline (up to half its length), for the polygons' tolerances */
-      var rr = res.router, room = [];
+      /* the room of each leg of the polyline (up to half its length), for the polygons' tolerances; and what a piece
+         must keep besides (half the room — legN below): none where the leg has no room by legClear (v303: before, half
+         of half the leg's length — more than the polyline itself had, so the pieces could never get it) */
+      var rr = res.router, room = [], roomN = [];
       for (k = 0; k + 1 < n; k++) {
         var lk = U[k + 1] - U[k], rk = rr ? rr.legClear(P[k], P[k + 1], va, vb, k === 0, k === n - 2, lk / 2) : lk / 2;
         room.push(rk > 0 ? rk : lk / 2);
+        roomN.push(rk > 0 ? rk : 0);
       }
-      function roomOf(s0, s1) {                    // the least room of the polyline's legs between s0 and s1
+      function roomOf(s0, s1, of) {                // the least room of the polyline's legs between s0 and s1
         var r = Infinity;
-        for (var q = 0; q + 1 < n; q++) if (U[q + 1] > s0 && U[q] < s1) r = Math.min(r, room[q]);
+        of = of || room;
+        for (var q = 0; q + 1 < n; q++) if (U[q + 1] > s0 && U[q] < s1) r = Math.min(r, of[q]);
         return r;
       }
+      /* (v303) the refinement below makes the curve ever closer to the polyline, so it can succeed only if the polyline
+         itself keeps what is asked of the pieces: checked first, with each leg's own need (no less than that of any
+         piece over it) — if the polyline falls short, the polyline it is (thinCurve), at once */
+      var needP = roomN.map(function (r) { return r / 2; });
+      if (!Th.certify(res.tri, P, 0, a, b, needP).ok) return null;
       /* a piece's polygon tolerance, to begin with: half the least room of its stretch of the polyline (no more
          is of any use; a looser one — the control polygon — made the certificate look far and wide: out of
          memory), made four times closer where the certificate asks for it. A piece cut in two: each half from
@@ -1075,7 +1106,7 @@
         var fit = throughPoints(sv.map(at), dA, dB), pts = [fit.pieces[0][0]], legE = [], legN = [], legPc = [];
         fit.pieces.forEach(function (pc, j) {
           if (j === 0 || j === fit.pieces.length - 1) { pts.push(pc[3]); legE.push(0); legN.push(0); legPc.push(j); return; }   // (the straight end pieces: one leg each, the end legs certify exempts at the spots)
-          var rp = G.refinedPolygon([pc], tol[j], Infinity), nj = roomOf(sv[j], sv[j + 1]) / 2;
+          var rp = G.refinedPolygon([pc], tol[j], Infinity), nj = roomOf(sv[j], sv[j + 1], roomN) / 2;
           for (var q = 1; q < rp.pts.length; q++) { pts.push(rp.pts[q]); legE.push(rp.eps); legN.push(nj); legPc.push(j); }
         });
         /* (v229) a piece keeps HALF THE ROOM of its stretch of the polyline from every spot and every other curve

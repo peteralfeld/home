@@ -553,6 +553,25 @@
     });
     return { wins: wins, games: games };
   }
+  /* (v306, Peter 11/30: with Game → Random seed set, Monte Carlo's choices should repeat too) games number `from` to
+     `to` − 1 of every candidate, each with a generator of its own: seed(base, i, k) for game k of candidate i, so the
+     result is the same however the games are shared among the workers (each worker plays its own range of k). base
+     null: Math.random, as before. */
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gameSeed(base, i, k) {
+    var h = Math.imul(base ^ (i + 1), 0x9E3779B1);
+    h = Math.imul(h ^ h >>> 15 ^ (k + 1), 0x85EBCA77);
+    return h ^ h >>> 13;
+  }
+  function monteCarloGames(pos, cands, from, to, misere, base) {
+    var wins = [], games = [];
+    cands.forEach(function (mv, i) {
+      var after = apply(pos, mv), w = 0;
+      for (var k = from; k < to; k++) { var p = playout(after, base === null || base === undefined ? Math.random : mulberry32(gameSeed(base, i, k))); if ((p % 2 === 0) !== !!misere) w++; }
+      wins.push(w); games.push(Math.max(0, to - from));
+    });
+    return { wins: wins, games: games };
+  }
   /* The same against the clock: rounds over all the candidates, one game
      each, until `deadline` (ms as Date.now()); every candidate gets the same
      number of games, at least one. */
@@ -1057,7 +1076,7 @@
   }
 
   var api = { bounds: bounds, maxMoves: maxMoves, mxContext: mxContext, parts: parts, nimber: nimber, solveParts: solveParts, misTree: misTree, solvePartsMisere: solvePartsMisere, listWins: listWins, normList: normList,
-              newStore: newStore, mkTree: mkTree, treeSum: treeSum, heapTree: heapTree, playout: playout, monteCarlo: monteCarlo, monteCarloTimed: monteCarloTimed, evaluate: evaluate, children: children,
+              newStore: newStore, mkTree: mkTree, treeSum: treeSum, heapTree: heapTree, playout: playout, monteCarlo: monteCarlo, monteCarloGames: monteCarloGames, mulberry32: mulberry32, monteCarloTimed: monteCarloTimed, evaluate: evaluate, children: children,
               negamax: negamax, paritySearch: paritySearch, newContext: newContext, canonical: canonical, reduce: reduce,
               fromAnalysis: fromAnalysis, families: families, expand: expand, allMoves: allMoves, apply: apply, key: key, gameKey: gameKey,
               canMove: canMove, regionLives: regionLives, lives: lives, describe: describe, describeBrief: describeBrief, classesOf: classesOf, randomOf: randomOf, randomMove: randomMove };

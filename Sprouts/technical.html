@@ -608,6 +608,20 @@ the blob and nothing else. If the stretch of boundary is two sides of a single t
 the curve is the triangle&rsquo;s third side (before v260 that was refused, &ldquo;no way round the marked spots was
 found&rdquo;). Shortening the polyline never puts a leg on a curve that itself joins $a$ and $b$ (v260).</p>
 
+<p><b>The outer boundary marked (v307).</b> A region inside another curve has an outer boundary, and a move may
+enclose it: the curve then has the outer boundary, and whatever goes with it, on its &ldquo;inside&rdquo;. No curve
+in the region can go round the region&rsquo;s own outer boundary, so the blob is then the complement: every other
+boundary that is not marked, and the other stretch of $a$&rsquo;s boundary (for a loop, $a$&rsquo;s own boundary
+if it was not marked). It is the same move, because what lies on each side is the same. In an 800-seed game,
+move 1412 (183 &rarr; 613 enclosing the outer boundary 639-1381-1387-629-1892-1591) could not be drawn from either
+end; rearranging did not help, and the game stopped. Drawn as the complement, it took 0.3 s.</p>
+
+<p>For a loop whose own boundary is in the blob, nothing else may hang on the loop&rsquo;s spot itself; the marked
+boundaries hang on that boundary instead (v310). Otherwise the spot is where two branches of the blob meet, and the
+outline, which ends when it first comes back to the spot, goes round one branch only. In a 1000-seed game, move
+874 (162 &rarr; 162 enclosing the outer boundary, drawn as the complement: 162&rsquo;s own tree and four seeds) went
+round a single seed, the judge refused it, and the game stopped.</p>
+
 <p><b>The ends inside the corner (v290).</b> The hug follows the stretch of boundary it hugs closely, and where that
 stretch runs into a spot the outline&rsquo;s last leg can reach the spot just beyond the direction of the curve there,
 though every point of it lies in the region: the judge (<code>engine.afterMove</code>) then sees the move in the next
@@ -624,7 +638,8 @@ the tangent at each inner point halfway between the directions of its two legs a
 leg long. This is local: a new point changes only the pieces beside it. (The C² spline through the points
 reached far along the curve where legs of very different lengths met.) The end pieces are straight as far as
 the end leg runs inside its first triangle at the spot; there a leg is only required not to cross the curves that
-meet at the spot. Each piece is then checked by the <e>certificate</e> (<code>thin.certify</code>): its refined
+meet at the spot. Beyond the triangle the curves at the spot count like any other, so the end leg is cut there only
+if the rest of it keeps clear of them; otherwise the whole end leg stays straight (v303). Each piece is then checked by the <e>certificate</e> (<code>thin.certify</code>): its refined
 polygon must keep from every other curve&rsquo;s polygon more than the two tolerances together, and from every
 spot but its own ends. Where a piece fails, the decision is by comparison, not by size. If it would pass with
 its polygon exact, its polygon is refined four times closer; otherwise it gets a new point halfway along the
@@ -633,7 +648,13 @@ polyline, which crosses and touches nothing, so the process ends. Tight stretche
 room needs, wide ones keep few. Below the arithmetic&rsquo;s floor ($10^{-9}$ pixels) the polyline itself is
 used, as straight pieces. Since v229 the smooth curve must also keep half the room its polyline had from every
 spot and every other curve: without that, a curve could pass a spot&rsquo;s center at $0.0007$ pixels, and the
-descent of R (section <a href="#sec-ar">4.5</a>) could not move such a picture at all.</p>
+descent of R (section <a href="#sec-ar">4.5</a>) could not move such a picture at all.
+The process ends only if the polyline itself keeps what is asked of the pieces, so that is checked first: if the
+polyline falls short, it is used as it is, as straight pieces. A leg the polyline has no room on asks nothing more
+of its pieces than not to touch. (Until v303 such a leg asked a quarter of its length, and the end leg was always
+cut at its triangle. In a 1000-seed game, move 1703, 329 &rarr; 2680, the rest of the last leg lay within the
+tolerance of a curve ending at 2680. The pieces were asked for 0.3164 pixels where the polyline had
+0.3164 &minus; 0.0000046. They were cut in two, round after round, for five hours.)</p>
 
 <p><b>Where it runs.</b> A thin move in a crowded picture can take tens of seconds: the triangulation of a
 picture with thousands of polygon legs, and many rounds of certification. Since v227 it runs in the room worker
@@ -687,7 +708,7 @@ and cheap to the global and expensive. The last, turning the picture inside out,
 
 <table class="desc">
   <tr><th>What</th><th>How it is started</th><th>What moves</th><th>Section</th></tr>
-  <tr><td>Resizing the window</td><td>the window, or <code>F</code> (full screen)</td><td>nothing in the game: the view is scaled</td><td><a href="#sec-window">4.2</a></td></tr>
+  <tr><td>Resizing the window</td><td>the window, or <code>F</code> (full screen)</td><td>before the first move, the spots laid out afresh in the new area; later nothing in the game: the view is scaled</td><td><a href="#sec-window">4.2</a></td></tr>
   <tr><td>Sliding spots</td><td><code>M</code></td><td>one spot, along its own curve (a seed in the way is pushed aside)</td><td><a href="#sec-slide">4.3</a></td></tr>
   <tr><td>Pushing curves apart</td><td><code>M</code></td><td>the curves in the move&rsquo;s way</td><td><a href="#sec-push">4.4</a></td></tr>
   <tr><td>Rearranging, seeds kept in place</td><td><code>R</code> with <e>Keep seeds in place</e> on (key <code>A</code>)</td><td>every curve; the seeds stay (spots made by moves ride on their curves)</td><td><a href="#sec-ar">4.5</a></td></tr>
@@ -730,7 +751,10 @@ world size and are shown scaled in any window.</p>
 window has another shape, the rest of the space below the status row is dark gray, and the status line names both
 sizes (v297, v302). <e>Drawing area size</e> in the Game menu lays the spots out afresh before the first move; once
 the game&rsquo;s shape is fixed (moves made, a game loaded or carried over by Y), it gives the window the largest
-area of the game&rsquo;s shape inside the size asked for, so that no gray is left (v302).</p>
+area of the game&rsquo;s shape inside the size asked for, so that no gray is left (v302). Resizing the window by
+hand does the same before the first move (v304): once the size has stopped changing, the spots are laid out afresh
+in all of the area, so the game fills it. A loaded game, one carried over by Y, and spots placed by hand keep their
+area, and so does a game whose computer is already thinking about the first move.</p>
 
 <p><e>The magnifier</e> (View menu, <code>Alt</code>+click; v223) is a second view inside a round glass of center
 $c$ and magnification $m$ (2 to 1000). It draws the picture again, clipped to the glass, with every
@@ -957,6 +981,12 @@ own result over and over). If the smooth curves fail the certificate there are f
 the legs, points spread evenly on the polylines, a corner at the failing spot (logged), and as a last resort,
 since v259, a curve that still fails drawn as its polyline, straight pieces through its points (logged): the descent
 kept the polylines apart, so the result is the position with positive clearance, instead of R thrown away. The
+denser fallbacks must also bend no curve more tightly than a spot&rsquo;s radius. Since v305 a curve that does is
+treated like one that fails the certificate, so it gets the corners and the straight pieces too. Before, the
+clearance alone decided which curves got them. In a finished 17-spot game, with &ldquo;R fills the whole area&rdquo;
+off, the picture drew together until two spots with three curves each were 18 pixels apart, and the curve between
+them turned at a radius of 2.1 pixels: every fallback was clear, none was accepted, and R was refused as
+&ldquo;too close&rdquo;. The
 result is refused if the position changed or the clearance is not positive. A curve whose pieces already suit its
 length keeps its knots as its points, so pressing <code>R</code> a second time starts where the
 first ended and changes next to nothing.</p>
@@ -1383,7 +1413,13 @@ with exact play late in the game, at the speed of a browser.</p>
 
 <p><e>Why a seed is not enough.</e> With a number in Game &rarr; Random seed, every random choice the page makes
 comes from one seeded generator, so the same seed, seeds and settings give the same game &mdash; in the same
-version of the program. Across versions they need not. The Random player picks a move by its place in the list of
+version of the program. Monte Carlo&rsquo;s random games run in the workers, which have generators of their own.
+Since v306, when Monte Carlo plays a number of games, each search draws a base from the page&rsquo;s generator, and
+game $k$ of candidate $i$ gets its own generator, seeded from the base, $i$ and $k$ (<code>ai.monteCarloGames</code>).
+Each worker plays a range of $k$, so the result is the same with any number of workers, and exactly the number of
+games asked for is played. Before, every worker played $\lceil T/n \rceil$ games, 1,024 for 1,000 on 32 workers.
+A player limited by seconds is not repeatable: how many random games Monte Carlo plays, and how deep Parity search
+gets, depend on the computer&rsquo;s speed and load. Across versions they need not. The Random player picks a move by its place in the list of
 legal moves (section <a href="#sec-moves">2.5</a>), and that list is ordered by spot indices. The picture,
 meanwhile, has a say in which spots a move encloses: of several <e>interchangeable</e> boundaries the drawing
 encloses those easiest to reach (section <a href="#sec-intend">5.9</a>). A version that draws differently may
@@ -1393,7 +1429,7 @@ were identical for 17 moves; at move 18 Random chose the same move, 14 &rarr; 41
 version 253 drew round seeds 16, 17, 29, 44 and version 260 round 16, 17, 29, 33, and the games parted at
 move 19.</p>
 
-<p><e>The game&rsquo;s own moves.</e> File &rarr; Replay the game therefore does not ask any player again. It plays
+<p><e>The game&rsquo;s own moves.</e> View &rarr; Replay the game therefore does not ask any player again. It plays
 the present game&rsquo;s moves, in order, from its seeds where they first stood (kept with the game). Each move
 is read off the game&rsquo;s <e>final</e> picture: the curves of moves 1 to $m$ of it, the later ones left out,
 are a picture of the position after move $m$, since a picture never changes the position. From that position the
@@ -1402,6 +1438,17 @@ end spots, the spots on one side of a one-boundary move, and the <code>gameKey</
 produces and of its mirror image. The same machinery as there finds it among the legal moves of the position being
 replayed and draws it with the computer&rsquo;s ladder (section <a href="#sec-intend">5.9</a>), enclosing exactly
 the boundaries the game enclosed. Spot indices are therefore the game&rsquo;s at every move, in any version.</p>
+
+<p><e>Reviewing a game</e> (v309). View &rarr; Review the game shows the present game as it grew, drawing nothing
+anew. A picture never changes a position, so the picture after $k$ steps is simply the first part of the present
+one: the seeds and the first $k$ steps&rsquo; spots, where they are now, and the curves of the moves among those
+steps (a move&rsquo;s two curves are edges $2m$ and $2m+1$, its spot number $n_0 + k$). No routing, no making room, no R.
+Each step is cut straight from the present picture (<code>reviewGame</code>), so even an 800-seed game starts at
+once; at the fastest setting (a step each time the screen is redrawn) it shows about 40 steps a second early in that
+game. View &rarr; Review speed goes from that to a second a step. Run to the end, the game is exactly as it was.
+Stopped part way (by the menu item, by a key or a click that acts on the game, a new game or a file), the game becomes
+the position reached, with the undo steps that lead to it, and the computer players wait as after
+<kbd>&lt;</kbd>; <kbd>&gt;</kbd> takes the review&rsquo;s next step as long as nothing else has changed the game.</p>
 
 <p><e>Same game, not same picture.</e> The <code>gameKey</code> ignores boundaries with no lives left (section
 <a href="#sec-canonical">2.6</a>), and so do the moves: on which side of a new curve such a boundary ends up does not
@@ -1447,6 +1494,16 @@ channel is rebuilt.</p>
 this site, whose hard-won safeguards it reuses. Messages are written to a durable queue, so a message sent while
 the channel is momentarily closed still arrives. This is the one part of the program that is not
 self-contained.</p>
+
+<p><e>Spectators</e> (v313). A room has one playing guest: the first to claim the guest&rsquo;s place (a transaction
+on the flag that the guest&rsquo;s connection sets, and that is removed when it disconnects). Anyone who comes later
+with the code <e>watches</e>. The host keeps the room&rsquo;s state current in the database: the game&rsquo;s
+identity (new with every game), its number of spots and rules, and its moves as they travel. A spectator follows
+that state: a new game is laid out its own way, as the guest&rsquo;s is, moves it has not seen are drawn one at a
+time with the same machinery as the guest&rsquo;s, and moves the host no longer has (undone) are taken back. A
+spectator who comes in the middle of a game catches up in the same way. Spectators send nothing but their own
+presence, which the host counts; the host and the guest play exactly as before, and a spectator&rsquo;s clicks,
+<e>U</e> and <e>N</e> are refused.</p>
 
 <h1 id="sec-eng">7. Running in a Browser<a href="#toc" class="to-top" title="Back to the Table of Contents">&#8679;</a></h1>
 
@@ -1521,8 +1578,12 @@ reasoning (candidates, depth reached, verdicts), every refusal with its numbers,
 periodic &ldquo;watch&rdquo; lines with the memory in use and what the page is busy with. File &rarr; Save log
 writes it as a text file. It is also kept in the browser&rsquo;s local storage as it grows, so that after a crash
 or a freeze the log of the session that died can still be saved (File &rarr; Save the log of the last session).
-The moves of a loaded game are written into the log only when they are needed (when the log is saved, or the game
-is replaced), since describing a move of a 500-seed game takes about 90 ms and there are over a thousand of them.
+The moves of a loaded game are not written into the log on loading, since describing a move of a large game takes
+about 0.1 s and there can be thousands of them. Since v308 they are described in the background, from the moment of
+loading, by as many workers as the Workers menu says (<code>sprouts-log-worker.js</code>), and put in at their place
+in the log when they are ready. Only saving the log and Y wait for them (Y hands the unfinished part to the new
+window). Before, they were described on the page&rsquo;s thread when the game was replaced: a replay of an 800-seed
+game froze the page for four minutes before its first move.
 Since the log names every move by its spots and the regions it creates, the positions of a game that crashed
 can be rebuilt from it, which is how several problems were found.</p>
 

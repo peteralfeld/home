@@ -41,7 +41,7 @@ self.onmessage = function (e) {
     return;
   }
   if (d.kind === 'montecarlo') {
-    var r = d.deadline ? AI.monteCarloTimed(d.pos, d.cands, d.deadline, d.misere) : AI.monteCarlo(d.pos, d.cands, d.trials, d.misere);
+    var r = d.deadline ? AI.monteCarloTimed(d.pos, d.cands, d.deadline, d.misere) : AI.monteCarloGames(d.pos, d.cands, d.from, d.to, d.misere, d.seed);   // (v306: games from … to − 1, seeded when the page is)
     self.postMessage({ id: d.id, wins: r.wins, games: r.games });
     return;
   }

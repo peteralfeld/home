@@ -749,7 +749,12 @@
       var heap = new Heap(), dist = new Map(), prev = new Map(), done = new Set(), hit = -1;
       BV.forEach(function (v) {
         if (!loop && (v === o.va || v === o.vb)) return;   // (nothing hangs on a or b: the curve starts and ends there)
-        if (loop && v === o.va && !first) return;          // (one path from a loop's spot: the curve leaves and returns by it)
+        /* (one path from a loop's spot: the curve leaves and returns by it — and none at all when a's own boundary is in
+           the blob (o.base): the holes hang on that boundary, else a has two branches and the outline ends at the first
+           return to a. v310, Peter's 1000-seed game of 12/3, move 874: 162 → 162 enclosing the region's outer boundary
+           (v307's complement: 162's own tree and four seeds inside); the first seed hung on 162 itself, the outline went
+           round that seed alone, the judge refused it and the game stopped) */
+        if (loop && v === o.va && (!first || o.base)) return;
         dist.set(v, 0); prev.set(v, -1); heap.push(0, v);
       });
       while (heap.size()) {
