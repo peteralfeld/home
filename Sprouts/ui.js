@@ -2093,6 +2093,18 @@
         if (roomBusy) return;
         if (!armed || !pendingRoom) return;
       }
+      /* (v315, Peter 12/4: settings 2–5 of "Thin moves in a region that trigger R" for a human's moves too, when the R box
+         for humans is checked — before, only the computer's) the region already holds enough untidied thin moves: R first,
+         once for the move; the move is tried again in the new picture (relayDrawing's retry), and if it still does not
+         fit, it comes back here and is drawn thin */
+      var sameR = climb && climb.a === ar0.a && climb.b === b0 && climb.moves === game.moves;
+      if (route.delayedTidy && route.autoHuman.R && !route.heroic && !(sameR && climb.used.indexOf('R') >= 0) && thinNear(armed) >= route.tidyAfter) {
+        if (!sameR) climb = { a: ar0.a, b: b0, moves: game.moves, next: 0, used: [] };
+        climb.used.push('R');
+        log('No room for ' + (ar0.a + 1) + ' → ' + (b0 + 1) + ', and its region has ' + thinNear(armed) + ' untidied thin move' + (thinNear(armed) === 1 ? '' : 's') + ': rearranging (R) first (thin moves in a region that trigger R: ' + (route.tidyAfter + 1) + ').');
+        relayDrawing('redraw');
+        if (relaying) return;
+      }
       var usedM = !!(climb && climb.a === ar0.a && climb.b === b0 && climb.moves === game.moves && climb.used.indexOf('M') >= 0);
       thinDraw(armed, pendingRoom.b, function (why) {
         /* not even thin (a marked move the thin router could not route round its marks): the ladder, as before (M not twice) */
@@ -2235,7 +2247,7 @@
     }
     var t = tidyNext;
     if (!t) return false;
-    if (route.delayedTidy && t.ai && !t.end) { tidyNext = null; return false; }
+    if (route.delayedTidy && !t.end) { tidyNext = null; return false; }   // (v315: a human's thin move too — R comes before a later move, as for the computer's)
     var o = { d0: route.d0, D: route.D, lambda: route.lambda, spotR: SPOT_R, rho: route.D * Math.SQRT2, halfStumps: route.smallDead };
     /* (v249–v250) Tried and WITHDRAWN: tidying only if the thin move left the least clearance smaller than before the
        move. Peter's 100-seed test (11/7, M on): an R was refused after move 49, the picture stayed at its tiny
@@ -2760,7 +2772,7 @@
     if (ai) aiCommitted();
     if (game.moves !== committed) return;        // (v79: the other computer's move was drawn as another move and taken back in aiCommitted)
     if (thinFrom !== null) {                      // (v257: this move was drawn thin — its curves on the list)
-      if (route.delayedTidy && tidyNext && tidyNext.ai) { game.thin = (game.thin || []).slice(); for (var te = thinFrom; te < game.edges.length; te++) game.thin.push(te); }
+      if (route.delayedTidy && tidyNext) { game.thin = (game.thin || []).slice(); for (var te = thinFrom; te < game.edges.length; te++) game.thin.push(te); }   // (v315: a human's too)
       thinFrom = null;
     }
     /* (v282, Peter 11/16: "Selecting it means there is an R run after every move, no matter how it is drawn. This is good
@@ -3649,7 +3661,7 @@
   }
   document.getElementById('opt-tidyafter').addEventListener('change', function (e) {
     setTidyAfter(Number(e.target.value));
-    log('Room: thin moves in a region that trigger R: ' + (route.tidyAfter + 1) + (route.tidyAfter < 0 ? ' (R after every move, however it was drawn)' : route.tidyAfter ? ' (the computer\'s thin moves are tidied by R only before a move that does not fit in a region with ' + route.tidyAfter + ' untidied thin move' + (route.tidyAfter === 1 ? '' : 's') + ', and at the end)' : ' (R after every thin move that leaves the picture short of the minimum clearance)') + '.');   // (v281, Peter 11/15: shown as 1–5, the thin moves in a region that trigger R — route.tidyAfter + 1; saved files keep tidyAfter)
+    log('Room: thin moves in a region that trigger R: ' + (route.tidyAfter + 1) + (route.tidyAfter < 0 ? ' (R after every move, however it was drawn)' : route.tidyAfter ? ' (thin moves are tidied by R only before a move that does not fit in a region with ' + route.tidyAfter + ' untidied thin move' + (route.tidyAfter === 1 ? '' : 's') + ', and at the end)' : ' (R after every thin move that leaves the picture short of the minimum clearance)') + '.');   // (v281, Peter 11/15: shown as 1–5, the thin moves in a region that trigger R — route.tidyAfter + 1; saved files keep tidyAfter)
   });
   function setKeepSeeds(on) {
     route.keepSeeds = on;

@@ -1,576 +1,1103 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>Sprouts &mdash; User's Guide</title>
- <link rel="stylesheet" href="manual.css?v=277">
-<script>
-  MathJax = {
-    tex: {
-      inlineMath: [['$', '$'], ['\\(', '\\)']]
-    }
-  };
-</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprouts &mdash; User's Guide</title>
+  <link rel="stylesheet" href="manual.css?v=277">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
 </head>
-
 <body class="guide">
+  <a href="index.html" target="_blank">
+    <h1>The Game of Sprouts &mdash; User's Guide</h1>
+  </a>
+  <p>
+    <!-- Introduction: what Sprouts is, what this page lets you do, and how to get to <a href="index.html">the game itself</a>. -->
+  </p>
+  <p>
+    Clicking on the headline of this page will open a new tab showing the
+    <a href="index.html" target="_blank">Game Window</a>. You may also be able to use the arrow links in your
+    browser to navigate back and forth in the page. Since few people will read the manual from front to back
+    there is a certain amount of redundancy. In other words, some crucial items are mentioned more than once!
+    Also note that all controls in the game window come with detailed <e>tool tips</e> that pop up when you
+    hover over the control.
+  </p>
+  <p>
+    Clicking in the <e>Table of Contents</e> takes you to any part of this manual page. Wherever you go,
+    clicking on a symbol like this
+    &nbsp;<a href="#toc" class="to-top" title="Back to the Table of Contents">&#8679;</a>&nbsp; brings you back
+    here.
+  </p>
 
-<a href="index.html" target="_blank"><h1>The Game of Sprouts &mdash; User's Guide</h1></a>
+  <h2 id="toc">Table of Contents</h2>
+  <ul id="toc-list"></ul>
 
+  <h2>Introduction and Tutorial</h2>
+  <a href="index.html" target="_blank">
+    <figure style="margin: 0 15px 15px 0; max-width: 100%;">
+      <img src="intro.png" style="height: 300px; width: auto;" alt="introductory picture">
+      <figcaption style="text-align: left; font-size: 0.9em;">Fig. 1: The Beginning of a Game</figcaption>
+    </figure>
+  </a>
+  <p>
+    Read this section if this is your first introduction to Sprouts and this software. The easiest way to get
+    started quickly on your first game is to do the <a href="#sec-tutorial">tutorial below</a>.
+  </p>
+  <p>
+    The <e>rules of the game</e> are simple. Two players start with a number of <i>spots</i> (also called
+    <e>points</e> or <e>vertices</e>) and take turns connecting spots with <i>curves</i> (also called
+    <e>edges</e>). The curves <i>must not touch or intersect</i>, and no spot can have <i>more than three
+    curves</i> attached (a curve from a spot back to itself, a <i>loop</i>, counts twice). Every new curve,
+    whether a loop or from one spot to another, also contains a new spot somewhere along the curve, usually at
+    the approximate center. The player who first is unable to draw a new curve <e>loses</e>. In another version,
+    <e>Misère</e>, that player <e>wins</e>.
+  </p>
+  <p>
+    The number of curves that still can be connected to a spot is the number of <i>lives</i> of that spot. That
+    number equals 3 minus the number of curves already attached. It is convenient to have separate names for the
+    different possible numbers of lives of a spot. We use the following terminology:
+  </p>
+  <table class="spot-kinds">
+   <tr><th>Lives Left</th><th>Name</th><th>Color</th></tr>
+   <tr><td> 3 </td><td> <i>seed</i> </td><td class="swatch" style="--c: #ac6488">Rose</td></tr>
+   <tr><td> 2 </td><td> <i>sprout</i> </td><td class="swatch" style="--c: #fc6300">Orange</td></tr>
+   <tr><td> 1 </td><td> <i>link</i> </td><td class="swatch" style="--c: #fc2dfc">Fuchsia</td></tr>
+   <tr><td> 0 </td><td> <i>stump</i> </td><td class="swatch" style="--c: #666666">Gray (half size)</td></tr>
+   <tr><td> 1, no possible destination </td><td> <i>survivor</i> </td><td class="swatch" style="--c: #fc2dfc">Fuchsia, hollow</td></tr>
+  </table>
+  <p>
+    The colors in this table are the defaults. They can be changed in the Colors menu. They may be different in
+    a picture that you see.
+  </p>
+  <p>
+    Most spots are shown as filled circles, but the initial seeds can also be shown as triangles. Survivors are
+    shown as hollow circles or triangles.
+  </p>
 
-<p><!-- Introduction: what Sprouts is, what this page lets you do, and how to get to <a href="index.html">the game itself</a>. --></p>
+  <h3 id="sec-tutorial">Tutorial</h3>
+  <p>
+    Figure 1 shows the beginning of a game. The players started with 5 seeds, shown as triangles, and labeled 1
+    through 5. As a first introduction to this software, and a tutorial in the mechanics of a game, including
+    the use of menus and keyboard shortcuts, follow these instructions to create the picture in Figure 1:
+  </p>
+  <ol>
+    <li>
+      Click on the picture in Figure 1. A new tab will open that shows five labeled seeds in an elliptical
+      pattern. Five is the smallest number of seeds where the first player can win both the original and the
+      Misère version of Sprouts with correct play.
+    </li>
+    <li>
+      Find the menu labeled <e>Player 2</e>, open the sub-menu <e>Plays</e> and select <e>Human</e>. Player 1
+      starts out as human by default, but repeat the process if necessary.
+    </li>
+    <li>
+      In the new tab type <e>T</e> (or <e>t</e>) to mark the initial seeds as triangles, <e>G</e> to label the
+      stumps, and <e>H</e> to show the stumps in full size.
+    </li>
+    <li>
+      Draw a curve from spot 4 around spot 3 and back to spot 4. Keep the left mouse button depressed as you do
+      so. When you are done you will see the curve smooth out and show a new link labeled 6. If you make a
+      mistake type <e>u</e> to undo the move. If you start at the wrong spot use the space bar to cancel the
+      drawing of that curve.
+    </li>
+    <li>Click twice on spot 3. You will see a loop starting at 3.</li>
+    <li>Draw a curve from spot 2 to spot 6.</li>
+    <li>Draw a curve from spot 4 to spot 5.</li>
+    <li>Draw a curve from spot 7 to spot 3.</li>
+    <li>Draw a curve from spot 9 to spot 2.</li>
+    <li>To save the picture open the File menu and click on <e>Save picture as PNG</e>.</li>
+  </ol>
+  <p>
+    You are now ready to use the software. To play against the computer select <e>Fast parity search</e> in the
+    Player 2 menu, type <e>N</e> and make your first move. By default your AI opponent will use 5 seconds of
+    parity search at each move.
+  </p>
 
-<p>Clicking on the headline of this page will open a new tab showing the <a href="index.html" target="_blank">Game Window</a>.  You may also be able to use the arrow links in your browser to navigate back and forth in the page.
+  <h3>Game Essentials</h3>
+  <p>
+    Initially there are a total of $3n$ lives where $n$ is the initial number of spots. Every new curve reduces
+    the number of lives by 2 (one each at its start and end) but it also adds a new link with one life left, so
+    the total number of lives <e>decreases by 1</e>. At the end of the game there is at least one survivor left.
+  </p>
+  <a href="index.html" target="_blank">
+    <figure style="margin: 0 15px 15px 0; max-width: 100%;">
+      <img src="2.png" style="height: 200px; width: auto;" alt="two survivors">
+      <img src="3.png" style="height: 200px; width: auto;" alt="three survivors">
+      <img src="4.png" style="height: 200px; width: auto;" alt="four survivors">
+      <figcaption style="text-align: left; font-size: 0.9em;">Fig. 2: 2, 3, or 4 survivors</figcaption>
+    </figure>
+  </a>
+  <p>
+    You might argue (I did when I first learned about the game) that initially there are $n$ seeds and $3n$
+    lives. The last move leaves a survivor, and therefore it will take $3n-1$ moves to finish the game.
+    Inevitably, player 1 will win if $3n-1$ is odd, and player 2 will win if it is even. It's not that simple!
+    Look at the picture in Figure 1. There are nine lives left (count them!) but spot 10, with one life left,
+    cannot be connected to another spot. It is a survivor! The curve 4-6-4 surrounds a separate <i>region</i>
+    that was created with the original curve around spot 3. However complex the inside of that region may be, it
+    cannot interact with spots on the outside.
+  </p>
+  <p>
+    The game can continue outside that region, and there will be at least one more survivor on the outside. But
+    there may be more than 2! Figure 2 shows three possible completions of the game, with 2, 3, or 4 survivors.
+    The total number of moves in any game, therefore, is $T=3n-s$ where $s$ is the number of survivors. The
+    first player plays to make $T$ odd, the second to make it even (the other way round in misère). This is the
+    source of much complexity and trickery!
+  </p>
 
- Since few people will read the  manual from front to back there is a certain amount of redundancy.  In other words, some crucial items are mentioned  more than once!  Also note that all controls in the game window come with detailed <e>tool tips</e> that pop up when you hover over the control.
+  <h2>Game Layout</h2>
+  <p>
+    Since the drawing may get crowded the layout of the game page is chosen so as to maximize the area in which
+    you can draw. There are just two rows at the top of the page that are not used for drawing. The first row
+    contains a number of menus that you can use to control the game. This is the <i>Control Row</i>. The second
+    row gives you information about the game as it proceeds. This is the <i>Status Row</i>. Below it is the
+    <i>Drawing Area</i>, the area in which curves can be drawn. If the size of the game window is changed the
+    drawing area may take up only part of the area below the status line. Areas not available for drawing are
+    shown in dark gray.
+  </p>
+  <p>
+    The size of the drawing area, <e>width x height</e>, is measured in pixels and is listed in the status row
+    when first bringing up the game window. That information changes accordingly when you resize the window. You
+    can also give the drawing area an exact size with <e>Drawing area size</e> in the Game menu (see
+    <a href="#sec-game-settings">Game Settings</a>). Most of the game development and testing used a drawing
+    area of size of 1090x607 pixels. The largest drawing area, available by going full screen (typing <e>F</e>)
+    on my 4K monitor, and scaling by 100% (which makes print and icons small and hard to read), is 3840x2103
+    pixels. The recommended scaling on my system is 150%. At that scale the size of the full screen drawing area
+    is 2560x1383 pixels. Using a maximum size window but maintaining the browser interface gives a screen size
+    of 2560x1214 at 150% magnification and 3840x1934 at 100%. The corresponding figures on my laptop are
+    1280x742 and 1920x1222.
+  </p>
+  <p>
+    In an ordinary browser tab (the <e>page mode</e>) the browser keeps its own rows of tabs, address bar and
+    bookmarks above the game, and it does not let the game change the size of the window. Typing <e>Y</e> moves
+    the game, as it is, into <i>app mode</i>, i.e., a window of its own, without those rows. In that mode, the
+    drawing area size item resizes the window itself. Typing <e>Y</e> again moves the game back into an ordinary
+    tab (see <a href="#sec-viewing-options">Viewing Options</a>).
+  </p>
 
-<p>Clicking in the <e>Table of Contents</e> takes you to any part of this manual page. Wherever you go, clicking on a symbol like this
-  &nbsp;<a href="#toc" class="to-top" title="Back to the Table of Contents">&#8679;</a>&nbsp;  brings you back here.</p>
+  <h2>Drawing the Curves</h2>
 
-<h2 id="toc">Table of Contents</h2>
-<ul id="toc-list">
-</ul>
+  <h3>Drawing by Dragging</h3>
+  <p>
+    There are several ways to draw the curves. The simplest may come most naturally. Click on a spot, keep the
+    mouse button depressed, drag the cursor to the destination spot, and let go of the mouse button. As you do
+    this, all possible destinations, spots that you can reach with your curve, will light up by doubling their
+    size. You can let go of the mouse button and stop drawing as soon as your intended destination changes
+    color. When you click anywhere in the drawing field this is interpreted as clicking on the nearest spot that
+    has lives left. The starting spot is marked with a circle around it.
+  </p>
+  <p>
+    If anything goes wrong and you cannot finish your curve, hit the space bar (which interrupts any ongoing
+    process) and try again. To undo the last finished curve press <e>u</e> or <e>U</e>.
+  </p>
 
- <H2>Introduction and Tutorial</h2>
+  <h3>Drawing by Clicking</h3>
+  <p>
+    You may find it easier to draw by clicking. To move from $x$ to $y$ begin by clicking on $x$. Clicking on a
+    link, a spot with one life left, is somewhat delicate. You can depart from a link to one side or the other.
+    You choose the side by moving a small distance in your chosen direction. If you forget and just click on a
+    link then the system will choose a direction for you which may not be the direction you intended. If a link
+    can reach another spot with a life only from one side the system will depart towards that side even if you
+    choose the other. Next, click on $y$. If $y$ is a link it may matter from which side the curve arrives:
+    click just outside the link, on the side you want, rather than on the link itself. If both $x$ and $y$ are
+    connected (or $x=y$), the new curve splits a region in two. To include specific spots in the new region
+    right-click (or <e>Shift</e>-click) on those spots. They will turn into squares to indicate their status.
+    Finish the curve by clicking on the endpoint, as usual.
+  </p>
 
+  <h3>Adding Seeds and Moving Spots</h3>
+  <p>
+    The system lets you add a new seed by Ctrl-clicking anywhere in the drawing area except on a curve or on a
+    spot. This facility may be helpful for experiments and study, but of course adding seeds is not part of an
+    ordinary game.
+  </p>
+  <p>
+    Ctrl-dragging moves the spot nearest to where you press: a seed moves freely within its region, a sprout
+    lengthens or shortens its curve, and a spot in the middle of a curve slides along it. This may be useful for
+    making space in small games where you do not wish to use the more powerful space options described below.
+  </p>
 
- <a href="index.html" target="_blank">
- <figure style="margin: 0 15px 15px 0; max-width: 100%;">
- <img src="intro.png" style="height: 300px; width: auto;" alt="introductory picture"> 
- <figcaption style="text-align: left; font-size: 0.9em;">Fig. 1: The Beginning of a Game</figcaption>
- </figure>
-</a> 
+  <h2>The Control Row</h2>
+  <p>
+    The easiest way for two humans to play against each other may be to get a large sheet of paper and a couple
+    of pencils. This software offers several additional options:
+  </p>
+  <ol>
+    <li>
+      Playing against an AI. This is the default, and maybe the most interesting thing to do with the software.
+    </li>
+    <li>
+      Watching two AIs play against each other, or watching a recorded game. (Make sure you have enough popcorn
+      handy.)
+    </li>
+    <li>Making room in the drawing. This is probably the part that took most of the programming effort.</li>
+    <li>Playing remotely against another human being.</li>
+    <li>Undoing moves and other actions.</li>
+    <li>Recording games and pictures.</li>
+  </ol>
+  <p>
+    All of these options are controlled with the menus in the Control Row. The individual items are described
+    next, working from left to right. All controls will also show detailed information in a text field that pops
+    up after hovering over the control for 2 seconds.
+  </p>
+  <p>
+    To open one of the menus click on it. To close it click it again or click anywhere in the status or Control
+    Row. (If you click in the drawing area the menu will close, but your click will also have the usual effect
+    in the drawing area.) The <e>color</e> of the menu heading is the same as that on the game page.
+  </p>
 
- <p> Read this section if this is your first introduction to Sprouts and this software.
-The easiest way to get started quickly on your first game is to do the <a href="#sec-tutorial">tutorial below</a>.
+  <h3 class="menu-head" style="--menu: #1b2a4a">Name and Version Number</h3>
+  <p>
+    The name of the game is <e>Sprouts</e>. The version number is increased with every change to the program.
+  </p>
 
+  <h3 class="menu-head" style="--menu: #990000">Help Information</h3>
+  <p>The following items are available:</p>
+  <ol>
+    <li>
+      An <a href="https://youtu.be/WUrc7rDNqZQ" target="_blank">introductory video</a> on YouTube, in a new tab.
+    </li>
+    <li>This user's guide, also opened in a new tab.</li>
+    <li>A technical description of the software, also in a new tab.</li>
+    <li>
+      A list of keyboard commands is shown in the drawing field. That list can also be invoked by typing
+      <e>K</e> (or <e>?</e>). To return to the drawing type <e>K</e> or <e>?</e> again, or hit the space bar.
+      Section 6. of this guide also lists the keyboard commands.
+    </li>
+  </ol>
 
-<p> The <e>rules of the game</e> are simple. Two players start with a number of <i>spots</i> (also called <e>points</e> or <e>vertices</e>) and take turns connecting spots with <i>curves</i> (also called <e>edges</e>). The curves <i>must not touch or intersect</i>, and no spot can have <i>more than three curves</i> attached (a curve from a spot back to itself, a <i>loop</i>, counts twice). When drawing a new curve, a loop or from one spot to another, the player adds a new spot somewhere along the curve, usually at the approximate center. The player who first is unable to draw a new curve <e>loses</e>. In another version, <e>Misère</e>, that player <e>wins</e>.
+  <h3 class="menu-head" style="--menu: #f35a6c">Parallel Processing</h3>
+  <p>
+    Your computer can run several logical processors in parallel and the software uses this facility heavily in
+    AI play and when making space in the drawing. JavaScript refers to the available processes as
+    <i>workers</i>. By default the system uses all available workers, but you can reduce their numbers in the
+    Workers menu.
+  </p>
 
-<p> The number of curves that still can be connected to a spot are the <i>lives</i> of that spot. That number equals 3 minus the number of curves already attached. It is convenient to have separate names for the
-  different possible numbers of lives of a spot. We use the following terminology:
-
- <table class="spot-kinds">
- <tr><th>Lives Left</th><th>Name</th><th>Color</th></tr>
- <tr><td> 3 </td><td> <i>seed</i> </td><td class="swatch" style="--c: #ac6488">Rose</td></tr>
- <tr><td> 2 </td><td> <i>sprout</i> </td><td class="swatch" style="--c: #fc6300">Orange</td></tr>
- <tr><td> 1 </td><td> <i>link</i> </td><td class="swatch" style="--c: #fc2dfc">Fuchsia</td></tr>
- <tr><td> 0 </td><td> <i>stump</i> </td><td class="swatch" style="--c: #666666">Gray (half size)</td></tr>
- <tr><td> 1, no possible destination </td><td> <i>survivor</i> </td><td class="swatch" style="--c: #fc2dfc">Fuchsia, hollow</td></tr>
-</table>
-
-<p>  The colors in this table are the defaults. They can be changed in the Colors menu. They may be different in a picture that you see.
-
-
-
- <p>Most spots are shown as filled circles, but the initial seeds can also be shown as triangles.   Survivors are shown as hollow circles or triangles.
-
-
-<h3 id="sec-tutorial"> Tutorial </h3>
-
-<p> Figure 1 shows the beginning of a game. The players started with 5 seeds, shown as triangles, and labeled 1 through 5.  As a first introduction to this software, and a tutorial in the mechanics of a game, including the use of menus and keyboard shortcuts, follow these instructions to create the picture in Figure 1:
-
- <OL>
- <li>Click on the picture in Figure 1. A new tab will open that shows five labeled seeds in an elliptical pattern. Five is the smallest number of seeds where play the first player can win both the original and the Misère version of Sprouts with correct play.</li>
- <li>Find the menu labeled <e>Player 2</e>, open the sub-menu <e>Plays</e> and select <e>Human</e>. Player 1 starts out as human by default, but repeat the process if necessary. </li>
- <li>In the new tab type <e>T</e> (or <e>t</e>) to mark the initial seeds as triangles, <e>G</e> to label the stumps, and <e>H</e> to show the stumps in full size.</li>
- <li>Draw a curve from spot 4 around spot 3 and back to spot 4. Keep the left mouse button depressed as you do so. When you are done you will see the curve smooth out and show a new link labeled 6. If you make a mistake type <e>u</e> to undo the move. If you start at the wrong spot use the space bar to cancel the drawing of that curve.</li>
- <li>Click twice on spot 3. You will see a loop starting at 3.</li>
- <li>Draw a curve from spot 2 to spot 6.</li>
- <li>Draw a curve from spot 4 to spot 5.</li>
- <li>Draw a curve from spot 7 to spot 3.</li>
- <li>Draw a curve from spot 9 to spot 2.</li>
- <li>To save the picture open the File menu and click on <e>Save picture as PNG</e>. </li>
- </OL>
-<p> You are now ready to use the software. To play against the computer select <e>Fast parity search</e> in the Player 2 menu, type <e>N</e> and make your first move. By default your AI opponent will use 5 seconds of parity search at each move.
- 
-
- <H3>Game Essentials</H3>
-
-<p>  Initially there are a total of $3n$ lives where $n$ is the initial number of spots. Every new curve reduces the number of lives by 2 (one each at its start and end) but it also adds a new link with one life left, so the total number of lives <e>decreases by 1</e>. At the end of the game there is at least one survivor left.
-
- <a href="index.html" target="_blank">
- <figure style="margin: 0 15px 15px 0; max-width: 100%;">
- <img src="2.png" style="height: 200px; width: auto;" alt="two survivors">
- <img src="3.png" style="height: 200px; width: auto;" alt="three survivors">
- <img src="4.png" style="height: 200px; width: auto;" alt="four survivors"> 
- <figcaption style="text-align: left; font-size: 0.9em;">Fig. 2: 2, 3, or 4 survivors</figcaption>
- </figure>
-</a> 
-
-
-
-
-
-<p> You might argue (I did when I first learned about the game) that initially there are $n$ seeds and $3n$ lives. The last move leaves a survivor, and therefore it will take $3n-1$ moves to finish the game. Inevitably, player 1 will win if $3n-1$ is odd, and player 2 will win if it is even. It's not that simple! Look at the picture in Figure 1. There are nine lives left (count them!) but spot 10, with one life left, cannot be connected to another spot. It is a survivor! The curve 4-6-4 surrounds a separate <i>region</i> that was created with the original curve around spot 3. However complex the inside of that region may be, it cannot interact with spots on the outside.
-
-<p> The game can continue outside that region, and there will be at least one more survivor on the outside. But there may be more than 2! Figure 2 shows three possible completions of the game, with 2, 3, or 4 survivors. The total number of moves in any game, therefore, is $T=3n-s$ where $s$ is the number of survivors. The first player plays to make $T$ odd, the second to make it even (the other way round in misère). This is the source of much complexity and trickery!
-
-
-
- <H2>Game Layout</H2>
-
-
- <p> Since the drawing may get crowded the layout of the game page is chosen so as to maximize the area in which you can draw. There are just two rows at the top of the page that are not used for drawing. The first row contains a number of menus that you can use to control the game. This is the <i>Control Row</i>. The second row gives you information about the game as it proceeds. This is the <i>Status Row</i>. Below it is the <i>Drawing Area</i>, the area in which curves can be drawn.   If the size of the game window is changed the drawing area may take up only part of the area below the status line.  Areas not available for drawing are shown in dark gray.
-
-<p> The size of the drawing area, <e>width x height</e>, is measured in pixels and is listed in the status row when first bringing up the game window. That information changes accordingly when you resize the window. You can also give the drawing area an exact size with <e>Drawing area size</e> in the Game menu (see <a href="#sec-game-settings">Game Settings</a>). Most of the game development and testing used a drawing area of size of 1090x607 pixels. The largest drawing area, available by going full screen (typing <e>F</e>) on my 4k monitor, and scaling by 100% (which makes print and icons small and hard to read), is 3840x2103 pixels. The recommended scaling on my system is 150%. At that scale the size of the full screen drawing area is 2560x1383 pixels.  Using a maximum size window but maintaining the browser interface gives a screen size of 2560x1214 at 150% magnification and 3840x1934 at 100%.  The corresponding figures on my laptop are 1280x742 and 1920x1222.
-
-<p> In an ordinary browser tab (the <e>page mode</e>) the browser keeps its own rows of tabs, address bar and bookmarks above the game, and it does not let the game change the size of the window. Typing <e>Y</e> moves the game, as it is, into <i>app mode</i>, i.e., a window of its own, without those rows.  In that mode, the drawing area size item resizes the window itself. Typing <e>Y</e> again moves the game back into an ordinary tab (see <a href="#sec-viewing-options">Viewing Options</a>).
- 
- <H2>Drawing the Curves</h2>
-
-
-
-<h3>Drawing by Dragging</h3>
-
-<p> There are several ways to draw the curves. The simplest may come most naturally. Click on a spot, keep the mouse button depressed, drag the cursor to the destination spot, and let go of the mouse button. As you do this, all possible destinations, spots that you can reach with your curve, will light up by doubling their size. You can let go of the mouse button and stop drawing as soon as your intended destination changes color. When you click anywhere in the drawing field this is interpreted as clicking on the nearest spot that has lives left. The starting spot is marked with a circle around it.
-
-<p> If anything goes wrong with your curve you cannot finish it hit the space bar (which interrupts any ongoing process) and try again.  To undo the last finished curved press <e>u</e> or <e>U</e>.
-
-<h3>Drawing by Clicking</h3>
-
-<p>You may find it easier to draw by clicking. To move from $x$ to $y$ begin by clicking on  $x$. Clicking on a link, a spot with one life left, is somewhat delicate. You can depart from a link to one side or the other. You choose the side by moving a small distance in your chosen direction. If you forget and just click on a link then the system will choose a direction for you which may not be the direction you intended.    If a link can reach another spot with a life only from one side the system will depart towards that side even if you choose the other. Next, click on $y$.   If $y$ is a link it may matter from which side the curve arrives: click just outside the link, on the side you want, rather than on the link itself.   If both $x$ and $y$ are connected (or $x=y$), the new curve splits a region in two. To include specific spots in the new region right-click (or <e>Shift</e>-click) on those spots.   They will turn into squares to indicate their status.   Finish the curve by clicking on the endpoint, as usual.   
-
-<h3>Adding Seeds and Moving Spots</H3>
-<p> The system lets you add a new seed by Ctrl-clicking anywhere in the drawing area except on a curve or on a spot.   This facility may be helpful for experiments and study, but of course adding seeds is not part of an ordinary game.
-<p> Ctrl-dragging moves the spot nearest to where you press: a seed moves freely within its region, a sprout lengthens or shortens its curve, and a spot in the middle of a curve slides along it.  This may be useful for making space in small games where you do not wish to use the more powerful space options described below. 
-
-
- <H2>The Control Row</H2>
-
- <p>The easiest way for two humans to play against each other may be to get a large sheet of paper and a couple of pencils.    This software offers several additional options:
-
- <OL>
-   <LI>Playing against an AI.   This is the default, and maybe the most interesting thing to do with the software.</LI>
-   <LI>Watching two AIs play against each other, or watch a recorded game. (Make sure you have enough popcorn handy.)</AI>
-   <LI>Making room in the drawing.  This is probably the part that took most of the programming effort.</LI>
-   <LI>Playing remotely against another human being.</LI>
-   <LI>Undoing moves and other actions.</li>
-   <LI>Recording games and pictures</li>
- </OL>
- 
-<p> All of these  options are controlled with the menus in the Control Row.  The individual items are described next, working from left to right.  All controls will also show detailed information in a text field that pops up after hovering over the control for 2 seconds.
-
-<p>To open one of the menus click on it. To close it click it again or click anywhere in the status or Control Row. (If you click in the drawing area the menu will close, but your click will also have the usual effect in the drawing area.)   The <e>color</e> of the menu heading is the same as that on the game page.
-
-  <H3 class="menu-head" style="--menu: #1b2a4a">Name and Version Number</H3>
-<p> The name of the game is <e>Sprouts</e>.   The version number is increased with every change to the program.
-  <H3 class="menu-head" style="--menu: #990000">Help Information</H3>
-  
-  
-<p> The following items are available:
-  <OL>
-    <LI> An <a href="https://youtu.be/WUrc7rDNqZQ" target="_blank">introductory video</a> on YouTube, in a new tab.</li>
-    <LI> This user's guide, also opened in a  new tab.</li>
-    <LI> A technical description of the software, also in a new tab.</li>
-    <LI> A list of keyboard commands is shown in the drawing field.   That list can also be invoked by typing <e>K</e> (or <e>?</e>).   To return to the drawing type <e>K</e> or <e>?</e> again, or hit the space bar.  Section 6. of this guide also lists the keyboard commands.</li>
-    </OL>
-  <H3 class="menu-head" style="--menu: #f35a6c">Parallel Processing</H3>
-<p> Your computer can run several logical processes in parallel and the software uses this facility heavily in AI play and when making space in the drawing.   JavaScript refers to the available processes as <i>workers</i>.   By default the system uses all available workers, but you can reduce their numbers in the Workers menu.
-
-  <H3 id="sec-game-settings" class="menu-head" style="--menu: #fc6300">Game Settings</H3>
-  <p>The following settings are available:
-  <OL>
-    <LI><p>The <e>number of spots</e>. You can increase it or decrease it with the buttons to the right of the text field. You can also simply enter a number in the text field.  The default number of spots is 5.  There is no limit to the number of spots other than your computer resources and your patience. 5 is the smallest number of spots where the first player can win both version of Sprouts with correct play. 10 points, requiring about 25 moves to finish, may be more interesting. <a href="#sec-games-played-to-the-end"> Below </a> you can see the end position of several AI games with up to 500 initial seeds.    </LI>
-    <LI><p>The initial <e>layout</e> of the seeds.   The default is to have them equally spaced on an ellipse that matches the aspect ratio of your drawing area.   You can also place them on a circle, in a line, randomly, or by hand.   The keys <e>1</e> &hellip; <e>9</e> start a new game with that many spots in the selected layout, and with the current game parameters, even if a game is ongoing. Pressing <e>0</e> gives an empty drawing area in which you place the spots by clicking in the desired places with the left mouse button. When you are done, pressing <e>Enter</e> or <e>N</e> starts the game.</LI>
-    <LI><p><e>Game Mode:</e> By default the player who makes the last possible move wins.   You can change this to the <e>misère</e> version where that player loses.  </LI>
-    <LI><p><e>Drawing Area Size</e>, in pixels.  The game can be played in drawing areas ranging from a smartphone all the way up to a full resolution 4K monitor, or an IMAX screen if you have the technology.   Changing the size of the drawing area is more complicated than it first appears.  The following principles apply:
+  <h3 id="sec-game-settings" class="menu-head" style="--menu: #fc6300">Game Settings</h3>
+  <p>The following settings are available:</p>
+  <ol>
+    <li>
       <p>
-	<OL>
-	<LI>The internally used scale (1 pixel on the screen equals 1 pixel in the settings menu) is set when the game page is first loaded, game parameters are changed, or a new game is <e>started</e>.     Resizing the window before the first move or after a game has started changes that ratio of the nominal and the physical scale, and the looks of the drawing! </LI>
-	<LI>Specifically, resizing a window <e>after</e> a game has started only changes the view, not the internally used scale.   The drawing area is scaled by the smaller of the ratios new height/original  height or new width/original width.  (The original height and width are the dimensions applied the last time the scale was set.)  If you double both a comfort distance of 25 pixels in the Settings menu will become 50 pixels on your screen.   The <e>drawing area</e> will maintain its <e>aspect ratio</e>, so changing height and width by different factors will create unused space (shown in dark gray) in your game window.
-	</LI>
-	<LI>
-	  For consistency and reproducability the size of the drawing area should  <e>not</e> be changed <e>during</e> a game.	  </LI>
-<LI>
-  There are two modes for the game window.  The <e>page mode</e> is what you get when you first load the game page in your browser.   You can also play in <e>app mode</e> where the tab strip, the toolbar, and the bookmark bar are omitted from the browser window.   (The app mode window still has a title bar and a thin read-only address line, so it does not truly look like an app.) Use the keyboard command <e>y</e> or <e>Y</e> to switch back and forth between app and page mode. You can also select or deselect app mode in the View menu.</LI>
-	<LI>
-	  The two text fields in the drawing area size item of the Game  menu show the <e>current width and height</e> of the drawing area. You can also show the current dimensions in the status row by typing <e>q</e> or <e>Q</e>. </LI>
-	<LI>You can <e>resize</e> the drawing area by entering new dimensions in those text fields and pressing Enter or clicking on the <e>Set</e> button. You can also select a default setting with one of the buttons below the text fields: <e>1090 x 607</e>, <e>1280 x 742</e>, <e>1024 x 1024</e>, <e>512 x 512</e>, <e>Max square</e> (the largest square there is room for) and <e>Full screen</e>.   Before the first move the spots are then laid out afresh in the new drawing area.   Once moves have been made, or for a game loaded from a file, the <i>shape</i> of the drawing field is fixed, and you get the largest drawing area of that shape inside the size you asked for, so that unused space is minimized.   In app mode the browser window changes its size to accommodate the new drawing area, as far as the screen allows; it cannot do so while the window is maximized (restore it first) or in Chrome&rsquo;s own full screen (<e>F11</e> leaves it).   In page mode the browser cannot change the window size: a smaller drawing area is shown against a dark gray background, and a larger one gets as much room as the window has.   Either way, if the size you asked for does not fit, the status row says so and why.   In page mode, resizing the window by hand lets the drawing area fill the window again.
-	</LI>
-	<LI>A <e>loaded file</e> keeps the size with which it was saved.  In app mode loading a file changes the size of the window.   In page mode the loaded position is shown in its original size, with dark gray space around it, if it fits in the window, or in a rescaled view if it does not. 
-	  </LI>
+        The <e>number of spots</e>. You can increase it or decrease it with the buttons to the right of the text
+        field. You can also simply enter a number in the text field. The default number of spots is 5. There is
+        no limit to the number of spots other than your computer resources and your patience. 5 is the smallest
+        number of spots where the first player can win both versions of Sprouts with correct play. 10 spots,
+        requiring about 25 moves to finish, may be more interesting. <a href="#sec-games-played-to-the-end">
+        Below </a> you can see the end position of several AI games with up to 800 initial seeds.
+      </p>
+    </li>
+    <li>
+      <p>
+        The initial <e>layout</e> of the seeds. The default is to have them equally spaced on an ellipse that
+        matches the aspect ratio of your drawing area. You can also place them on a circle, in a line, randomly,
+        or by hand. The keys <e>1</e> &hellip; <e>9</e> start a new game with that many spots in the selected
+        layout, and with the current game parameters, even if a game is ongoing. Pressing <e>0</e> gives an
+        empty drawing area in which you place the spots by clicking in the desired places with the left mouse
+        button. When you are done, pressing <e>Enter</e> or <e>N</e> starts the game.
+      </p>
+    </li>
+    <li>
+      <p>
+        <e>Game Mode:</e> By default the player who makes the last possible move wins. You can change this to
+        the <e>misère</e> version where that player loses.
+      </p>
+    </li>
+    <li>
+      <p>
+        <e>Drawing Area Size</e>, in pixels. The game can be played in drawing areas ranging from a smartphone
+        all the way up to a full resolution 4K monitor, or an IMAX screen if you have the technology. Changing
+        the size of the drawing area is more complicated than it first appears. The following principles apply:
+      </p>
+      <p></p>
+      <ol>
+        <li>
+          The internally used scale (1 pixel on the screen equals 1 pixel in the settings menu) is set when the
+          game page is first loaded, game parameters are changed, or a new game is <e>started</e>. Resizing the
+          window <e>after</e> a game has started changes that ratio of the nominal and the physical scale, and
+          the looks of the drawing!
+        </li>
+        <li>
+          Specifically, resizing a window <e>after</e> a game has started only changes the view, not the
+          internally used scale. The drawing area is scaled by the smaller of the ratios new height/original
+          height or new width/original width. (The original height and width are the dimensions applied the last
+          time the scale was set.) If you double both width and height, a comfort distance of 25 pixels in the
+          Settings menu will become 50 pixels on your screen. The <e>drawing area</e> will maintain its
+          <e>aspect ratio</e>, so changing height and width by different factors will create unused space (shown
+          in dark gray) in your game window.
+        </li>
+        <li>
+          For consistency and reproducability the size of the drawing area should <e>not</e> be changed
+          <e>during</e> a game.
+        </li>
+        <li>
+          There are two modes for the game window. The <e>page mode</e> is what you get when you first load the
+          game page in your browser. You can also play in <e>app mode</e> where the tab strip, the toolbar, and
+          the bookmark bar are omitted from the browser window. (The app mode window still has a title bar and a
+          thin read-only address line, so it does not truly look like an app.) Use the keyboard command <e>y</e>
+          or <e>Y</e> to switch back and forth between app and page mode. You can also select or deselect app
+          mode in the View menu.
+        </li>
+        <li>
+          The two text fields in the drawing area size item of the Game menu show the <e>current width and
+          height</e> of the drawing area. You can also show the current dimensions in the status row by typing
+          <e>q</e> or <e>Q</e>.
+        </li>
+        <li>
+          You can <e>resize</e> the drawing area by entering new dimensions in those text fields and pressing
+          Enter or clicking on the <e>Set</e> button. You can also select a default setting with one of the
+          buttons below the text fields: <e>1090 x 607</e>, <e>1280 x 742</e>, <e>1024 x 1024</e>, <e>512 x
+          512</e>, <e>Max square</e> (the largest square there is room for) and <e>Full screen</e>. Before the
+          first move the spots are then laid out afresh in the new drawing area. Once moves have been made, or
+          for a game loaded from a file, the <i>shape</i> of the drawing field is fixed, and you get the largest
+          drawing area of that shape inside the size you asked for, so that unused space is minimized. In app
+          mode the browser window changes its size to accommodate the new drawing area, as far as the screen
+          allows; it cannot do so while the window is maximized (restore it first) or in Chrome&rsquo;s own full
+          screen (<e>F11</e> leaves it). In page mode the browser cannot change the window size: a smaller
+          drawing area is shown against a dark gray background, and a larger one gets as much room as the window
+          has. Either way, if the size you asked for does not fit, the status row says so and why. In page mode,
+          resizing the window by hand lets the drawing area fill the window again.
+        </li>
+        <li>
+          A <e>loaded file</e> keeps the size with which it was saved. In app mode loading a file changes the
+          size of the window. In page mode the loaded position is shown in its original size, with dark gray
+          space around it, if it fits in the window, or in a rescaled view if it does not.
+        </li>
+      </ol>
+    </li>
+    <li>
+      <p>
+        <e>Random seed</e>: If this field is left empty, the random layout, the Random player and the tie-breaks
+        among equally good computer moves differ from game to game. With a number in the field they are
+        repeatable: the same seed, number of spots and settings give the same spots and the same moves every
+        time. This is useful for comparing versions of the program on the same game. However, note that games
+        based on time limits are intrinsically non-repeatable, even with a provided seed, since the number of
+        games played during a certain time interval depends on the computer, and how busy it is at the moment. A
+        saved game may also unfold differently with a different version of the program. The seed is saved with a
+        game, and a loaded game plays the same way every time: a game saved before its first move replays the
+        game N gave.
+      </p>
+    </li>
+    <li>
+      <p>
+        <e>New Game:</e> You can interrupt any ongoing game and start a new game using the current layout and
+        parameters. You can also do this by typing <e>N</e>. With the Random and Place by hand layouts, and
+        after a game was loaded from a file, the new game starts from the same seeds as the game before, where
+        they stood at its beginning (seeds added by hand included); to get a new random distribution change the
+        number of spots or the layout, or type one of the keys <e>1</e> &hellip; <e>9</e>, and to place spots
+        afresh type <e>0</e>. One exception: a game between two computers that was loaded from a file, at its
+        start or in the middle of play, waits, so that you can look at the position, and the first <e>N</e>
+        starts or continues it from there.
+      </p>
+    </li>
+    <li>
+      <p>
+        <e> Undo:</e> undoes the last move. If a human plays against a computer the last human move will be
+        undone. You can also use the keyboard command <e>U</e>. Undoing a move takes its curve and its spot off
+        the picture as it is now; nothing else moves. If the picture alone was changed since the last move (by
+        M, R or Z, or by moving a spot by hand), <e>U</e> first undoes that change. Once another move has been
+        made, such a change can no longer be undone on its own. The keys <e>&lt;</e> and <e>&gt;</e> and the
+        horizontal arrow keys on your keyboard step back and forward through the game one move at a time (they
+        never undo a change of the picture alone). Meanwhile the computer waits, and a move made at any point
+        continues the game from there.
+      </p>
+    </li>
+    <li>
+      <p>
+        <e>Exit:</e> To close the game&rsquo;s tab click on <e>Exit</e> or type <e>X</e>. In some circumstances
+        the browser may refuse to close the window. In that case use the browser controls directly.
+      </p>
+    </li>
+  </ol>
 
-	</OL>
+  <h3 class="menu-head" style="--menu: linear-gradient(90deg, #126c3f 50%, #51a27e 50%)">Player Settings</h3>
+  <p>
+    There are five possible settings for each player, players 1 and 2. They can be invoked with the <e>Plays</e>
+    sub-menu, one for human play, and four for AI play. They are:
+  </p>
+  <ol>
+    <li><e>Human</e>: all moves are made by a human player, drawing curves by dragging or clicking.</li>
+    <li>
+      <e>Random</e>: An AI setting where moves are chosen randomly. Specifically, the system picks a region and
+      a starting and an end spot at random. If the two spots lie on the same boundary of the region, the new
+      curve splits the region in two, and every other separate part of the drawing inside that region (a seed,
+      or a group of spots connected to each other) can end up on either side. The system first picks at random
+      how many of them go on one side, then which ones. The remaining spots or groups go on the other side.
+      There is no look ahead at all.
+    </li>
+    <li>
+      <e>Monte Carlo</e>: The system considers all possible moves and plays a number of random games after each
+      move. Then it picks the move that led to the most wins by the current player. The number of games, 100 by
+      default, or the amount of time available to the AI player, can be set by the user. Monte Carlo never
+      switches to exact play, even as the game gets close to the end.
+    </li>
+    <li>
+      <e>Fast parity search</e>: The AI examines the game tree to a certain depth. The user can specify the
+      depth, or a certain amount of time available for the move. If a time is specified then depth 1 is searched
+      completely. At each stage the system increases the depth by 1 and continues the search if the remaining
+      time exceeds the amount of time used for the previous level. At the end of each line of the search (a
+      <i>leaf</i>) the system computes an upper bound on the number of moves the game can still last, and a
+      lower bound. It assumes that the largest number will actually be played, and judges the position by
+      whether that number has the parity the player wants (odd in normal play, even in misère), trusting this
+      judgment more the closer the two numbers are. It picks the move that does best by this judgment against
+      the opponent&rsquo;s best replies, as deep as the search goes. When several moves tie, Monte Carlo games
+      among them decide, and if they still tie, chance. Once the search sees the whole rest of the game, the
+      tied moves either all win or all lose, and random games cannot tell them apart: then the move whose curve
+      looks shortest is taken, as a player with pencil and paper would. (The length is estimated before the move
+      is drawn, from the move&rsquo;s two spots and whatever it encloses.) As the board divides into separate
+      regions it considers each region by itself, and as the end of the game approaches the search becomes
+      exact.
+    </li>
+    <li>
+      <e>Sharp parity search</e>: This works like fast parity search, except that at a leaf it uses the largest
+      number of moves that can actually be played from there (the <e>M</e> of the status row), as far as the
+      time allows, instead of the upper bound. Its judgments are truer, but each leaf costs more, so in the same
+      time it may not look as far ahead. The upper bound is usually the true largest number already (in 98% of
+      the positions that can arise from 5 seeds), so the two searches mostly agree; Sharp makes a difference
+      only where the bound is too high. In a test on a game with 9 seeds after 6 moves, both searched all the
+      way to the end of the game in a few minutes and chose the same move at every depth but one. Sharp took
+      about one and a half times as long as fast.
+    </li>
+  </ol>
+  <p>
+    Monte Carlo and the two parity searches each have a pair of fields: a number (random games per move, or the
+    search depth, 6 by default) or a number of seconds per move. Filling in one field of a pair empties the
+    other. The parity searches also show the pair for their tie-breaking games, <e>Ties: random games per tied
+    move</e> (100 by default) or <e> seconds for the tie</e>. The button <e>Same as Player 2</e> (in Player
+    1&rsquo;s menu, and the other way round) copies the other player&rsquo;s kind and settings.
+  </p>
+  <p>
+    By default Player 1 is human, and Player 2 uses fast parity search with 5 seconds allocated to each move.
+  </p>
 
+  <h3 class="menu-head" style="--menu: #0193ae">Playing Remotely</h3>
+  <p>
+    You need to have an internet connection to play over the net. Both players must be human. One of you will
+    act as <e>host</e>, the other as <e>guest</e>. To play follow these steps:
+  </p>
+  <ol>
+    <li>Both of you click on the <e>Net</e> menu.</li>
+    <li>
+      As host, click on <e>Host a game</e>. You will see a three-digit integer appear in the white <e>Code</e>
+      field. Communicate that number to the guest.
+    </li>
+    <li>As guest, enter the code into your text field and click on <e>Join as guest</e>.</li>
+    <li>
+      Others can <e>watch</e>: anyone who joins with the same code after the guest is a spectator, who sees the
+      game as it is played, drawn in their own window and with their own settings, but takes no part in it. The
+      host&rsquo;s Net menu shows how many are watching.
+    </li>
+    <li>
+      The host is Player 1 and starts the game (<e>New game</e> in the Game menu, or <e>N</e>). Commence play.
+    </li>
+  </ol>
+  <p>
+    Either one of you can leave the game by clicking on <e>Leave</e> in the Net menu. Note that the drawings can
+    look quite different. Each player can use different settings (size of the drawing area, colors, space
+    making) for their drawing. The drawings also can have drawing areas of different size, the systems can
+    choose different regions to be the outside, and when closing a new region the curve may go clockwise or
+    counterclockwise. After you move, your drawing area shows the <e>Background while computing</e> color
+    (choosable in the Colors menu) until the other computer has drawn your move. Either player can undo the last
+    move (<e>U</e>), whoever made it.
+  </p>
+  <p>
+    A game may have more than one guest, but only the player who first joined the game can actually play. The
+    others act as spectators.
+  </p>
 
+  <h3 id="sec-viewing-options" class="menu-head" style="--menu: #2d6cab">Viewing Options</h3>
+  <p>The following viewing options, listed by their keyboard shortcuts, are available.</p>
+  <ol>
+    <li>
+      <e>F</e> turns full screen on or off. Generally speaking, the larger you can make your drawing area, the
+      better.
+    </li>
+    <li>
+      <e>C</e> shows the control polygons. The curves are piecewise cubic B&eacute;zier curves. The pieces are
+      quite small, so typically the control polygons are close to the curve and hard to see. The control
+      polygons, rather than the curves themselves, are used to decide questions of closeness or intersections.
+    </li>
+    <li>
+      <e>S</e>: Spots are numbered sequentially by indices. This option turns the drawing of the indices on or
+      off.
+    </li>
+    <li><e>T</e>: Draw the initial seeds (and any seeds added by hand) as triangles (off by default).</li>
+    <li>
+      <e>G</e> omits the drawing of the indices of stumps. Stumps take no further part in the game so the option
+      is on by default.
+    </li>
+    <li><e>H</e> draws stumps half size, for the same reason (on by default).</li>
+    <li>
+      <e>/</e> toggles the drawing of seed indices. A seed needs no name until a curve reaches it and the seed
+      turns into a link or a sprout. Seed indices are shown by default.
+    </li>
+    <li>
+      <e>Mark a move that could not be drawn</e> (on by default). When the computer&rsquo;s move cannot be drawn
+      and the game stops, its two spots are marked in the mover&rsquo;s color, a ring at the start and a dashed
+      ring at the destination.
+    </li>
+    <li><e>Q</e> shows the size of the drawing area in the status row as width x height, in pixels.</li>
+    <li>
+      <e>Magnifier:</e> A position can become very crowded with curves running so close together that they seem
+      to coincide. To distinguish those curves and see the situation clearly the system provides a <i>magnifying
+      circle</i>. For example, this picture
+      <a class="thumb" href="magnified.png" target="_blank"><img src="magnified-thumb.jpg" alt="the magnifying circle over a crowded picture" title="click for the full-size picture"></a>
+      shows the magnifying circle in the lower right corner of the bunched up image also shown in the section
+      <a href="#sec-making-room">Making Room</a>. <br><br>
+      You can invoke the magnifying circle by <e>Alt</e>-clicking at the point where you want to magnify. A
+      circle will appear that shows the magnified part centered at the point where you clicked. Only the layout
+      of the curves and spots is magnified: the curves keep their thickness, and the spots and indices their
+      size. You can move the magnifying circle by <e>Alt</e>-dragging. To turn it off click on the
+      <e>Magnifier</e> item in the View menu, or <e>Alt</e>-click again inside the magnifying circle. Clicks,
+      drags and right-clicks inside the glass act on what you see there, so you can start, finish or mark a move
+      in a tight place. <e>Magnifier size</e> sets the diameter of the circle, as a percentage of the drawing
+      area&rsquo;s width or height, whichever is larger (25% by default). <e>Magnification</e> determines how
+      many times it magnifies, from 2 to 1000 (5 by default). You can also zoom with the mouse wheel while
+      holding <e>Alt</e>. Rolling it forward magnifies more, back less. Each notch multiplies by a factor of the
+      square root of 2. Using the mouse wheel with Alt when the magnifying circle is not shown makes it appear
+      centered at the current cursor location. With the cursor within the circle, the wheel can be used without
+      <e>Alt</e>. The glass is left out of the picture saved with <e>P</e>, but kept in a snapshot (<e>B</e>),
+      which records the screen.
+    </li>
+    <li>
+      <e>Replay the game</e> plays the present game &mdash; one you loaded, or one you just played &mdash; again
+      from the beginning: the seeds where they first stood, and then the game&rsquo;s own moves, one after the
+      other. Each move is drawn from scratch, with the steps checked with the present settings. Since the moves
+      come from the game itself, the same game is played whichever version of the program replays it; only the
+      picture may differ. While the replay runs, <e>Space</e> pauses and continues it, <e>U</e> takes moves back
+      (the replay then goes on from there), and the menu item reads <e>Stop the replay</e>: choosing it ends the
+      replay, and the players set in the Player menus take over. If a move cannot be drawn, the replay pauses;
+      <e>R</e> or <e>Z</e> by hand, then <e>Space</e>, tries the move again. A game in which spots were added by
+      hand during play cannot be replayed.
+    </li>
+    <li>
+      <e>Review the Game</e> works like Replay the game, except that the spots are in their final location and
+      do not move at all during the review. The curves are the same as those in the final drawing. The speed at
+      which they are drawn can be changed with <e>Review Speed</e>. The speed ranges from as fast as possible to
+      a delay of one second per curve. The default is 100ms per curve.
+    </li>
+    <li>
+      <e>Size of the drawing area</e> lists the width and height of the drawing area, measured in pixels, in the
+      status line. The keyboard command <e>Q</e> (or <e>q</e>) has the same effect.
+    </li>
+    <li>
+      <e>App mode</e> (keyboard command <e>y</e>) switches between page mode (an ordinary browser tab) and app
+      mode (a window of its own, without the browser&rsquo;s tabs and toolbars). In both modes, the drawing area
+      keeps its size (in a tab larger than that, it sits at the top, centered from left to right, until you
+      resize the window by hand), and the tab or window it leaves closes itself. In app mode <e>Drawing area
+      size</e> in the Game menu can resize the window itself, which an ordinary browser tab does not allow.
+    </li>
+  </ol>
 
-    <LI><p><e>Random seed</e>: If this field is left empty, the random layout, the Random player and the tie-breaks among equally good computer moves differ from game to game.   With a number in the field they are repeatable: the same seed, number of spots and settings give the same spots and the same moves every time.    This is useful for comparing versions of the program on the same game.  However, note that games based on time limits are intrinsically non-repeatable, even with a provided seed, since the number of games played during a certain time interval depends on the computer, and how busy it is at the moment.  A saved game may also unfold differently with a different version of a code.
-The seed is saved with a game, and a loaded game plays the same way every time: a game saved before its first move replays the game N gave. </li>
-    <LI><p><e>New Game:</e> You can interrupt any ongoing game and start a new game using the current layout and parameters.  You can also do this by typing <e>N</e>.   With the Random and Place by hand layouts, and after a game was loaded from a file, the new game starts from the same seeds as the game before, where they stood at its beginning (seeds added by hand included); to get a new random distribution change the number of spots or the layout, or type one of the keys <e>1</e> &hellip; <e>9</e>, and to place spots afresh type <e>0</e>.   One exception: a game between two computers that was loaded from a file, at its start or in the middle of play, waits, so that you can look at the position, and the first <e>N</e> starts or continues it from there.</LI>
-    <LI><p><e> Undo:</e>  undoes the last move.  If a human plays against a computer the last human move will be undone.  You can also use the keyboard command <e>U</e>.   Undoing a move takes its curve and its spot off the picture as it is now; nothing else moves.   If the picture alone was changed since the last move (by M, R or Z, or by moving a spot by hand), <e>U</e> first undoes that change.   Once another move has been made, such a change can no longer be undone on its own.   The keys <e>&lt;</e> and <e>&gt;</e>  and the horizontal arrow keys on your keyboard step back and forward through the game one move at a time (they never undo a change of the picture alone). Meanwhile the computer waits, and a move made at any point continues the game from there.</LI>
-    <LI><p><e>Exit:</e> To close the game&rsquo;s tab click on <e>Exit</e> or type <e>X</e>.  In some circumstances the browser may refuse to close the window, in that case use the browser controls directly. </LI>
-    </OL>
-  
+  <h3 class="menu-head" style="--menu: #4812cf">Settings</h3>
+  <p>
+    This menu offers some sliders and options to fine tune the picture you are seeing. The spot size, the index
+    size and the curve thickness are specified in pixels on the screen.
+  </p>
+  <ol>
+    <li><e>Minimum clearance</e> between curves, ranging from 3 px to 30 px (6 px by default).</li>
+    <li>
+      <e>Comfort distance</e>: curves closer together than this push each other apart; beyond it they hardly
+      affect each other. It is the largest distance at which the system still cares how close curves come. It
+      ranges from 10 px to 64 px (25 px by default).
+    </li>
+    <li>
+      <e>Room vs length</e>: The system tries to make the curves short and also so that enough room is left for
+      more curves. This slider, ranging from 0.1 to 10, lets you adjust the relative importance of these targets
+      (1 by default, equal weight).
+    </li>
+    <li>
+      <e>Spot size</e>, the diameter of the spots, ranging from 6 to 36 px (10px by default). Curves keep clear
+      of the spots, so their size affects the way the curves are drawn.
+    </li>
+    <li>
+      <e>Curve thickness</e>: adjusts the thickness of curves, ranging from 1.25 to 7.5 px (2.5 px by default).
+    </li>
+    <li>
+      <e>Index size</e>: adjusts the size of the spot indices, ranging from 6.5 to 39 px (18px by default).
+    </li>
+    <li>
+      <e>Animate</e>, on by default, graphically shows each new curve settling into its shape, and the process
+      of making room.
+    </li>
+    <li>
+      <e>Click to connect</e>, on by default, makes it possible to define new curves by clicking on the spots.
+      If off, a human can draw curves only by dragging.
+    </li>
+  </ol>
 
-  <H3 class="menu-head" style="--menu: linear-gradient(90deg, #126c3f 50%, #51a27e 50%)">Player Settings</H3>
+  <h3 id="sec-making-room" class="menu-head" style="--menu: #633f63">Making Room</h3>
+  <p>
+    Two humans playing Sprouts on a piece of paper may soon find their curves crowding in places, and they may
+    even run out of room and be unable to finish the game. The same may happen in a computer game. This image
+    <a class="thumb" href="nospacemade.png" target="_blank"><img src="nospacemade-thumb.jpg" alt="a crowded final position, no room made" title="click for the full-size picture"></a>
+    shows the final position of a game played at random by two AIs, starting with 9 points on an ellipse, and
+    ending after just 23 moves. Clearly there are places where the curves bunch up and become indistinguishable.
+    However, in Sprouts only the topology matters for determining the winner or what moves are still possible.
+    There is no harm in rearranging the points and curves so long as the topology is preserved. Applying the R
+    option (described below) to the shown position changes it into
+    <a class="thumb" href="afterspacemade.png" target="_blank"><img src="afterspacemade-thumb.jpg" alt="the same position after R" title="click for the full-size picture"></a>
+    which is topologically equivalent and has plenty of space to continue the game.
+  </p>
+  <p>The system offers three ways to make room or generally redraw the position:</p>
+  <ol>
+    <li>
+      <e>M</e> (make room) adjusts the location of spots and the routing of nearby curves for a specific move.
+      The rest of the picture stays. This feature can be called by hand, but only while the system is finding a
+      path for a new curve. It usually is called automatically when the AI is making a move.
+    </li>
+    <li>
+      <e>R</e> (rearrange) reshapes the whole drawing: curves and spots move so that the whole picture can
+      spread out.
+    </li>
+    <li>
+      <e>Z</e> (draw afresh) ignores the present drawing. It draws the position from scratch and then rearranges
+      that drawing as R does. It tries several regions as the outside of the picture at once, as many as there
+      are workers, namely those from which the other regions are reached across the fewest curves. Among those
+      regions it picks the first that leads to a drawing meeting all specifications. The space bar stops it, and
+      the picture before is kept.
+    </li>
+  </ol>
+<p>
+  The checkboxes in the Room Menu can be used to determine which actions will be taken automatically by humans
+  or AIs when the system can't draw a move while meeting the active clearance requirements. However, the
+  <e>R</e> and <e>Z</e> actions can be invoked at any time by pressing R or Z. The space bar stops M, R, or Z,
+  and leaves the current picture on the screen. <e>U</e> undoes the current or finished R or Z action and goes
+  back to the picture before. The space making options run in a worker of their own so the page stays responsive
+  while they are at work. </p>
+<p>
+  The remaining options in the Room menu are as follows:
+</p>
+  <ol start="4">
+    <li>
+      <e>Allow thin moves</e>, on by default, determines what happens if no move can be found that satisfies the
+      specified distances and tolerances. If on, the move is drawn with the spots considered as points of zero
+      diameter and the curves as lines with zero width. The minimum distance specification is ignored. The
+      resulting curve crosses and touches nothing, however narrow the way. It is smooth where it can be, and
+      piecewise linear otherwise. A move that encloses something hugs what it encloses. The resulting curve is
+      called a <e>thin move</e>. In the drawing thin moves may sit on top of each other. However, the topology
+      is preserved, and the position can be visualized using the magnifier in the view menu. The purpose of
+      allowing thin moves is to make continued play possible and tidy up the picture later using the R option.
+      If the option is off and the move cannot be drawn while meeting the requirements the system notifies the
+      user and waits for a human action.
+    </li>
+    <li>
+      The menu in <e>Thin moves ... </e> specifies when an automatic R step is invoked. To be effective the R
+      box in the room menu must be checked. By default it is on for AI players, and off for human players. Let
+      $n$ be the item selected in the menu. Then the following actions are taken:
+      <ul>
+        <li>$n=0$: R is invoked after every move, regardless of how much space it has.</li>
+        <li>
+          $n=1$: R is invoked as soon as the current move cannot meet the current specifications.   The move is drawn thin. Then R starts unless the picture already meets the minimum clearance requirement.
+        </li>
+        <li>
+          $n>1$: R is invoked before the new move is made, the first time there is a region with $n-1$ existing
+          thin moves. The new move is then attempted again.
+        </li>
+      </ul>
+    </li>
+    <li>
+      <e> R fills the whole area</e>, off by default: At the end of an R step the position is enlarged so that
+      it fills the whole drawing area. This is useful if you want to create a picture of your recent game and
+      display it in your living room.
+    </li>
+    <li>
+      <e>Keep seeds in place</e>: Off by default, when on the initial seeds are never moved. The keyboard
+      command <e>A</e> toggles this feature.
+    </li>
+    <li>
+      <e>Heroic</e>, off by default: Usually human moves entered by dragging are smoothed out by the code. When
+      on, human dragging moves are shown as they were drawn. The purpose of this option is to make it possible
+      to play a game between two human players in the same way they would play on paper. However, R and Z will
+      smooth out all moves drawn in heroic mode.
+    </li>
+    <li>
+      <e>Turn the picture inside out</e> can be invoked by clicking on the item or with the key <e>I</e>. Its
+      original purpose was to improve a position that had many concentric rings along the outside. This option
+      finds a region from which all other regions can be reached by crossing the smallest possible number of
+      curves, and redraws the position with that region as the outside. The redrawing is followed by an R step.
+    </li>
+  </ol>
 
-
-<p> There are four possible settings for each player, players 1 and 2. They can be invoked with the <e>Plays</e> sub-menu, one for human play, and three for AI play.  They are:
-
-  <OL>
-    <LI><e>Human</e>: all moves are made by a human player, drawing curves by dragging or clicking.</LI>
-    <LI><e>Random</e>: An AI setting where moves are chosen randomly.  Specifically, the system picks a region and a starting and an end spot at random.   If the two spots lie on the same boundary of the region, the new curve splits the region in two, and every other separate part of the drawing inside that region (a seed, or a group of spots connected to each other) can end up on either side. The system first picks at random how many of them go on one side, then which ones.  The remaining spots or groups go on the other side.  There is no look ahead at all.</LI>
-
-  <LI><e>Monte Carlo</e>: The system considers all possible moves and plays a number of random games after each move.   Then it picks the move that led to the most wins by the current player.   The number of games, 100 by default, or the amount of time available to the AI player, can be set by the user. Monte Carlo never switches to exact play, even as the game gets close to the end. </LI>
-  <LI><e>Fast parity search</e>: The AI examines the game tree to a certain depth. The user can specify the depth, or a certain amount of time available for the move.   If a time is specified then depth 1 is searched completely. At each stage the system increases the depth by 1  and continues the search if the remaining time exceeds the amount of time used for the previous level.   At the end of each line of the search (a <i>leaf</i>) the system computes an upper bound on the number of moves the game can still last, and a lower bound.   It assumes that the largest number will actually be played, and judges the position by whether that number has the parity the player wants (odd in normal play, even in misère), trusting this judgment more the closer the two numbers are.   It picks the move that does best by this judgment against the opponent&rsquo;s best replies, as deep as the search goes. When several moves tie, Monte Carlo games among them decide, and if they still tie, chance.   Once the search sees the whole rest of the game, the tied moves either all win or all lose, and random games cannot tell them apart: then the move whose curve looks shortest is taken, as a player with pencil and paper would.   (The length is estimated before the move is drawn, from the move&rsquo;s two spots and whatever it encloses.)  As the board divides into separate regions it considers each region by itself, and as the end of the game approaches the search becomes exact. </LI>
-  <LI><e>Sharp parity search</e>: The works like fast parity search, except that at a leaf it uses the largest number of moves that can actually be played from there (the <e>M</e> of the status row), as far as the time allows, instead of the upper bound.   Its judgments are truer, but each leaf costs more, so in the same time it may not look as far ahead.   The upper bound is usually the true largest number already (in 98% of the positions that can arise from 5 seeds), so the two searches mostly agree; Sharp makes a difference only where the bound is too high.   In a test on a game with 9 seeds after 6 moves, both searched all the way to the end of the game in a few minutes and chose the same move at every depth but one. Sharp took about one and a half times as long as fast. </LI>
-</OL>
-
-<p> Monte Carlo and the two parity searches each have a pair of fields: a number (random games per move, or the search depth, 6 by default) or a number of seconds per move.   Filling in one field of a pair empties the other.   The parity searches also show the pair for their tie-breaking games, <e>Ties: random games per tied move</e> (100 by default) or <e> seconds for the tie</e>.   The button <e>Same as Player 2</e> (in Player 1&rsquo;s menu, and the other way round) copies the other player&rsquo;s kind and settings.
-
-<p> By default Player 1 is human, and Player 2 uses fast parity search with  5 seconds allocated to each move.
-
-  <H3 class="menu-head" style="--menu: #0193ae">Playing Remotely</H3>
-  <p>You need to have an internet connection to play over the net.   Both players must be human.  One of you will act as <e>host</e>, the other as <e>guest</e>.  To play follow these steps:
-  <OL>
-    <LI>Both of you click on the <e>Net</e> menu.</LI>
-    <LI>As host, click on <e>Host a game</e>.   You will see a three-digit integer appear in the white <e>Code</e> field.   Communicate that number to the guest.</LI>
-    <LI>As guest, enter the code into your text field and click on <e>Join as guest</e>.</LI>
-    <LI>Others can <e>watch</e>: anyone who joins with the same code after the guest is a spectator, who sees the game as it is played, drawn in their own window and with their own settings, but takes no part in it.   The host&rsquo;s Net menu shows how many are watching.</LI>
-
-    <LI>The host is Player 1 and starts the game (<e>New game</e> in the Game menu, or <e>N</e>).   Commence play.</LI>
-
-    </OL>
-
-  <p> Either one of you can leave the game by clicking on <e>Leave</e> in the Net menu.   Note that the drawings can look quite different. Each player can use different settings (size of the drawing area, colors, space making) for their drawing.   The drawings also can have drawing areas of different size, the systems can choose different regions to be the outside, and when closing a new region the curve may go clockwise or counterclockwise. After you move, your drawing area shows the <e>Background while computing</e> color (choosable in the Colors menu) until the other computer has drawn your move.   Either player can undo the last move (<e>U</e>), whoever made it.
-
-<p>    A game may have more than one guest, but only the player who first joined the game can actually play.   The others act as spectators. 
-
-  <H3 id="sec-viewing-options" class="menu-head" style="--menu: #2d6cab">Viewing Options</H3>
-
-
-  <p>The following viewing options, listed by their keyboard shortcuts, are available.
-  <OL>
-    <LI><e>F</e> turns full screen on or off.   Generally speaking, the larger you can make your drawing area, the better.</LI>
-    <LI><e>C</e> shows the control polygons.   The curves are piecewise cubic B&eacute;zier curves.  The pieces are quite small, so typically the control polygons are close to the curve and hard to see.   The control polygons, rather than the curves themselves, are use to decide questions of closeness or intersections. </LI>
-    <LI><e>S</e>: Spots are numbered sequentially by indices.  This option turns the drawing of the indices on or off.</LI>
-
-    <LI><e>T</e>: Draw the initial seeds (and any seeds added by hand) as triangles (off by default).</LI>
-    <LI><e>G</e> omits the drawing of the the indices of stumps.   Stumps take no further part in the game so the option is on by default.</LI>
-    <LI><e>H</e> draws stumps half size, for the same reason (on by default).</LI>
-    <LI><e>/</e> toggles the drawing of seed indices.  A seed needs no name until a curve reaches it, but the feature is off by default.</LI>
-    <LI><e>Mark a move that could not be drawn</e> (on by default). When the computer&rsquo;s move cannot be drawn and the game stops, its two spots are marked in the mover&rsquo;s color, a ring at the start and a dashed ring at the destination.</LI>
-    <LI><e>Q</e> shows the size of the drawing area in the status row as width x height, in pixels.</LI>
-    <LI><e>Magnifier:</e> A position can become very crowded with curves running so close together that they seem to coincide.    To distinguish those curves and see the situation clearly the system provides a 
-      <i>magnifying circle</i>.   For example, this picture <a class="thumb" href="magnified.png" target="_blank"><img src="magnified-thumb.jpg" alt="the magnifying circle over a crowded picture" title="click for the full-size picture"></a> shows the magnifying circle in the lower right corner of the bunched up image also shown in the section <a href="#sec-making-room">Making Room</a>.
-
-<p> You can invoke the magnifying circle by <e>Alt</e>-clicking at the point where you want to magnify.   A circle will appear that shows the magnified part centered at the point where you clicked.  
-  Only the layout of the curves and spots is magnified: the curves keep their thickness, and the spots and indices their size.  You can move the magnifying circle by <e>Alt</e>-dragging.  To turn it off click on the <e>Magnifier</e> item in the View menu, or <e>Alt</e>-click again inside the magnifying circle.  Clicks, drags and right-clicks inside the glass act on what you see there, so you can start, finish or mark a move in a tight place.   <e>Magnifier size</e> sets the diameter of the circle, as a percentage of the drawing area&rsquo;s width or height, whichever is larger (25% by default).   <e>Magnification</e> determines how many times it magnifies, from 2 to 1000 (5 by default).   You can also zoom with the mouse wheel while holding <e>Alt</e>. Rolling it forward magnifies more, back less. Each notch multiplies by a factor of the square root of 2. Using the mouse wheel with Alt when the magnifying circle is not shown makes it appear 
-centered at the current cursor location.   With the cursor within the circle, the wheel can be used without <e>Alt</e>.   The glass is left out of the picture saved with <e>P</e>, but kept in a snapshot (<e>B</e>), which records the screen.</LI>
-    <LI><e>Replay the game</e> plays the present game &mdash; one you loaded, or one you just played &mdash; again from the beginning: the seeds where they first stood, and then the game&rsquo;s own moves, one after the other.   Each move is drawn the way the computer draws its moves, with the steps checked for the computer in the Room menu and the present settings.   Since the moves come from the game itself, the same game is played whichever version of the program replays it; only the picture may differ.   While the replay runs, <e>Space</e> pauses and continues it, <e>U</e> takes moves back (the replay then goes on from there), and the menu item reads <e>Stop the replay</e>: choosing it ends the replay, and the players set in the Player menus take over.   If a move cannot be drawn, the replay pauses; <e>R</e> or <e>Z</e> by hand, then <e>Space</e>, tries the move again.   A game in which spots were added by hand during play cannot be replayed.</LI>
-    <LI>
-    <e>Review the Game</e> is similar to replaying it, except that the spots are in their final location and do not move at all during the review.  The curves are the same as those in the final drawing.   The speed at which they are drawn can be changed with the <e>Review Speed Slider</e>.   The speed ranges from as fast as possible to a delay of one second per curve.   The default is 100ms per curve.</li>
-	<LI><e>Size of the drawing area</e> lists the width and height of the drawing area, measured in pixels, in the status line.  The keyboard command <e>Q</e> (or <e>q</e>) has the same effect.
-</LI>
-    <LI><e>App mode</e> (keyboard command <e>y</e>) switches between page mode (an ordinary browser tab) and app mode (a window of its own, without the browser&rsquo;s tabs and toolbars).  In both modes, the drawing area keeps its size (in a tab larger than that, it sits at the top, centered from left to right, until you resize the window by hand), and the tab or window it leaves closes itself. In app mode <e>Drawing area size</e> in the Game menu can resize the window itself, which an ordinary browser tab does not allow.
-</LI>
-    </OL>
-
-  <H3 class="menu-head" style="--menu: #4812cf">Settings</H3>
-
-  <p>This menu offers some sliders and options to fine tune the picture you are seeing:
-
-  <OL>
-    <LI><e>Minimum clearance</e> between curves, ranging from 3 px to 30 px (6 px by default).</LI>
-    <LI><e>Comfort distance</e>: curves closer together than this push each other apart; beyond it they hardly affect each other.   It is the largest distance at which the system still cares how close curves come.   It ranges from 10 px to 64 px (25 px by default). </LI>
-    <LI><e>Room vs length</e>: The system tries to make the curves short and also so that enough room is left for more curves. This slider, ranging from 0.1 to 10, lets you adjust the relative importance of these targets (1 by default, equal weight).  </LI>
-    <LI><e>Spot size</e>, the diameter of the spots, ranging from 6 to 36 px.   Curves keep clear of the spots, so a change applies to moves made from then on.</LI>
-    <LI><e>Curve thickness</e>, adjusts the thickness of curves, ranging from 1.25 to 7.5 px.</LI>
-    <LI><e>Index size</e> adjusts the size of the spot indices, ranging from 6.5 to 39 px. </LI>
-    <LI>The spot size, the index size and the curve thickness are in pixels on the screen: they look the same in a large window and in a small one, and stay so when the window is resized.   A new game does not change them; a loaded game keeps the sizes it was saved with.</LI>
-    <LI><e>Animate</e>, on by default, graphically shows each new curve settling into its shape, and the process of making room.</LI>
-    <LI><e>Click to connect</e>, on by default, makes it possible to define new curves by clicking on the spots.</LI>
-
-    </OL>
-
-
-  <H3 id="sec-making-room" class="menu-head" style="--menu: #633f63">Making Room</H3>
-
-<p> Two humans playing Sprouts on a piece of paper may soon find their curves crowding in places, and they may even run out of room and be unable to finish the game.    The same may happen in a computer game.  This image <a class="thumb" href="nospacemade.png" target="_blank"><img src="nospacemade-thumb.jpg" alt="a crowded final position, no room made" title="click for the full-size picture"></a> shows the final position of a game played at random by two AIs, starting with 9 points on an ellipse, and ending after just 23 moves. Clearly there are places where the curves bunch up and become indistinguishable.   However, in Sprouts only the topology matters for determining the winner or what moves are still possible.  There is no harm in rearranging the points and curves so long as the topology is preserved. Applying the R option (described below) to the shown position changes it into <a class="thumb" href="afterspacemade.png" target="_blank"><img src="afterspacemade-thumb.jpg" alt="the same position after R" title="click for the full-size picture"></a> which is topologically equivalent and has plenty of space to continue the game.
-
-  <p>The system offers three ways to make room or generally redraw the position, from the least to the most change to the picture:
-
-  <OL>
-<LI><e>M</e> (make room) adjusts the location of spots and the routing of nearby curves for a specific move.   The rest of the picture stays.</LI>
-<LI><e>R</e> (rearrange) reshapes the whole drawing: curves and spots move so that the whole picture can spread out.</LI>
-<LI><e>Z</e> (draw afresh) ignores the present drawing and draws the position from scratch, then rearranges that drawing as R does.   It tries several regions as the outside of the picture at once, as many as there are workers, namely those from which the other regions are reached across the fewest curves.   It is the slowest of the three, and useful only for small positions: the picture it starts from is much longer than it needs to be, and at the end of the game of 450 seeds below it had not finished after almost two hours.   The space bar stops it, and the picture before is kept.</LI>
-  </OL>
-
-<p> A fourth way, <e>Turn the picture inside out</e> (key <e>I</e>), is for large positions.   Which region is the outside is a matter of the drawing, not of the game: a move that encloses most of the board is a curve around nearly everything, but with another region outside the same move is a small loop.   Games with many such moves end as rings within rings, like the game of 450 seeds below.   This option makes the region the outside from which the other regions are reached across the fewest curves, by turning the present picture inside out about a point of that region, and then rearranges the result with R.   The position stays the same.   If the present outside is that region already, nothing happens.   It is never done automatically, and <e>U</e> undoes it.
-
-<p> The checkboxes in the Room Menu can be used to determine which actions will be taken automatically by humans or AIs when the system can't draw a move without meeting the active clearance requirements.  
-The corresponding keys <e>M</e>, <e>R</e> and <e>Z</e> can be pressed at any time, and the space bar stops M, R or Z: R and Z keep the picture as it is on the screen at that moment, and <e>U</e> goes back to the picture before.   M, R, Z and turning the picture inside out run in workers of their own, as does the measuring of the least clearance after a thin move, so the page stays responsive while they work.
-
-<p> <e>Allow thin moves</e>, on by default, decides what happens when a move does not fit the ordinary way.   The move is then drawn at once with the spots counted as points and the curves as thin lines, so it does not fail for lack of room.   Its curve crosses and touches nothing, however narrow the way: it is smooth where it can be, and a polyline otherwise, and a move that encloses something hugs what it encloses.   In a crowded picture the curve may run closer to other curves than the minimum clearance, or across a spot&rsquo;s disc, but the position is exactly the one intended.   Meanwhile the status row says <e>Drawing it with spots as points and curves thin&hellip;</e>; in a very crowded picture this can take a while, and the space bar stops it.   Nothing else is done first to make room, but M (make room in place) if it is checked in the Room menu for the player who moved.   Afterwards, if the picture falls short of the minimum clearance, the picture is <i>tidied</i>: the steps R and Z checked in the Room menu for the player who moved are run automatically, in that order, until the clearance is restored (M is not used for this).   For the computer&rsquo;s moves, <e>Delayed tidying</e> (below, on by default) postpones this.   Rarely, in a very crowded picture, even a thin move cannot be drawn, because the way is narrower than the arithmetic can certify; then the steps R and Z checked in the Room menu are tried, and if none is checked, or they fail too, the game stops and the status row says why.   Press R or Z to redraw, and the computer tries its move again, or set the player to Human and draw a move by hand.
-
-<p> The checkboxes, in the columns M, R and Z, say which steps are taken automatically, separately for a human&rsquo;s moves and for the computer&rsquo;s.   By default only R is checked, for the computer: with <e>Allow thin moves</e> on, that means the picture is tidied by R after the computer&rsquo;s moves, and you tidy after your own moves by pressing <e>R</e> when you like.   With <e>Allow thin moves</e> off, a move that does not fit is refused until room is made for it: the checked steps are tried in the order M, R, Z, each once, until the move can be drawn.   For a human player the steps are taken automatically as long as their boxes are checked in a row: at the first unchecked box the system stops and offers that step and the remaining ones in the status row.   Pressing one of them tries the move again, and the system then goes on from there by the same rule.   For an AI player the checked steps are taken in order and the unchecked ones skipped; if none succeeds the game stops and the status row says so.
-
-<p> When a move is refused for lack of room &mdash; there is no way through with the minimum clearance, or the curve would come too close to something &mdash; the status row says why, the move stays begun, and the message offers <e>M</e>, <e>R</e> and <e>Z</e>.   You can also click another spot instead.   The key <e>D</e> draws the refused move again in the drawing as it is now, as if you clicked its destination again: useful after you have lowered the minimum clearance, moved a spot by hand, or changed the Room boxes.   With <e>Allow thin moves</e> on, a refusal is rare: it happens only when even the thin drawing fails, and the message then begins <e>The move could not be drawn even with spots as points and curves thin</e>.
-
-<p> The other items of the menu:
-
-  <OL>
-<LI><e>R fills the whole area</e>, off by default: when R has finished, the picture is enlarged in each direction until it fills the drawing area (only enlarged, so nothing comes closer to anything), and the curves are then smoothed once more, since enlarging by different amounts in the two directions can leave kinks.   Off: R keeps the shape of the games starting layout and leaves it at the size it comes out, which at the end of a game is often small.</LI>
-<LI><e>Thin moves in a region that trigger R</e> (delayed tidying), 3 by default, for the computer&rsquo;s moves: a move drawn thin is not tidied by R at once; its curves are remembered as untidied.   R runs when a region would hold this many thin moves, in it or on its boundary: before a move that does not fit in a region already holding one fewer, so that one R tidies them all and makes room for that move, and once more at the end of a game between two computers.   With 0, R runs after every move, however it was drawn &mdash; the computer&rsquo;s, and a human&rsquo;s too if R is checked for humans above: the picture is tidied all the time, which suits a quick demonstration of how everything works.   With 1, R runs after every thin move; with 4 or 5, thin moves pile up longer before R, which saves R&rsquo;s and leaves the picture more crowded in between.   Late in a game, when the board is split into many small regions, most thin moves need no R at all.   Between R&rsquo;s the picture shows more curves touching; the final picture is tidied.</LI>
-<LI><e>Keep seeds in place</e>, off by default, also switched with the key <e>A</e>: R keeps the initial seeds and seeds added by hand where they are and reshapes only the curves; the spots made by moves ride along with their curves.   This is useful for watching games from a fixed set of seeds.   The picture is then not enlarged.</LI>
-<LI><e>Heroic</e> keeps a curve you draw by hand as drawn, straight pieces, corners and all, instead of smoothing it, and nothing is done automatically to make room for your moves (the Human row is switched off, and M is not available).   The computer&rsquo;s moves are drawn as usual.</LI>
-  </OL>   
-<h3 id="sec-games-played-to-the-end">Games Played to the End</h3>
-
-<p> How far can the drawing be pushed?   The tables below record games of Random against Random, each played to the end from $n$ seeds placed at random, all with the same settings: random seed 1, a drawing area of 2560 x 1214 pixels, spot size 1.1, number size 2, R automatically for the computer with <e>Thin moves in a region that trigger R</e> at 3 (the defaults), and <e>R fills the whole area</e> off.   For each game the tables give the final picture (click it for a larger view), the number of moves and of survivors, the time from the first move to the last, how many moves had to be drawn thin, how often R ran and how long it took in all, how often its result was refused, and the least clearance between curves at the end.   <e>Open</e> shows the final position in the game&rsquo;s page, where you can, for instance, switch the spot indices on and off or change the colors.   <e>Replay</e> opens the game&rsquo;s page and plays the game again from its seeds, move for move (View &rarr; <e>Replay the game</e>, see <a href="#sec-viewing-options">Viewing Options</a>).   The moves are always the game&rsquo;s own, but the picture is drawn by the present version of the program, in a drawing area of 2560 x 1214 pixels if the window is large enough for it, so it may differ from the one shown here.   The games of 5 to 450 seeds were played with version 286, the game of 500 seeds with version 295, the game of 600 seeds with version 306 and the game of 800 seeds with version 307.   The game of 700 seeds is an earlier one, played with version 302 and with smaller spots and numbers (spot size 0.8, number size 1.4); it stands in the table for the time being.
-
-<table class="series">
-    <tr><th>Seeds</th><th>5</th><th>10</th><th>20</th><th>50</th><th>75</th><th>100</th></tr>
-    <tr><th>Final picture</th><td><a href="games/series/view.html?n=5" target="_blank"><img src="games/series/n5-thumb.jpg" alt="the final picture of the game of 5 seeds"></a></td><td><a href="games/series/view.html?n=10" target="_blank"><img src="games/series/n10-thumb.jpg" alt="the final picture of the game of 10 seeds"></a></td><td><a href="games/series/view.html?n=20" target="_blank"><img src="games/series/n20-thumb.jpg" alt="the final picture of the game of 20 seeds"></a></td><td><a href="games/series/view.html?n=50" target="_blank"><img src="games/series/n50-thumb.jpg" alt="the final picture of the game of 50 seeds"></a></td><td><a href="games/series/view.html?n=75" target="_blank"><img src="games/series/n75-thumb.jpg" alt="the final picture of the game of 75 seeds"></a></td><td><a href="games/series/view.html?n=100" target="_blank"><img src="games/series/n100-thumb.jpg" alt="the final picture of the game of 100 seeds"></a></td></tr>
-    <tr><th>Moves</th><td>12</td><td>25</td><td>50</td><td>126</td><td>186</td><td>252</td></tr>
-    <tr><th>Survivors</th><td>3</td><td>5</td><td>10</td><td>24</td><td>39</td><td>48</td></tr>
-    <tr><th>Time (seconds)</th><td>13</td><td>20</td><td>70</td><td>286</td><td>291</td><td>451</td></tr>
-    <tr><th>Moves drawn thin</th><td>3</td><td>4</td><td>14</td><td>45</td><td>41</td><td>57</td></tr>
-    <tr><th>R (times)</th><td>1</td><td>2</td><td>3</td><td>9</td><td>10</td><td>11</td></tr>
-    <tr><th>Time in R (seconds)</th><td>5</td><td>5</td><td>18</td><td>165</td><td>119</td><td>178</td></tr>
-    <tr><th>R refused</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>Least clearance at the end</th><td>5 px</td><td>4 px</td><td>4 px</td><td>0 px</td><td>4 px</td><td>0 px</td></tr>
-    <tr><th>Final position</th><td><a href="index.html?game=games/series/n5.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n10.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n20.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n50.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n75.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n100.json" target="_blank">open</a></td></tr>
-    <tr><th>The game</th><td><a href="index.html?game=games/series/n5.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n10.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n20.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n50.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n75.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n100.json&amp;replay" target="_blank">replay</a></td></tr>
-</table>
-<table class="series">
-    <tr><th>Seeds</th><th>125</th><th>150</th><th>200</th><th>250</th><th>300</th><th>350</th></tr>
-    <tr><th>Final picture</th><td><a href="games/series/view.html?n=125" target="_blank"><img src="games/series/n125-thumb.jpg" alt="the final picture of the game of 125 seeds"></a></td><td><a href="games/series/view.html?n=150" target="_blank"><img src="games/series/n150-thumb.jpg" alt="the final picture of the game of 150 seeds"></a></td><td><a href="games/series/view.html?n=200" target="_blank"><img src="games/series/n200-thumb.jpg" alt="the final picture of the game of 200 seeds"></a></td><td><a href="games/series/view.html?n=250" target="_blank"><img src="games/series/n250-thumb.jpg" alt="the final picture of the game of 250 seeds"></a></td><td><a href="games/series/view.html?n=300" target="_blank"><img src="games/series/n300-thumb.jpg" alt="the final picture of the game of 300 seeds"></a></td><td><a href="games/series/view.html?n=350" target="_blank"><img src="games/series/n350-thumb.jpg" alt="the final picture of the game of 350 seeds"></a></td></tr>
-    <tr><th>Moves</th><td>315</td><td>380</td><td>506</td><td>635</td><td>756</td><td>891</td></tr>
-    <tr><th>Survivors</th><td>60</td><td>70</td><td>94</td><td>115</td><td>144</td><td>159</td></tr>
-    <tr><th>Time (seconds)</th><td>764</td><td>1,045</td><td>1,584</td><td>2,897</td><td>2,429</td><td>4,493</td></tr>
-    <tr><th>Moves drawn thin</th><td>84</td><td>112</td><td>147</td><td>221</td><td>225</td><td>291</td></tr>
-    <tr><th>R (times)</th><td>13</td><td>14</td><td>18</td><td>24</td><td>26</td><td>29</td></tr>
-    <tr><th>Time in R (seconds)</th><td>421</td><td>560</td><td>845</td><td>1,824</td><td>1,080</td><td>2,733</td></tr>
-    <tr><th>R refused</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>Least clearance at the end</th><td>0 px</td><td>0 px</td><td>0 px</td><td>0 px</td><td>1 px</td><td>0 px</td></tr>
-    <tr><th>Final position</th><td><a href="index.html?game=games/series/n125.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n150.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n200.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n250.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n300.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n350.json" target="_blank">open</a></td></tr>
-    <tr><th>The game</th><td><a href="index.html?game=games/series/n125.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n150.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n200.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n250.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n300.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n350.json&amp;replay" target="_blank">replay</a></td></tr>
-</table>
-<table class="series">
-    <tr><th>Seeds</th><th>400</th><th>450</th><th>500</th><th>600</th><th>700</th><th>800</th></tr>
-    <tr><th>Final picture</th><td><a href="games/series/view.html?n=400" target="_blank"><img src="games/series/n400-thumb.jpg" alt="the final picture of the game of 400 seeds"></a></td><td><a href="games/series/view.html?n=450" target="_blank"><img src="games/series/n450-thumb.jpg" alt="the final picture of the game of 450 seeds"></a></td><td><a href="games/series/view.html?n=500" target="_blank"><img src="games/series/n500-thumb.jpg" alt="the final picture of the game of 500 seeds"></a></td><td><a href="games/series/view.html?n=600" target="_blank"><img src="games/series/n600-thumb.jpg" alt="the final picture of the game of 600 seeds"></a></td><td><a href="games/series/view.html?n=700" target="_blank"><img src="games/series/n700-thumb.jpg" alt="the final picture of the game of 700 seeds"></a></td><td><a href="games/series/view.html?n=800" target="_blank"><img src="games/series/n800-thumb.jpg" alt="the final picture of the game of 800 seeds"></a></td></tr>
-    <tr><th>Moves</th><td>1015</td><td>1148</td><td>1256</td><td>1515</td><td>1764</td><td>2034</td></tr>
-    <tr><th>Survivors</th><td>185</td><td>202</td><td>244</td><td>285</td><td>336</td><td>366</td></tr>
-    <tr><th>Time (seconds)</th><td>5,269</td><td>7,775</td><td>8,903</td><td>9,770</td><td>21,982</td><td>18,405</td></tr>
-    <tr><th>Moves drawn thin</th><td>383</td><td>396</td><td>487</td><td>580</td><td>996</td><td>1055</td></tr>
-    <tr><th>R (times)</th><td>32</td><td>37</td><td>40</td><td>51</td><td>60</td><td>61</td></tr>
-    <tr><th>Time in R (seconds)</th><td>3,054</td><td>5,073</td><td>5,662</td><td>5,888</td><td>16,051</td><td>11,881</td></tr>
-    <tr><th>R refused</th><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>Least clearance at the end</th><td>0 px</td><td>0 px</td><td>0 px</td><td>1 px</td><td>-1 px</td><td>1 px</td></tr>
-    <tr><th>Final position</th><td><a href="index.html?game=games/series/n400.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n450.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n500.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n600.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n700.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n800.json" target="_blank">open</a></td></tr>
-    <tr><th>The game</th><td><a href="index.html?game=games/series/n400.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n450.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n500.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n600.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n700.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n800.json&amp;replay" target="_blank">replay</a></td></tr>
-</table>
-<figure class="series-chart">
-<svg viewBox="0 0 900 454" role="img" aria-label="For each game of the tables above: the time it took, and how often R ran." font-family="Calibri, Carlito, sans-serif" font-size="15">
-<text x="78" y="26" fill="#ffffff" font-weight="bold">Time of the game (seconds)</text>
-<line x1="78" x2="884" y1="190" y2="190" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="195" fill="rgba(255,255,255,.75)" text-anchor="end">0</text>
-<line x1="78" x2="884" y1="140" y2="140" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="145" fill="rgba(255,255,255,.75)" text-anchor="end">10,000</text>
-<line x1="78" x2="884" y1="90" y2="90" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="95" fill="rgba(255,255,255,.75)" text-anchor="end">20,000</text>
-<line x1="78" x2="884" y1="40" y2="40" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="45" fill="rgba(255,255,255,.75)" text-anchor="end">30,000</text>
-<path d="M88.38888888888889 190V189.9675Q88.38888888888889 189.935 88.42138888888888 189.935H112.35638888888889Q112.38888888888889 189.935 112.38888888888889 189.9675V190Z" fill="#3987e5"><title>5 seeds: 13 s, 12 moves</title></path><rect x="78" y="40" width="44.77777777777778" height="150" fill="transparent"><title>5 seeds: 13 s, 12 moves</title></rect>
-<path d="M133.16666666666666 190V189.95Q133.16666666666666 189.9 133.21666666666664 189.9H157.11666666666667Q157.16666666666666 189.9 157.16666666666666 189.95V190Z" fill="#3987e5"><title>10 seeds: 20 s, 25 moves</title></path><rect x="122.77777777777777" y="40" width="44.77777777777778" height="150" fill="transparent"><title>10 seeds: 20 s, 25 moves</title></rect>
-<path d="M177.94444444444443 190V189.825Q177.94444444444443 189.65 178.1194444444444 189.65H201.76944444444445Q201.94444444444443 189.65 201.94444444444443 189.825V190Z" fill="#3987e5"><title>20 seeds: 70 s, 50 moves</title></path><rect x="167.55555555555554" y="40" width="44.77777777777778" height="150" fill="transparent"><title>20 seeds: 70 s, 50 moves</title></rect>
-<path d="M222.72222222222223 190V189.285Q222.72222222222223 188.57 223.43722222222223 188.57H246.00722222222223Q246.72222222222223 188.57 246.72222222222223 189.285V190Z" fill="#3987e5"><title>50 seeds: 286 s, 126 moves</title></path><rect x="212.33333333333334" y="40" width="44.77777777777778" height="150" fill="transparent"><title>50 seeds: 286 s, 126 moves</title></rect>
-<path d="M267.5 190V189.27249999999998Q267.5 188.545 268.2275 188.545H290.7725Q291.5 188.545 291.5 189.27249999999998V190Z" fill="#3987e5"><title>75 seeds: 291 s, 186 moves</title></path><rect x="257.1111111111111" y="40" width="44.77777777777778" height="150" fill="transparent"><title>75 seeds: 291 s, 186 moves</title></rect>
-<path d="M312.2777777777778 190V188.8725Q312.2777777777778 187.745 313.4052777777778 187.745H335.15027777777783Q336.2777777777778 187.745 336.2777777777778 188.8725V190Z" fill="#3987e5"><title>100 seeds: 451 s, 252 moves</title></path><rect x="301.8888888888889" y="40" width="44.77777777777778" height="150" fill="transparent"><title>100 seeds: 451 s, 252 moves</title></rect>
-<path d="M357.0555555555556 190V188.09Q357.0555555555556 186.18 358.9655555555556 186.18H379.1455555555556Q381.0555555555556 186.18 381.0555555555556 188.09V190Z" fill="#3987e5"><title>125 seeds: 764 s, 315 moves</title></path><rect x="346.6666666666667" y="40" width="44.77777777777778" height="150" fill="transparent"><title>125 seeds: 764 s, 315 moves</title></rect>
-<path d="M401.83333333333337 190V187.3875Q401.83333333333337 184.775 404.4458333333334 184.775H423.22083333333336Q425.83333333333337 184.775 425.83333333333337 187.3875V190Z" fill="#3987e5"><title>150 seeds: 1,045 s, 380 moves</title></path><rect x="391.44444444444446" y="40" width="44.77777777777778" height="150" fill="transparent"><title>150 seeds: 1,045 s, 380 moves</title></rect>
-<path d="M446.61111111111114 190V186.04000000000002Q446.61111111111114 182.08 450.5711111111111 182.08H466.65111111111116Q470.61111111111114 182.08 470.61111111111114 186.04000000000002V190Z" fill="#3987e5"><title>200 seeds: 1,584 s, 506 moves</title></path><rect x="436.22222222222223" y="40" width="44.77777777777778" height="150" fill="transparent"><title>200 seeds: 1,584 s, 506 moves</title></rect>
-<path d="M491.3888888888889 190V179.515Q491.3888888888889 175.515 495.3888888888889 175.515H511.3888888888889Q515.3888888888889 175.515 515.3888888888889 179.515V190Z" fill="#3987e5"><title>250 seeds: 2,897 s, 635 moves</title></path><rect x="481" y="40" width="44.77777777777778" height="150" fill="transparent"><title>250 seeds: 2,897 s, 635 moves</title></rect>
-<path d="M536.1666666666667 190V181.855Q536.1666666666667 177.855 540.1666666666667 177.855H556.1666666666667Q560.1666666666667 177.855 560.1666666666667 181.855V190Z" fill="#3987e5"><title>300 seeds: 2,429 s, 756 moves</title></path><rect x="525.7777777777778" y="40" width="44.77777777777778" height="150" fill="transparent"><title>300 seeds: 2,429 s, 756 moves</title></rect>
-<path d="M580.9444444444445 190V171.535Q580.9444444444445 167.535 584.9444444444445 167.535H600.9444444444445Q604.9444444444445 167.535 604.9444444444445 171.535V190Z" fill="#3987e5"><title>350 seeds: 4,493 s, 891 moves</title></path><rect x="570.5555555555555" y="40" width="44.77777777777778" height="150" fill="transparent"><title>350 seeds: 4,493 s, 891 moves</title></rect>
-<path d="M625.7222222222223 190V167.655Q625.7222222222223 163.655 629.7222222222223 163.655H645.7222222222223Q649.7222222222223 163.655 649.7222222222223 167.655V190Z" fill="#3987e5"><title>400 seeds: 5,269 s, 1015 moves</title></path><rect x="615.3333333333334" y="40" width="44.77777777777778" height="150" fill="transparent"><title>400 seeds: 5,269 s, 1015 moves</title></rect>
-<path d="M670.5 190V155.125Q670.5 151.125 674.5 151.125H690.5Q694.5 151.125 694.5 155.125V190Z" fill="#3987e5"><title>450 seeds: 7,775 s, 1148 moves</title></path><rect x="660.1111111111111" y="40" width="44.77777777777778" height="150" fill="transparent"><title>450 seeds: 7,775 s, 1148 moves</title></rect>
-<path d="M715.2777777777778 190V149.485Q715.2777777777778 145.485 719.2777777777778 145.485H735.2777777777778Q739.2777777777778 145.485 739.2777777777778 149.485V190Z" fill="#3987e5"><title>500 seeds: 8,903 s, 1256 moves</title></path><rect x="704.8888888888889" y="40" width="44.77777777777778" height="150" fill="transparent"><title>500 seeds: 8,903 s, 1256 moves</title></rect>
-<path d="M760.0555555555555 190V145.15Q760.0555555555555 141.15 764.0555555555555 141.15H780.0555555555555Q784.0555555555555 141.15 784.0555555555555 145.15V190Z" fill="#3987e5"><title>600 seeds: 9,770 s, 1515 moves</title></path><rect x="749.6666666666666" y="40" width="44.77777777777778" height="150" fill="transparent"><title>600 seeds: 9,770 s, 1515 moves</title></rect>
-<path d="M804.8333333333334 190V84.09Q804.8333333333334 80.09 808.8333333333334 80.09H824.8333333333334Q828.8333333333334 80.09 828.8333333333334 84.09V190Z" fill="#3987e5"><title>700 seeds: 21,982 s, 1764 moves</title></path><rect x="794.4444444444445" y="40" width="44.77777777777778" height="150" fill="transparent"><title>700 seeds: 21,982 s, 1764 moves</title></rect>
-<text x="816.8333333333334" y="74.09" fill="#ffffff" text-anchor="middle">21,982</text>
-<path d="M849.6111111111112 190V101.975Q849.6111111111112 97.975 853.6111111111112 97.975H869.6111111111112Q873.6111111111112 97.975 873.6111111111112 101.975V190Z" fill="#3987e5"><title>800 seeds: 18,405 s, 2034 moves</title></path><rect x="839.2222222222223" y="40" width="44.77777777777778" height="150" fill="transparent"><title>800 seeds: 18,405 s, 2034 moves</title></rect>
-<text x="78" y="238" fill="#ffffff" font-weight="bold">R (times)</text>
-<line x1="78" x2="884" y1="402" y2="402" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="407" fill="rgba(255,255,255,.75)" text-anchor="end">0</text>
-<line x1="78" x2="884" y1="364.5" y2="364.5" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="369.5" fill="rgba(255,255,255,.75)" text-anchor="end">20</text>
-<line x1="78" x2="884" y1="327" y2="327" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="332" fill="rgba(255,255,255,.75)" text-anchor="end">40</text>
-<line x1="78" x2="884" y1="289.5" y2="289.5" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="294.5" fill="rgba(255,255,255,.75)" text-anchor="end">60</text>
-<line x1="78" x2="884" y1="252" y2="252" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="257" fill="rgba(255,255,255,.75)" text-anchor="end">80</text>
-<path d="M88.38888888888889 402V401.0625Q88.38888888888889 400.125 89.32638888888889 400.125H111.45138888888889Q112.38888888888889 400.125 112.38888888888889 401.0625V402Z" fill="#d95926"><title>5 seeds: R ran 1 times</title></path><rect x="78" y="252" width="44.77777777777778" height="150" fill="transparent"><title>5 seeds: R ran 1 times</title></rect>
-<path d="M133.16666666666666 402V400.125Q133.16666666666666 398.25 135.04166666666666 398.25H155.29166666666666Q157.16666666666666 398.25 157.16666666666666 400.125V402Z" fill="#d95926"><title>10 seeds: R ran 2 times</title></path><rect x="122.77777777777777" y="252" width="44.77777777777778" height="150" fill="transparent"><title>10 seeds: R ran 2 times</title></rect>
-<path d="M177.94444444444443 402V399.1875Q177.94444444444443 396.375 180.75694444444443 396.375H199.13194444444443Q201.94444444444443 396.375 201.94444444444443 399.1875V402Z" fill="#d95926"><title>20 seeds: R ran 3 times</title></path><rect x="167.55555555555554" y="252" width="44.77777777777778" height="150" fill="transparent"><title>20 seeds: R ran 3 times</title></rect>
-<path d="M222.72222222222223 402V389.125Q222.72222222222223 385.125 226.72222222222223 385.125H242.72222222222223Q246.72222222222223 385.125 246.72222222222223 389.125V402Z" fill="#d95926"><title>50 seeds: R ran 9 times</title></path><rect x="212.33333333333334" y="252" width="44.77777777777778" height="150" fill="transparent"><title>50 seeds: R ran 9 times</title></rect>
-<path d="M267.5 402V387.25Q267.5 383.25 271.5 383.25H287.5Q291.5 383.25 291.5 387.25V402Z" fill="#d95926"><title>75 seeds: R ran 10 times</title></path><rect x="257.1111111111111" y="252" width="44.77777777777778" height="150" fill="transparent"><title>75 seeds: R ran 10 times</title></rect>
-<path d="M312.2777777777778 402V385.375Q312.2777777777778 381.375 316.2777777777778 381.375H332.2777777777778Q336.2777777777778 381.375 336.2777777777778 385.375V402Z" fill="#d95926"><title>100 seeds: R ran 11 times</title></path><rect x="301.8888888888889" y="252" width="44.77777777777778" height="150" fill="transparent"><title>100 seeds: R ran 11 times</title></rect>
-<path d="M357.0555555555556 402V381.625Q357.0555555555556 377.625 361.0555555555556 377.625H377.0555555555556Q381.0555555555556 377.625 381.0555555555556 381.625V402Z" fill="#d95926"><title>125 seeds: R ran 13 times</title></path><rect x="346.6666666666667" y="252" width="44.77777777777778" height="150" fill="transparent"><title>125 seeds: R ran 13 times</title></rect>
-<path d="M401.83333333333337 402V379.75Q401.83333333333337 375.75 405.83333333333337 375.75H421.83333333333337Q425.83333333333337 375.75 425.83333333333337 379.75V402Z" fill="#d95926"><title>150 seeds: R ran 14 times</title></path><rect x="391.44444444444446" y="252" width="44.77777777777778" height="150" fill="transparent"><title>150 seeds: R ran 14 times</title></rect>
-<path d="M446.61111111111114 402V372.25Q446.61111111111114 368.25 450.61111111111114 368.25H466.61111111111114Q470.61111111111114 368.25 470.61111111111114 372.25V402Z" fill="#d95926"><title>200 seeds: R ran 18 times</title></path><rect x="436.22222222222223" y="252" width="44.77777777777778" height="150" fill="transparent"><title>200 seeds: R ran 18 times</title></rect>
-<path d="M491.3888888888889 402V361Q491.3888888888889 357 495.3888888888889 357H511.3888888888889Q515.3888888888889 357 515.3888888888889 361V402Z" fill="#d95926"><title>250 seeds: R ran 24 times</title></path><rect x="481" y="252" width="44.77777777777778" height="150" fill="transparent"><title>250 seeds: R ran 24 times</title></rect>
-<path d="M536.1666666666667 402V357.25Q536.1666666666667 353.25 540.1666666666667 353.25H556.1666666666667Q560.1666666666667 353.25 560.1666666666667 357.25V402Z" fill="#d95926"><title>300 seeds: R ran 26 times</title></path><rect x="525.7777777777778" y="252" width="44.77777777777778" height="150" fill="transparent"><title>300 seeds: R ran 26 times</title></rect>
-<path d="M580.9444444444445 402V351.625Q580.9444444444445 347.625 584.9444444444445 347.625H600.9444444444445Q604.9444444444445 347.625 604.9444444444445 351.625V402Z" fill="#d95926"><title>350 seeds: R ran 29 times</title></path><rect x="570.5555555555555" y="252" width="44.77777777777778" height="150" fill="transparent"><title>350 seeds: R ran 29 times</title></rect>
-<path d="M625.7222222222223 402V346Q625.7222222222223 342 629.7222222222223 342H645.7222222222223Q649.7222222222223 342 649.7222222222223 346V402Z" fill="#d95926"><title>400 seeds: R ran 32 times</title></path><rect x="615.3333333333334" y="252" width="44.77777777777778" height="150" fill="transparent"><title>400 seeds: R ran 32 times</title></rect>
-<path d="M670.5 402V336.625Q670.5 332.625 674.5 332.625H690.5Q694.5 332.625 694.5 336.625V402Z" fill="#d95926"><title>450 seeds: R ran 37 times, 1 more refused</title></path><rect x="660.1111111111111" y="252" width="44.77777777777778" height="150" fill="transparent"><title>450 seeds: R ran 37 times, 1 more refused</title></rect>
-<path d="M715.2777777777778 402V331Q715.2777777777778 327 719.2777777777778 327H735.2777777777778Q739.2777777777778 327 739.2777777777778 331V402Z" fill="#d95926"><title>500 seeds: R ran 40 times</title></path><rect x="704.8888888888889" y="252" width="44.77777777777778" height="150" fill="transparent"><title>500 seeds: R ran 40 times</title></rect>
-<path d="M760.0555555555555 402V310.375Q760.0555555555555 306.375 764.0555555555555 306.375H780.0555555555555Q784.0555555555555 306.375 784.0555555555555 310.375V402Z" fill="#d95926"><title>600 seeds: R ran 51 times</title></path><rect x="749.6666666666666" y="252" width="44.77777777777778" height="150" fill="transparent"><title>600 seeds: R ran 51 times</title></rect>
-<path d="M804.8333333333334 402V293.5Q804.8333333333334 289.5 808.8333333333334 289.5H824.8333333333334Q828.8333333333334 289.5 828.8333333333334 293.5V402Z" fill="#d95926"><title>700 seeds: R ran 60 times</title></path><rect x="794.4444444444445" y="252" width="44.77777777777778" height="150" fill="transparent"><title>700 seeds: R ran 60 times</title></rect>
-<path d="M849.6111111111112 402V291.625Q849.6111111111112 287.625 853.6111111111112 287.625H869.6111111111112Q873.6111111111112 287.625 873.6111111111112 291.625V402Z" fill="#d95926"><title>800 seeds: R ran 61 times</title></path><rect x="839.2222222222223" y="252" width="44.77777777777778" height="150" fill="transparent"><title>800 seeds: R ran 61 times</title></rect>
-<text x="861.6111111111112" y="281.625" fill="#ffffff" text-anchor="middle">61</text>
-<text x="100.38888888888889" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">5</text><text x="145.16666666666666" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">10</text><text x="189.94444444444443" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">20</text><text x="234.72222222222223" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">50</text><text x="279.5" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">75</text><text x="324.2777777777778" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">100</text><text x="369.0555555555556" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">125</text><text x="413.83333333333337" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">150</text><text x="458.61111111111114" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">200</text><text x="503.3888888888889" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">250</text><text x="548.1666666666667" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">300</text><text x="592.9444444444445" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">350</text><text x="637.7222222222223" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">400</text><text x="682.5" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">450</text><text x="727.2777777777778" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">500</text><text x="772.0555555555555" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">600</text><text x="816.8333333333334" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">700</text><text x="861.6111111111112" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">800</text>
-<text x="481" y="444" fill="#ffffff" text-anchor="middle">Seeds</text>
-</svg>
-<figcaption>The time of each game and the number of times R ran, for the games of the tables above (the seed counts are not to scale). Hold the pointer over a bar for its numbers.</figcaption>
-</figure>
-
-<p> The game of 500 seeds was played again with version 295, from the same seeds and random seed: in version 286 it stopped at move 1104, where the computer&rsquo;s move could not be drawn and R was refused.   Version 295 played it to the end without a stop and without a refused R, in 8,903 seconds.   It is the same game in substance: all 1256 moves are the same except eleven, which join interchangeable spots in another order or start from the other end, and it again ends with 244 survivors and Green the winner.
-
-<p> The game of 800 seeds was also played the night before, with version 306, from the same seeds and random seed.   It was the same game for 280 moves and then went another way.   At move 1412 the computer&rsquo;s move could not be drawn, even after R, because the move was to enclose the outer boundary of its region, which version 306 could not always draw; version 307 draws such moves another way, and with it the game went to the end.   That night the game was slower: by move 1412 R alone had taken 26,716 seconds, more than twice as long as R took in the whole game of the table.   The time of a single game is therefore only a rough guide; a game of the same size can take twice as long.
-
-
-<p> The game of 60 seeds is at the edge of what the drawing can carry.   The run in the table was played with version 201, from the fixed random seed 1, in a drawing area of 2560 x 1383 pixels (the same screen, without the line the browser had kept for itself); it reached the end of the game at move 150.   Two earlier 60 seed games, each from seeds drawn afresh, stopped short &mdash; at move 114 with version 199, and at move 88 with version 200 &mdash; when the computer could not draw its move even after M, R and Z (a whole round of 32 fresh layouts failed).   What uses up the room is not the number of spots but the Random player&rsquo;s taste for enclosing most of the board: the picture ends up as a nest of rings, each a region of its own with two or three lives on a boundary thousands of pixels long, and each keeps room for a curve along its whole length.
-
-<p> These games were played before moves were always drawn (version 215); the picture then had to have room for every move at the minimum clearance.   Since then far larger games go to the end.   With version 234 a game from 200 seeds went to the end in 506 moves and 74 minutes, with R tidying after the computer&rsquo;s moves and no Z at all; with version 231 the same game had taken 88 minutes.   Near the end of such a game R takes a minute or more each time, and the curves come within a pixel or so of each other.
-
-<p> Not every Z is for lack of room: a Random player likes to enclose a dozen or more of the things in a region at once, and when there are too many separate things in a region to route a curve around the chosen ones, the move is drawn afresh instead.
-
-<H3 class="menu-head" style="--menu: #fc2dfc">Colors</H3>
-
-<p>The sub-menus let you change the colors of the various parts of the drawing.   You can save your favorite scheme by setting up a game as you like and download it as a JSON file, using the File menu.   To start afresh from the same position import the position, again using the File menu.
-
-<p><e>Color regions</e> (key <e>O</e>, on by default) fills every region except the outside with one of five colors, so that no two regions sharing a curve have the same color.   (Regions that meet only at a spot may.)   The outside keeps the <e>Background</e> color, and turns to the <e>Background while computing</e> color while you have to wait, as before.   As the game goes on, every region keeps its color as far as possible: a move only colors the pieces of the region it divides, taking the five colors in turn.   The coloring is something a game on paper does not have, and it makes even a large picture easy to read.
-<p>Clicking the words <e>Color regions</e> shows the colors of the Background menu as boxes; clicking them again, or closing the menu, hides them.   The five colors in use are outlined.   If you check more than five, the five most distinct of the checked colors are used.   If you check five or fewer, they are used, together with the most distinct of the remaining colors that are neither the Background nor the Background while computing color.   Medium gray is used only if you check it, since it would dominate the picture.   By default the five <e>Soft</e> colors (Soft peach, Soft khaki, Soft aqua, Soft sky and Soft lilac) are checked: they are pale enough for the curves and spots to stand out, and they differ from each other far more than the pale colors do.
-
-  <H3 class="menu-head" id="sec-importing" style="--menu: #ac6488">Importing and Exporting</H3>
-  
-  <p>You can download various records of your game, and import a saved game, with these options.   All the saving options work at any time, also while something is running:
-  <OL>
-    <LI><e>Load game</e> lets you import a JSON file with a saved game. It opens the regular file selection menu on your computer.   A loaded game can be taken back move by move and replayed, like the game that was saved.</LI>
-    <LI><e>Save picture as PNG</e> puts a PNG image of the current position into your download directory, so you can send it to your friends.</LI>
-    <LI><e>Snapshot</e> (key <e>B</e>) saves, at once and with one time stamp, the picture as drawn now, the game as it is now and the log.   Nothing stops; it works at any time, also while something is running.   It is the best way to report what you see.</LI>
-    <LI><e>Save game as JSON</e> lets you save your current status (including all selected options, the players and the size of the drawing area) for reloading at a later stage.   The file holds the picture as it is, which contains the moves in the order they were played, and the places where the seeds first stood.   It does not hold earlier pictures, so it stays small (a few megabytes for a 500-seed game).</LI>
-    <LI><e>Save log as text</e> downloads the program&rsquo;s log of the session &mdash; every move, the computer&rsquo;s thinking, room made or refused &mdash; as a text file.   Its primary use is for debugging.</LI>
-    <LI><e>Save the log of the last session</e> is another debugging tool.  The system keeps and updates a copy of the current log in the browser&rsquo;s storage.  If the page crashes you can start a new Sprouts session and immediately select this option.  </LI>
-
-<LI><e>Save position as text</e> downloads a text file that describes the current topological position.</LI>
-
-    </OL>
-
- <H2>The Status Row</H2>
-
-<p> The row under the menus tells you what is going on and what you can do next.   During a game every message starts with the number of the move being made, for example <e>Move 12:</e>.   Messages too long for the row can be scrolled sideways with the mouse wheel.   The players are named by the colors of their curves.
-
-<p> These are the messages you will see most often:
-<OL>
-<LI><e>Welcome to Sprouts.   Drawing area is 1090 x 607</e>: the size of the drawing area in pixels, shown when the game starts, whenever the size changes, and when you type <e>Q</e>.</LI>
-<LI><e>Blue to move   L=9  m=2  M=7  K=1</e>: whose turn it is, and four numbers about the position: <e>L</e> the lives left on the board, <e>m</e> a lower bound on the number of moves the game can still last, <e>M</e> the largest number of moves that can actually still be played, and <e>K</e> the number of survivors.   When $m = M$ the length of the game is settled, however it is played.   <e>M</e> is worked out in the background, usually within a fraction of a second; until it is known the row shows the upper bound as <e>M&le;7</e>, and in a few complicated positions that may stay.</LI>
-<LI><e>Click the destination spot (4 possible) &mdash; right-click marks spots to enclose &mdash; click just outside a spot to choose its side &mdash; Space cancels</e>: after the first click of a move.   It also lists the spots marked to be enclosed, and destinations that can be reached in principle but have no room for a curve.</LI>
-<LI><e>Green (Fast parity search) is thinking &hellip;</e>: the computer&rsquo;s progress.   When its search has seen the whole rest of the game, the message after its move adds a verdict: <e>Green has a winning position</e> or <e>Green is lost against best play</e>.</LI>
-<LI><e>No room to reach spot 7 &hellip;</e> or <e>No room: the curve comes too close to something to be smoothed</e>: a move that does not fit.   The message offers the ways to make room (M, R and Z) and <e>D</e> to draw the move again; the ways to make room are also tried automatically as the Room menu says, and <e>Still no room &hellip;</e> says which were tried and which remain to be tried by hand.   With <e>Allow thin moves</e> on (the default) you will instead see <e>Drawing it with spots as points and curves thin&hellip;</e> while the move is drawn anyway.</LI>
-<LI><e>Not drawn afresh: the first 32 layouts (one round, one for each worker) all failed &hellip; the picture has run out of room</e>: Z could not draw the position in the room there is.   Z takes the first picture at least as roomy as the one before; when the picture before is already below the minimum clearance, it takes the first that can be drawn at all.   More room comes from smaller spots or a smaller minimum clearance (Settings); a larger drawing area helps only a new game, because during a game a new size only scales the picture.</LI>
-<LI><e>Drawing area is 1090 x 607 &mdash; the window could not be resized &hellip;</e>: Drawing area size in the Game menu, used in an ordinary browser tab; the message says why (for example, that only app mode, <e>Y</e>, allows it).   When the window has another shape than the one the game was laid out in, the message <e>Drawing area is 749 x 635 of the 1172 x 635 below the status row &hellip;</e> says so, and that <e>N</e> lays out a new game in all of it.</LI>
-<LI><e>Blue can&rsquo;t move &mdash; Green wins.   Game over.   L=8  m=0  M=0  K=8</e>: the end of the game, with the same four numbers as during play: <e>L</e> the lives left, <e>m</e> = <e>M</e> = 0, and <e>K</e> the survivors (at the end every life left belongs to a survivor, so <e>K</e> = <e>L</e>).</LI>
-<LI><e>Click to place the spots (3 so far), then press Enter or N to start</e>: when you place the spots by hand.</LI>
-<LI>Over the net: <e>Blue (you) to move</e> or <e>Blue on the other computer to move</e>, <e>Your move is being drawn on the other computer&hellip;</e>, and, for the guest, <e>Waiting for the host to start a game&hellip;</e></LI>
-</OL>
-
-<p> Warnings and refusals are written in yellow, and are also recorded in the log (File menu).
-
-<p> The browser tab&rsquo;s title (shown in the title bar when the game runs in app mode) carries the same numbers, and two more: for example <e>Sprouts v. 159   12: P = 5  L = 9  m = 2  M = 7  K = 1  R = 4</e>, where 12 is the number of the move to be made, <e>P</e> the number of initial seeds (and seeds added by hand), and <e>R</e> the number of regions, the outside included.
-
- 
-<H2>Keyboard Commands</H2>
-
-<p> These are the keyboard commands and mouse actions, as in the list the game shows when you type <e>K</e> (Help menu, <e>Keyboard Commands</e>).   Letters can be typed in either case.
-
-<div class="keys-cols">
-  <table>
-    <tr><th colspan="2">Game</th></tr>
-    <tr><td><kbd>1</kbd> &hellip; <kbd>9</kbd></td><td>New game with that many spots, in the Game menu&rsquo;s layout</td></tr>
-    <tr><td><kbd>0</kbd></td><td>Blank window: place the spots by clicking</td></tr>
-    <tr><td><kbd>N</kbd></td><td>New game (while placing spots: start the game from them; with the Random or Place by hand layout, or after Load game: the same seeds as before)</td></tr>
-    <tr><td><kbd>Enter</kbd></td><td>Start the game from the spots placed; draw a move the shortest way when its marks cannot be applied</td></tr>
-    <tr><td><kbd>U</kbd></td><td>Undo the last move</td></tr>
-    <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd>, <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Back / forward through the game one move at a time</td></tr>
-    <tr><td><kbd>Space</kbd></td><td>Stop what is under way: the computer&rsquo;s thinking, R, Z, making room, finding a way, a move begun by clicking. Between two computers: stop the game after the move being drawn; again: continue</td></tr>
-    <tr><td><kbd>X</kbd></td><td>Exit (close the page)</td></tr>
+  <h3 id="sec-games-played-to-the-end">Example Games</h3>
+  <p>
+    This section illustrates how far the drawing can be pushed. The tables below record games of Random against
+    Random, each played to the end from $n$ seeds placed at random, all with the same settings: random seed 1, a
+    drawing area of 2560 x 1214 pixels, spot size 1.1, number size 2, R automatically for the computer with
+    <e>Thin moves in a region that trigger R</e> at 3 (the defaults), and <e>R fills the whole area</e> off. For
+    each game the tables give the final picture (click it for a larger view), the number of moves and survivors,
+    the time from the first move to the last, how many moves had to be drawn thin, how often R ran and how long
+    it took in all, how often its result was refused, and the least clearance between curves at the end.
+    <e>Open</e> shows the final position in the Game page, where you can, for instance, switch the spot indices
+    on and off or change the colors, and review or replay the game. The moves are always the game&rsquo;s own,
+    but the picture is drawn by the present version of the program, in a drawing area of 2560 x 1214 pixels if
+    the window is large enough for it. Since the games were played with earlier versions of the game the final
+    picture after replay may look different from the picture in the table.
+  </p>
+  <table class="series">
+      <tr><th>Seeds</th><th>5</th><th>10</th><th>20</th><th>50</th><th>75</th><th>100</th></tr>
+      <tr><th>Final picture</th><td><a href="games/series/view.html?n=5" target="_blank"><img src="games/series/n5-thumb.jpg" alt="the final picture of the game of 5 seeds"></a></td><td><a href="games/series/view.html?n=10" target="_blank"><img src="games/series/n10-thumb.jpg" alt="the final picture of the game of 10 seeds"></a></td><td><a href="games/series/view.html?n=20" target="_blank"><img src="games/series/n20-thumb.jpg" alt="the final picture of the game of 20 seeds"></a></td><td><a href="games/series/view.html?n=50" target="_blank"><img src="games/series/n50-thumb.jpg" alt="the final picture of the game of 50 seeds"></a></td><td><a href="games/series/view.html?n=75" target="_blank"><img src="games/series/n75-thumb.jpg" alt="the final picture of the game of 75 seeds"></a></td><td><a href="games/series/view.html?n=100" target="_blank"><img src="games/series/n100-thumb.jpg" alt="the final picture of the game of 100 seeds"></a></td></tr>
+      <tr><th>Moves</th><td>12</td><td>25</td><td>50</td><td>126</td><td>186</td><td>252</td></tr>
+      <tr><th>Survivors</th><td>3</td><td>5</td><td>10</td><td>24</td><td>39</td><td>48</td></tr>
+      <tr><th>Time (seconds)</th><td>13</td><td>20</td><td>70</td><td>286</td><td>291</td><td>451</td></tr>
+      <tr><th>Moves drawn thin</th><td>3</td><td>4</td><td>14</td><td>45</td><td>41</td><td>57</td></tr>
+      <tr><th>R (times)</th><td>1</td><td>2</td><td>3</td><td>9</td><td>10</td><td>11</td></tr>
+      <tr><th>Time in R (seconds)</th><td>5</td><td>5</td><td>18</td><td>165</td><td>119</td><td>178</td></tr>
+      <tr><th>R refused</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>Least clearance at the end</th><td>5 px</td><td>4 px</td><td>4 px</td><td>0 px</td><td>4 px</td><td>0 px</td></tr>
+      <tr><th>Final position</th><td><a href="index.html?game=games/series/n5.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n10.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n20.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n50.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n75.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n100.json" target="_blank">open</a></td></tr>
+      <tr><th>The game</th><td><a href="index.html?game=games/series/n5.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n10.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n20.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n50.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n75.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n100.json&amp;replay" target="_blank">replay</a></td></tr>
   </table>
-  <table>
-    <tr><th colspan="2">Drawing</th></tr>
-    <tr><td><kbd>M</kbd></td><td>Make room for a move that does not fit</td></tr>
-    <tr><td><kbd>D</kbd></td><td>Draw a move refused for lack of room again, in the drawing as it is now</td></tr>
-    <tr><td><kbd>R</kbd></td><td>Rearrange the drawing</td></tr>
-    <tr><td><kbd>A</kbd></td><td>Keep seeds in place (when R rearranges) on / off</td></tr>
-    <tr><td><kbd>Z</kbd></td><td>Draw the picture afresh</td></tr>
-    <tr><td><kbd>I</kbd></td><td>Turn the picture inside out</td></tr>
+  <table class="series">
+      <tr><th>Seeds</th><th>125</th><th>150</th><th>200</th><th>250</th><th>300</th><th>350</th></tr>
+      <tr><th>Final picture</th><td><a href="games/series/view.html?n=125" target="_blank"><img src="games/series/n125-thumb.jpg" alt="the final picture of the game of 125 seeds"></a></td><td><a href="games/series/view.html?n=150" target="_blank"><img src="games/series/n150-thumb.jpg" alt="the final picture of the game of 150 seeds"></a></td><td><a href="games/series/view.html?n=200" target="_blank"><img src="games/series/n200-thumb.jpg" alt="the final picture of the game of 200 seeds"></a></td><td><a href="games/series/view.html?n=250" target="_blank"><img src="games/series/n250-thumb.jpg" alt="the final picture of the game of 250 seeds"></a></td><td><a href="games/series/view.html?n=300" target="_blank"><img src="games/series/n300-thumb.jpg" alt="the final picture of the game of 300 seeds"></a></td><td><a href="games/series/view.html?n=350" target="_blank"><img src="games/series/n350-thumb.jpg" alt="the final picture of the game of 350 seeds"></a></td></tr>
+      <tr><th>Moves</th><td>315</td><td>380</td><td>506</td><td>635</td><td>756</td><td>891</td></tr>
+      <tr><th>Survivors</th><td>60</td><td>70</td><td>94</td><td>115</td><td>144</td><td>159</td></tr>
+      <tr><th>Time (seconds)</th><td>764</td><td>1,045</td><td>1,584</td><td>2,897</td><td>2,429</td><td>4,493</td></tr>
+      <tr><th>Moves drawn thin</th><td>84</td><td>112</td><td>147</td><td>221</td><td>225</td><td>291</td></tr>
+      <tr><th>R (times)</th><td>13</td><td>14</td><td>18</td><td>24</td><td>26</td><td>29</td></tr>
+      <tr><th>Time in R (seconds)</th><td>421</td><td>560</td><td>845</td><td>1,824</td><td>1,080</td><td>2,733</td></tr>
+      <tr><th>R refused</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>Least clearance at the end</th><td>0 px</td><td>0 px</td><td>0 px</td><td>0 px</td><td>1 px</td><td>0 px</td></tr>
+      <tr><th>Final position</th><td><a href="index.html?game=games/series/n125.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n150.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n200.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n250.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n300.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n350.json" target="_blank">open</a></td></tr>
+      <tr><th>The game</th><td><a href="index.html?game=games/series/n125.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n150.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n200.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n250.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n300.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n350.json&amp;replay" target="_blank">replay</a></td></tr>
   </table>
-  <table>
-    <tr><th colspan="2">View</th></tr>
-    <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
-    <tr><td><kbd>C</kbd></td><td>Control polygons</td></tr>
-    <tr><td><kbd>O</kbd></td><td>Color regions on / off</td></tr>
-    <tr><td><kbd>S</kbd></td><td>Spot indices</td></tr>
-    <tr><td><kbd>T</kbd></td><td>Initial seeds as triangles</td></tr>
-    <tr><td><kbd>G</kbd></td><td>No indices at stumps</td></tr>
-    <tr><td><kbd>/</kbd></td><td>No indices at seeds</td></tr>
-    <tr><td><kbd>H</kbd></td><td>Stumps half size</td></tr>
-    <tr><td><kbd>Q</kbd></td><td>Show the size of the drawing area (in pixels) on the status line</td></tr>
-    <tr><td><kbd>Y</kbd></td><td>App mode (resizable by Game &rarr; Drawing area size) / back to page mode (a browser tab)</td></tr>
+  <table class="series">
+      <tr><th>Seeds</th><th>400</th><th>450</th><th>500</th><th>600</th><th>700</th><th>800</th></tr>
+      <tr><th>Final picture</th><td><a href="games/series/view.html?n=400" target="_blank"><img src="games/series/n400-thumb.jpg" alt="the final picture of the game of 400 seeds"></a></td><td><a href="games/series/view.html?n=450" target="_blank"><img src="games/series/n450-thumb.jpg" alt="the final picture of the game of 450 seeds"></a></td><td><a href="games/series/view.html?n=500" target="_blank"><img src="games/series/n500-thumb.jpg" alt="the final picture of the game of 500 seeds"></a></td><td><a href="games/series/view.html?n=600" target="_blank"><img src="games/series/n600-thumb.jpg" alt="the final picture of the game of 600 seeds"></a></td><td><a href="games/series/view.html?n=700" target="_blank"><img src="games/series/n700-thumb.jpg" alt="the final picture of the game of 700 seeds"></a></td><td><a href="games/series/view.html?n=800" target="_blank"><img src="games/series/n800-thumb.jpg" alt="the final picture of the game of 800 seeds"></a></td></tr>
+      <tr><th>Moves</th><td>1015</td><td>1148</td><td>1256</td><td>1515</td><td>1764</td><td>2034</td></tr>
+      <tr><th>Survivors</th><td>185</td><td>202</td><td>244</td><td>285</td><td>336</td><td>366</td></tr>
+      <tr><th>Time (seconds)</th><td>5,269</td><td>7,775</td><td>8,903</td><td>9,770</td><td>21,982</td><td>18,405</td></tr>
+      <tr><th>Moves drawn thin</th><td>383</td><td>396</td><td>487</td><td>580</td><td>996</td><td>1055</td></tr>
+      <tr><th>R (times)</th><td>32</td><td>37</td><td>40</td><td>51</td><td>60</td><td>61</td></tr>
+      <tr><th>Time in R (seconds)</th><td>3,054</td><td>5,073</td><td>5,662</td><td>5,888</td><td>16,051</td><td>11,881</td></tr>
+      <tr><th>R refused</th><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>Least clearance at the end</th><td>0 px</td><td>0 px</td><td>0 px</td><td>1 px</td><td>-1 px</td><td>1 px</td></tr>
+      <tr><th>Final position</th><td><a href="index.html?game=games/series/n400.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n450.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n500.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n600.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n700.json" target="_blank">open</a></td><td><a href="index.html?game=games/series/n800.json" target="_blank">open</a></td></tr>
+      <tr><th>The game</th><td><a href="index.html?game=games/series/n400.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n450.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n500.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n600.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n700.json&amp;replay" target="_blank">replay</a></td><td><a href="index.html?game=games/series/n800.json&amp;replay" target="_blank">replay</a></td></tr>
   </table>
-  <table>
-    <tr><th colspan="2">File and Help</th></tr>
-    <tr><td><kbd>P</kbd></td><td>Save the picture as PNG</td></tr>
-    <tr><td><kbd>B</kbd></td><td>Snapshot: picture, game and log, without stopping anything</td></tr>
-    <tr><td><kbd>K</kbd> or <kbd>?</kbd></td><td>This list</td></tr>
-  </table>
-  <table>
-    <tr><th colspan="2">With the mouse</th></tr>
-    <tr><td>Click, click</td><td>Connect two spots (Click to connect, Settings menu)</td></tr>
-    <tr><td>Drag</td><td>Draw a curve by hand from spot to spot</td></tr>
-    <tr><td>Right-click or <kbd>Shift</kbd>+click</td><td>After the first click: mark spots the curve is to enclose</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+click</td><td>Add a seed there</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+drag</td><td>Move a spot</td></tr>
-    <tr><td><kbd>Alt</kbd>+click, <kbd>Alt</kbd>+drag</td><td>Magnifier: put it there, move it; <kbd>Alt</kbd>+click inside it takes it away. Clicks inside it act on the magnified picture</td></tr>
-    <tr><td><kbd>Alt</kbd>+mouse wheel</td><td>Magnifier: more or less magnification (puts it at the pointer if it is not shown); over the glass the wheel alone does it too</td></tr>
-  </table>
-</div>
+  <figure class="series-chart">
+    <svg viewBox="0 0 900 454" role="img" aria-label="For each game of the tables above: the time it took, and how often R ran." font-family="Calibri, Carlito, sans-serif" font-size="15">
+    <text x="78" y="26" fill="#ffffff" font-weight="bold">Time of the game (seconds)</text>
+    <line x1="78" x2="884" y1="190" y2="190" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="195" fill="rgba(255,255,255,.75)" text-anchor="end">0</text>
+    <line x1="78" x2="884" y1="140" y2="140" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="145" fill="rgba(255,255,255,.75)" text-anchor="end">10,000</text>
+    <line x1="78" x2="884" y1="90" y2="90" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="95" fill="rgba(255,255,255,.75)" text-anchor="end">20,000</text>
+    <line x1="78" x2="884" y1="40" y2="40" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="45" fill="rgba(255,255,255,.75)" text-anchor="end">30,000</text>
+    <path d="M88.38888888888889 190V189.9675Q88.38888888888889 189.935 88.42138888888888 189.935H112.35638888888889Q112.38888888888889 189.935 112.38888888888889 189.9675V190Z" fill="#3987e5"><title>5 seeds: 13 s, 12 moves</title></path><rect x="78" y="40" width="44.77777777777778" height="150" fill="transparent"><title>5 seeds: 13 s, 12 moves</title></rect>
+    <path d="M133.16666666666666 190V189.95Q133.16666666666666 189.9 133.21666666666664 189.9H157.11666666666667Q157.16666666666666 189.9 157.16666666666666 189.95V190Z" fill="#3987e5"><title>10 seeds: 20 s, 25 moves</title></path><rect x="122.77777777777777" y="40" width="44.77777777777778" height="150" fill="transparent"><title>10 seeds: 20 s, 25 moves</title></rect>
+    <path d="M177.94444444444443 190V189.825Q177.94444444444443 189.65 178.1194444444444 189.65H201.76944444444445Q201.94444444444443 189.65 201.94444444444443 189.825V190Z" fill="#3987e5"><title>20 seeds: 70 s, 50 moves</title></path><rect x="167.55555555555554" y="40" width="44.77777777777778" height="150" fill="transparent"><title>20 seeds: 70 s, 50 moves</title></rect>
+    <path d="M222.72222222222223 190V189.285Q222.72222222222223 188.57 223.43722222222223 188.57H246.00722222222223Q246.72222222222223 188.57 246.72222222222223 189.285V190Z" fill="#3987e5"><title>50 seeds: 286 s, 126 moves</title></path><rect x="212.33333333333334" y="40" width="44.77777777777778" height="150" fill="transparent"><title>50 seeds: 286 s, 126 moves</title></rect>
+    <path d="M267.5 190V189.27249999999998Q267.5 188.545 268.2275 188.545H290.7725Q291.5 188.545 291.5 189.27249999999998V190Z" fill="#3987e5"><title>75 seeds: 291 s, 186 moves</title></path><rect x="257.1111111111111" y="40" width="44.77777777777778" height="150" fill="transparent"><title>75 seeds: 291 s, 186 moves</title></rect>
+    <path d="M312.2777777777778 190V188.8725Q312.2777777777778 187.745 313.4052777777778 187.745H335.15027777777783Q336.2777777777778 187.745 336.2777777777778 188.8725V190Z" fill="#3987e5"><title>100 seeds: 451 s, 252 moves</title></path><rect x="301.8888888888889" y="40" width="44.77777777777778" height="150" fill="transparent"><title>100 seeds: 451 s, 252 moves</title></rect>
+    <path d="M357.0555555555556 190V188.09Q357.0555555555556 186.18 358.9655555555556 186.18H379.1455555555556Q381.0555555555556 186.18 381.0555555555556 188.09V190Z" fill="#3987e5"><title>125 seeds: 764 s, 315 moves</title></path><rect x="346.6666666666667" y="40" width="44.77777777777778" height="150" fill="transparent"><title>125 seeds: 764 s, 315 moves</title></rect>
+    <path d="M401.83333333333337 190V187.3875Q401.83333333333337 184.775 404.4458333333334 184.775H423.22083333333336Q425.83333333333337 184.775 425.83333333333337 187.3875V190Z" fill="#3987e5"><title>150 seeds: 1,045 s, 380 moves</title></path><rect x="391.44444444444446" y="40" width="44.77777777777778" height="150" fill="transparent"><title>150 seeds: 1,045 s, 380 moves</title></rect>
+    <path d="M446.61111111111114 190V186.04000000000002Q446.61111111111114 182.08 450.5711111111111 182.08H466.65111111111116Q470.61111111111114 182.08 470.61111111111114 186.04000000000002V190Z" fill="#3987e5"><title>200 seeds: 1,584 s, 506 moves</title></path><rect x="436.22222222222223" y="40" width="44.77777777777778" height="150" fill="transparent"><title>200 seeds: 1,584 s, 506 moves</title></rect>
+    <path d="M491.3888888888889 190V179.515Q491.3888888888889 175.515 495.3888888888889 175.515H511.3888888888889Q515.3888888888889 175.515 515.3888888888889 179.515V190Z" fill="#3987e5"><title>250 seeds: 2,897 s, 635 moves</title></path><rect x="481" y="40" width="44.77777777777778" height="150" fill="transparent"><title>250 seeds: 2,897 s, 635 moves</title></rect>
+    <path d="M536.1666666666667 190V181.855Q536.1666666666667 177.855 540.1666666666667 177.855H556.1666666666667Q560.1666666666667 177.855 560.1666666666667 181.855V190Z" fill="#3987e5"><title>300 seeds: 2,429 s, 756 moves</title></path><rect x="525.7777777777778" y="40" width="44.77777777777778" height="150" fill="transparent"><title>300 seeds: 2,429 s, 756 moves</title></rect>
+    <path d="M580.9444444444445 190V171.535Q580.9444444444445 167.535 584.9444444444445 167.535H600.9444444444445Q604.9444444444445 167.535 604.9444444444445 171.535V190Z" fill="#3987e5"><title>350 seeds: 4,493 s, 891 moves</title></path><rect x="570.5555555555555" y="40" width="44.77777777777778" height="150" fill="transparent"><title>350 seeds: 4,493 s, 891 moves</title></rect>
+    <path d="M625.7222222222223 190V167.655Q625.7222222222223 163.655 629.7222222222223 163.655H645.7222222222223Q649.7222222222223 163.655 649.7222222222223 167.655V190Z" fill="#3987e5"><title>400 seeds: 5,269 s, 1015 moves</title></path><rect x="615.3333333333334" y="40" width="44.77777777777778" height="150" fill="transparent"><title>400 seeds: 5,269 s, 1015 moves</title></rect>
+    <path d="M670.5 190V155.125Q670.5 151.125 674.5 151.125H690.5Q694.5 151.125 694.5 155.125V190Z" fill="#3987e5"><title>450 seeds: 7,775 s, 1148 moves</title></path><rect x="660.1111111111111" y="40" width="44.77777777777778" height="150" fill="transparent"><title>450 seeds: 7,775 s, 1148 moves</title></rect>
+    <path d="M715.2777777777778 190V149.485Q715.2777777777778 145.485 719.2777777777778 145.485H735.2777777777778Q739.2777777777778 145.485 739.2777777777778 149.485V190Z" fill="#3987e5"><title>500 seeds: 8,903 s, 1256 moves</title></path><rect x="704.8888888888889" y="40" width="44.77777777777778" height="150" fill="transparent"><title>500 seeds: 8,903 s, 1256 moves</title></rect>
+    <path d="M760.0555555555555 190V145.15Q760.0555555555555 141.15 764.0555555555555 141.15H780.0555555555555Q784.0555555555555 141.15 784.0555555555555 145.15V190Z" fill="#3987e5"><title>600 seeds: 9,770 s, 1515 moves</title></path><rect x="749.6666666666666" y="40" width="44.77777777777778" height="150" fill="transparent"><title>600 seeds: 9,770 s, 1515 moves</title></rect>
+    <path d="M804.8333333333334 190V84.09Q804.8333333333334 80.09 808.8333333333334 80.09H824.8333333333334Q828.8333333333334 80.09 828.8333333333334 84.09V190Z" fill="#3987e5"><title>700 seeds: 21,982 s, 1764 moves</title></path><rect x="794.4444444444445" y="40" width="44.77777777777778" height="150" fill="transparent"><title>700 seeds: 21,982 s, 1764 moves</title></rect>
+    <text x="816.8333333333334" y="74.09" fill="#ffffff" text-anchor="middle">21,982</text>
+    <path d="M849.6111111111112 190V101.975Q849.6111111111112 97.975 853.6111111111112 97.975H869.6111111111112Q873.6111111111112 97.975 873.6111111111112 101.975V190Z" fill="#3987e5"><title>800 seeds: 18,405 s, 2034 moves</title></path><rect x="839.2222222222223" y="40" width="44.77777777777778" height="150" fill="transparent"><title>800 seeds: 18,405 s, 2034 moves</title></rect>
+    <text x="78" y="238" fill="#ffffff" font-weight="bold">R (times)</text>
+    <line x1="78" x2="884" y1="402" y2="402" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="407" fill="rgba(255,255,255,.75)" text-anchor="end">0</text>
+    <line x1="78" x2="884" y1="364.5" y2="364.5" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="369.5" fill="rgba(255,255,255,.75)" text-anchor="end">20</text>
+    <line x1="78" x2="884" y1="327" y2="327" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="332" fill="rgba(255,255,255,.75)" text-anchor="end">40</text>
+    <line x1="78" x2="884" y1="289.5" y2="289.5" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="294.5" fill="rgba(255,255,255,.75)" text-anchor="end">60</text>
+    <line x1="78" x2="884" y1="252" y2="252" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="70" y="257" fill="rgba(255,255,255,.75)" text-anchor="end">80</text>
+    <path d="M88.38888888888889 402V401.0625Q88.38888888888889 400.125 89.32638888888889 400.125H111.45138888888889Q112.38888888888889 400.125 112.38888888888889 401.0625V402Z" fill="#d95926"><title>5 seeds: R ran 1 times</title></path><rect x="78" y="252" width="44.77777777777778" height="150" fill="transparent"><title>5 seeds: R ran 1 times</title></rect>
+    <path d="M133.16666666666666 402V400.125Q133.16666666666666 398.25 135.04166666666666 398.25H155.29166666666666Q157.16666666666666 398.25 157.16666666666666 400.125V402Z" fill="#d95926"><title>10 seeds: R ran 2 times</title></path><rect x="122.77777777777777" y="252" width="44.77777777777778" height="150" fill="transparent"><title>10 seeds: R ran 2 times</title></rect>
+    <path d="M177.94444444444443 402V399.1875Q177.94444444444443 396.375 180.75694444444443 396.375H199.13194444444443Q201.94444444444443 396.375 201.94444444444443 399.1875V402Z" fill="#d95926"><title>20 seeds: R ran 3 times</title></path><rect x="167.55555555555554" y="252" width="44.77777777777778" height="150" fill="transparent"><title>20 seeds: R ran 3 times</title></rect>
+    <path d="M222.72222222222223 402V389.125Q222.72222222222223 385.125 226.72222222222223 385.125H242.72222222222223Q246.72222222222223 385.125 246.72222222222223 389.125V402Z" fill="#d95926"><title>50 seeds: R ran 9 times</title></path><rect x="212.33333333333334" y="252" width="44.77777777777778" height="150" fill="transparent"><title>50 seeds: R ran 9 times</title></rect>
+    <path d="M267.5 402V387.25Q267.5 383.25 271.5 383.25H287.5Q291.5 383.25 291.5 387.25V402Z" fill="#d95926"><title>75 seeds: R ran 10 times</title></path><rect x="257.1111111111111" y="252" width="44.77777777777778" height="150" fill="transparent"><title>75 seeds: R ran 10 times</title></rect>
+    <path d="M312.2777777777778 402V385.375Q312.2777777777778 381.375 316.2777777777778 381.375H332.2777777777778Q336.2777777777778 381.375 336.2777777777778 385.375V402Z" fill="#d95926"><title>100 seeds: R ran 11 times</title></path><rect x="301.8888888888889" y="252" width="44.77777777777778" height="150" fill="transparent"><title>100 seeds: R ran 11 times</title></rect>
+    <path d="M357.0555555555556 402V381.625Q357.0555555555556 377.625 361.0555555555556 377.625H377.0555555555556Q381.0555555555556 377.625 381.0555555555556 381.625V402Z" fill="#d95926"><title>125 seeds: R ran 13 times</title></path><rect x="346.6666666666667" y="252" width="44.77777777777778" height="150" fill="transparent"><title>125 seeds: R ran 13 times</title></rect>
+    <path d="M401.83333333333337 402V379.75Q401.83333333333337 375.75 405.83333333333337 375.75H421.83333333333337Q425.83333333333337 375.75 425.83333333333337 379.75V402Z" fill="#d95926"><title>150 seeds: R ran 14 times</title></path><rect x="391.44444444444446" y="252" width="44.77777777777778" height="150" fill="transparent"><title>150 seeds: R ran 14 times</title></rect>
+    <path d="M446.61111111111114 402V372.25Q446.61111111111114 368.25 450.61111111111114 368.25H466.61111111111114Q470.61111111111114 368.25 470.61111111111114 372.25V402Z" fill="#d95926"><title>200 seeds: R ran 18 times</title></path><rect x="436.22222222222223" y="252" width="44.77777777777778" height="150" fill="transparent"><title>200 seeds: R ran 18 times</title></rect>
+    <path d="M491.3888888888889 402V361Q491.3888888888889 357 495.3888888888889 357H511.3888888888889Q515.3888888888889 357 515.3888888888889 361V402Z" fill="#d95926"><title>250 seeds: R ran 24 times</title></path><rect x="481" y="252" width="44.77777777777778" height="150" fill="transparent"><title>250 seeds: R ran 24 times</title></rect>
+    <path d="M536.1666666666667 402V357.25Q536.1666666666667 353.25 540.1666666666667 353.25H556.1666666666667Q560.1666666666667 353.25 560.1666666666667 357.25V402Z" fill="#d95926"><title>300 seeds: R ran 26 times</title></path><rect x="525.7777777777778" y="252" width="44.77777777777778" height="150" fill="transparent"><title>300 seeds: R ran 26 times</title></rect>
+    <path d="M580.9444444444445 402V351.625Q580.9444444444445 347.625 584.9444444444445 347.625H600.9444444444445Q604.9444444444445 347.625 604.9444444444445 351.625V402Z" fill="#d95926"><title>350 seeds: R ran 29 times</title></path><rect x="570.5555555555555" y="252" width="44.77777777777778" height="150" fill="transparent"><title>350 seeds: R ran 29 times</title></rect>
+    <path d="M625.7222222222223 402V346Q625.7222222222223 342 629.7222222222223 342H645.7222222222223Q649.7222222222223 342 649.7222222222223 346V402Z" fill="#d95926"><title>400 seeds: R ran 32 times</title></path><rect x="615.3333333333334" y="252" width="44.77777777777778" height="150" fill="transparent"><title>400 seeds: R ran 32 times</title></rect>
+    <path d="M670.5 402V336.625Q670.5 332.625 674.5 332.625H690.5Q694.5 332.625 694.5 336.625V402Z" fill="#d95926"><title>450 seeds: R ran 37 times, 1 more refused</title></path><rect x="660.1111111111111" y="252" width="44.77777777777778" height="150" fill="transparent"><title>450 seeds: R ran 37 times, 1 more refused</title></rect>
+    <path d="M715.2777777777778 402V331Q715.2777777777778 327 719.2777777777778 327H735.2777777777778Q739.2777777777778 327 739.2777777777778 331V402Z" fill="#d95926"><title>500 seeds: R ran 40 times</title></path><rect x="704.8888888888889" y="252" width="44.77777777777778" height="150" fill="transparent"><title>500 seeds: R ran 40 times</title></rect>
+    <path d="M760.0555555555555 402V310.375Q760.0555555555555 306.375 764.0555555555555 306.375H780.0555555555555Q784.0555555555555 306.375 784.0555555555555 310.375V402Z" fill="#d95926"><title>600 seeds: R ran 51 times</title></path><rect x="749.6666666666666" y="252" width="44.77777777777778" height="150" fill="transparent"><title>600 seeds: R ran 51 times</title></rect>
+    <path d="M804.8333333333334 402V293.5Q804.8333333333334 289.5 808.8333333333334 289.5H824.8333333333334Q828.8333333333334 289.5 828.8333333333334 293.5V402Z" fill="#d95926"><title>700 seeds: R ran 60 times</title></path><rect x="794.4444444444445" y="252" width="44.77777777777778" height="150" fill="transparent"><title>700 seeds: R ran 60 times</title></rect>
+    <path d="M849.6111111111112 402V291.625Q849.6111111111112 287.625 853.6111111111112 287.625H869.6111111111112Q873.6111111111112 287.625 873.6111111111112 291.625V402Z" fill="#d95926"><title>800 seeds: R ran 61 times</title></path><rect x="839.2222222222223" y="252" width="44.77777777777778" height="150" fill="transparent"><title>800 seeds: R ran 61 times</title></rect>
+    <text x="861.6111111111112" y="281.625" fill="#ffffff" text-anchor="middle">61</text>
+    <text x="100.38888888888889" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">5</text><text x="145.16666666666666" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">10</text><text x="189.94444444444443" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">20</text><text x="234.72222222222223" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">50</text><text x="279.5" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">75</text><text x="324.2777777777778" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">100</text><text x="369.0555555555556" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">125</text><text x="413.83333333333337" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">150</text><text x="458.61111111111114" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">200</text><text x="503.3888888888889" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">250</text><text x="548.1666666666667" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">300</text><text x="592.9444444444445" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">350</text><text x="637.7222222222223" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">400</text><text x="682.5" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">450</text><text x="727.2777777777778" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">500</text><text x="772.0555555555555" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">600</text><text x="816.8333333333334" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">700</text><text x="861.6111111111112" y="422" fill="rgba(255,255,255,.75)" text-anchor="middle">800</text>
+    <text x="481" y="444" fill="#ffffff" text-anchor="middle">Seeds</text>
+    </svg>
+    <figcaption>
+      The time of each game and the number of times R ran, for the games of the tables above (the seed counts
+      are not to scale). Hold the pointer over a bar for its numbers.
+    </figcaption>
+  </figure>
 
- <H2>AI Assisted Programming</H2>
+  <h3 class="menu-head" style="--menu: #fc2dfc">Colors</h3>
+  <p>
+    The sub-menus let you change the colors of the various parts of the drawing. You can save your favorite
+    color scheme and starting position by setting up a game as you like and downloading it as a JSON file, using
+    the File menu. To start afresh from the same position import the position, again using the File menu.
+  </p>
+  <p>
+    <e>Color regions</e> (key <e>O</e>, on by default) fills every region except the outside with one of five
+    colors, so that no two regions sharing a curve have the same color. (Regions that meet only at one or more
+    spots may end up with the same color.) The outside keeps the <e>Background</e> color, and turns to the
+    <e>Background while computing</e> color while you have to wait, as before. As the game goes on, every region
+    keeps its color as far as possible: a move recolors the pieces of the region it divides, and sometimes a few
+    more. According to the four color theorem four colors are sufficient to color any map, but the code uses
+    five to save time and to keep the number of color changes small.
+  </p>
+  <p>
+    Clicking the words <e>Color regions</e> shows the colors of the Background menu as boxes; clicking them
+    again, or closing the menu, hides them. The five colors in use are outlined. If you check more than five,
+    the five most distinct of the checked colors are used. If you check five or fewer, they are used, together
+    with the most distinct of the remaining colors that are neither the Background nor the Background while
+    computing color. Medium gray is used only if you check it, since it would dominate the picture. By default
+    the five <e>Soft</e> colors (Soft peach, Soft khaki, Soft aqua, Soft sky and Soft lilac) are checked: they
+    are pale enough for the curves and spots to stand out, and they differ from each other far more than the
+    pale colors do.
+  </p>
 
-<p> I have been programming computers for more than 50 years, and this project has been different from all preceding ones.   My first project after retiring in July of 2025 consisted of writing a <a href="https://peteralfeld.github.io/home/financial/FI.html"> financial calculator</a> in a language new to me, i.e., <a href="https://www.javascript.com/">JavaScript</a>.   I proceeded as I had many times before: I bought a book on JavaScript, read much of it,  and proceeded to write the code all by myself, debugging it laboriously as I went on.  In subsequent projects, I relied increasingly on AI help, first from <a href="https://gemini.google.com/"> Gemini</a>, and then from <a href="https://claude.ai/"> Claude</a>.   About 20 years ago, I had tried to program Sprouts in <a href="https://www.java.com/en/">Java</a>.   Then, I got to a stage where you could draw curves by hand, and two players could play a game on the same computer, taking turns. There was no curve smoothing, space making, or AI play. I gave up eventually because the project was just too difficult, for me at that time.  Developing this new software (comprising more than 10,000 lines of JavaScript code) to the stage that everything works and I am producing the introductory video as the last step took just four weeks!   Moreover, except for a couple of times when I was curious, I never looked at the code!   At each stage I just told Claude what the software should do, and Claude wrote it, tested it, and debugged it.   The world of computer programming has changed profoundly!   Moreover, it continues to change extremely rapidly.  Claude of October 2026 is vastly more powerful than Gemini of August 2025, or even Claude before the release of Claude Fable in June of 2026, or Claude Fable 5.1 in September 2026.   Beyond coding, I had many conversations with Claude about algorithmic details, and Claude was helpful in writing the documentation.   I wrote this User's Guide and Claude helped with formatting, and checking for completeness and correctness.   By contrast, Claude wrote the <a href="technical.html">technical description</a> almost entirely by itself and I edited it only in minor ways, with a view towards clarity and appropriate emphasis.  There is of course a great deal of discussion currently of where AI is taking us. I don't know where we are going, but we are going somewhere awfully fast! 
+  <h3 class="menu-head" id="sec-importing" style="--menu: #ac6488">Importing and Exporting</h3>
+  <p>
+    You can download various records of your game, and import a saved game, with these options. All the saving
+    options work at any time, also while a game is ongoing:
+  </p>
+  <ol>
+    <li>
+      <e>Load game</e> lets you import a JSON file with a saved game. It opens the regular file selection menu
+      on your computer. A loaded game can be taken back move by move and reviewed or replayed, just like a game
+      that was just played.
+    </li>
+    <li>
+      <e>Save picture as PNG</e> puts a PNG image of the current position into your download directory, so you
+      can send it to your friends.
+    </li>
+    <li>
+      <e>Snapshot</e> (key <e>B</e>) saves, at once and with one time stamp, the picture as drawn now, the game
+      as it is now, and the log. The command works at any time, even when a game is ongoing.
+    </li>
+    <li>
+      <e>Save game as JSON</e> lets you save your current status (including all selected options, the players
+      and the size of the drawing area) for reloading at a later stage. The file holds the picture as it is,
+      which contains the moves in the order they were played, and the places where the seeds first stood. It
+      does not hold earlier pictures, so it stays small.
+    </li>
+    <li>
+      <e>Save log as text</e> downloads the program&rsquo;s log of the session &mdash; every move, the
+      computer&rsquo;s thinking, room made or refused &mdash; as a text file. Its primary use is for debugging.
+    </li>
+    <li>
+      <e>Save the log of the last session</e> is another debugging tool. The system keeps and updates a copy of
+      the current log in the browser&rsquo;s storage. If the page crashes you can start a new Sprouts session
+      and immediately select this option.
+    </li>
+    <li><e>Save position as text</e> downloads a text file that describes the current topological position.</li>
+  </ol>
 
-<script>
-/* The Table of Contents and the section numbers, made from the headings after it (h1, h2, h3): the
-   hierarchy follows the heading levels, so a heading added to the page is listed and numbered by itself.
-   Each heading gets an id from its text (unless it has one) and an arrow back to the table. */
-(function () {
-  var toc = document.getElementById('toc'), list = document.getElementById('toc-list');
-  var heads = [].filter.call(document.querySelectorAll('h1, h2, h3'), function (h) {
-    return h !== toc && (toc.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-  if (!heads.length) return;
-  var levels = heads.map(function (h) { return Number(h.tagName.charAt(1)); }), top = Math.min.apply(null, levels);
-  var count = [0, 0, 0], lists = [list], lastLi = [];
-  heads.forEach(function (h, k) {
-    var d = levels[k] - top;
-    while (d > 0 && !lastLi[d - 1]) d--;           // (a subheading with no heading above it: one level up)
-    count[d]++; for (var j = d + 1; j < count.length; j++) count[j] = 0;
-    var num = count.slice(0, d + 1).join('.') + '.', text = h.textContent.replace(/\s+/g, ' ').trim();
-    if (!h.id) {
-      var base = 'sec-' + text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), id = base, n = 2;
-      while (document.getElementById(id)) id = base + '-' + n++;
-      h.id = id;
-    }
-    h.insertBefore(document.createTextNode(num + ' '), h.firstChild);
-    var back = document.createElement('a');
-    back.href = '#toc'; back.className = 'to-top'; back.title = 'Back to the Table of Contents'; back.innerHTML = '&#8679;';
-    h.appendChild(back);
-    if (!lists[d]) { lists[d] = document.createElement('ul'); lastLi[d - 1].appendChild(lists[d]); }
-    var li = document.createElement('li'), a = document.createElement('a');
-    a.href = '#' + h.id; a.textContent = num + ' ' + text;
-    li.appendChild(a); lists[d].appendChild(li);
-    lastLi[d] = li; lists.length = d + 1; lastLi.length = d + 1;
-  });
-})();
-</script>
+  <h2>The Status Row</h2>
+  <p>
+    The row under the menus tells you what is happening and what you can do next. During a game every message
+    starts with the number of the move being made, for example <e>Move 12:</e>. Messages too long for the row
+    can be scrolled sideways with the mouse wheel. The players are named by the colors of their curves.
+  </p>
+  <p>These are the messages you will see most often:</p>
+  <ol>
+    <li>
+      <e>Welcome to Sprouts. Drawing area is 1090 x 607</e>: the size of the drawing area in pixels, shown when
+      the game starts, whenever the size changes, and when you type <e>Q</e>.
+    </li>
+    <li>
+      <e>Move 9: Blue to move L=7 m=3 M=4 K=1</e>: whose turn it is, and four numbers about the position: <e>L</e> is
+      the number of lives currently on the board, <e>m</e> is a lower bound on the number of moves the game can
+      still last, <e>M&leq; </e> is an upper bound on the largest number of moves that can actually still be played, <e>M=</e> is the precise number of those moves, 
+      and <e>K</e> is the current number of survivors. <e>M</e> is worked out in the background, usually within
+      a fraction of a second; until it is known the row shows the upper bound as <e>M&le;7</e>. In a few
+      complicated positions the exact value of <e>M</e> may not be available.
+    </li>
+    <li>
+      <e>Click the destination spot (4 possible) &mdash; right-click marks spots to enclose &mdash; click just
+      outside a spot to choose its side &mdash; Space cancels</e>: after the first click of a move. It also
+      lists the spots marked to be enclosed, and destinations that can be reached in principle but have no room
+      for a curve.
+    </li>
+    <li>
+      <e>Green (Fast parity search) is thinking &hellip;</e>: the computer&rsquo;s progress. When its search has
+      seen the whole rest of the game, the message after its move adds a verdict: <e>Green has a winning
+      position</e> or <e>Green is lost against best play</e>.
+    </li>
+    <li>
+      <e>No room to reach spot 7 &hellip;</e> or <e>No room: the curve comes too close to something to be
+      smoothed</e>: a move that does not fit. The message offers the ways to make room (M, R and Z) and <e>D</e>
+      to draw the move again; the ways to make room are also tried automatically as the Room menu says, and
+      <e>Still no room &hellip;</e> says which were tried and which remain to be tried by hand. With <e>Allow
+      thin moves</e> on (the default) you will instead see <e>Drawing it with spots as points and curves
+      thin&hellip;</e> while the move is drawn anyway.
+    </li>
+    <li>
+      <e>Not drawn afresh: the first 32 layouts (one round, one for each worker) all failed &hellip; the picture
+      has run out of room</e>: Z could not draw the position in the room there is. Z takes the first picture at
+      least as roomy as the one before; when the picture before is already below the minimum clearance, it takes
+      the first that can be drawn at all. More room comes from smaller spots or a smaller minimum clearance
+      (Settings); a larger drawing area helps only a new game, because during a game a new size only scales the
+      picture.
+    </li>
+    <li>
+      <e>Drawing area is 1090 x 607 &mdash; the window could not be resized &hellip;</e>: Drawing area size in
+      the Game menu, used in an ordinary browser tab; the message says why (for example, that only app mode,
+      <e>Y</e>, allows it). When the window has another shape than the one the game was laid out in, the message
+      <e>Drawing area is 749 x 635 of the 1172 x 635 below the status row &hellip;</e> says so, and that
+      <e>N</e> lays out a new game in all of it.
+    </li>
+    <li>
+      <e>Blue can&rsquo;t move &mdash; Green wins. Game over. L=8 m=0 M=0 K=8</e>: the end of the game, with the
+      same four numbers as during play: <e>L</e> the lives left, <e>m</e> = <e>M</e> = 0, and <e>K</e> the
+      survivors (at the end every life left belongs to a survivor, so <e>K</e> = <e>L</e>).
+    </li>
+    <li>
+      <e>Click to place the spots (3 so far), then press Enter or N to start</e>: when you place the spots by
+      hand.
+    </li>
+    <li>
+      Over the net: <e>Blue (you) to move</e> or <e>Blue on the other computer to move</e>, <e>Your move is
+      being drawn on the other computer&hellip;</e>, and, for the guest, <e>Waiting for the host to start a
+      game&hellip;</e> Spectators see the message <e>Blue (the host) to move — you are watching</e>
+    </li>
+  </ol>
+  <p>Warnings and refusals are written in yellow, and are also recorded in the log (File menu).</p>
+  <p>
+    The browser tab&rsquo;s title (shown in the title bar when the game runs in app mode) carries the same
+    numbers, and two more: for example <e>Sprouts v. 314 12: P=5 L=11 m=7 M=9 K=0 R=4</e>, where 12 is the number of
+    the move to be made, <e>P</e> the number of initial seeds (and seeds added by hand), and <e>R</e> the number
+    of regions, the outside included.
+  </p>
+
+  <h2>Keyboard Commands</h2>
+  <p>
+    These are the keyboard commands and mouse actions, as in the list the game shows when you type <e>K</e>
+    (Help menu, <e>Keyboard Commands</e>). Letters can be typed in either case.
+  </p>
+  <div class="keys-cols">
+    <table>
+      <tr><th colspan="2">Game</th></tr>
+      <tr><td><kbd>1</kbd> &hellip; <kbd>9</kbd></td><td>New game with that many spots, in the Game menu&rsquo;s layout</td></tr>
+      <tr><td><kbd>0</kbd></td><td>Blank window: place the spots by clicking</td></tr>
+      <tr><td><kbd>N</kbd></td><td>New game (while placing spots: start the game from them; with the Random or Place by hand layout, or after Load game: the same seeds as before)</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Start the game from the spots placed; draw a move the shortest way when its marks cannot be applied</td></tr>
+      <tr><td><kbd>U</kbd></td><td>Undo the last move</td></tr>
+      <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd>, <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Back / forward through the game one move at a time</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Stop what is under way: the computer&rsquo;s thinking, R, Z, making room, finding a way, a move begun by clicking. Between two computers: stop the game after the move being drawn; again: continue</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Exit (close the page)</td></tr>
+    </table>
+    <table>
+      <tr><th colspan="2">Drawing</th></tr>
+      <tr><td><kbd>M</kbd></td><td>Make room for a move that does not fit</td></tr>
+      <tr><td><kbd>D</kbd></td><td>Draw a move refused for lack of room again, in the drawing as it is now</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Rearrange the drawing</td></tr>
+      <tr><td><kbd>A</kbd></td><td>Keep seeds in place (when R rearranges) on / off</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Draw the picture afresh</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Turn the picture inside out</td></tr>
+    </table>
+    <table>
+      <tr><th colspan="2">View</th></tr>
+      <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Control polygons</td></tr>
+      <tr><td><kbd>O</kbd></td><td>Color regions on / off</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Spot indices</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Initial seeds as triangles</td></tr>
+      <tr><td><kbd>G</kbd></td><td>No indices at stumps</td></tr>
+      <tr><td><kbd>/</kbd></td><td>No indices at seeds</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Stumps half size</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>Show the size of the drawing area (in pixels) on the status line</td></tr>
+      <tr><td><kbd>Y</kbd></td><td>App mode (resizable by Game &rarr; Drawing area size) / back to page mode (a browser tab)</td></tr>
+    </table>
+    <table>
+      <tr><th colspan="2">File and Help</th></tr>
+      <tr><td><kbd>P</kbd></td><td>Save the picture as PNG</td></tr>
+      <tr><td><kbd>B</kbd></td><td>Snapshot: picture, game and log, without stopping anything</td></tr>
+      <tr><td><kbd>K</kbd> or <kbd>?</kbd></td><td>This list</td></tr>
+    </table>
+    <table>
+      <tr><th colspan="2">With the mouse</th></tr>
+      <tr><td>Click, click</td><td>Connect two spots (Click to connect, Settings menu)</td></tr>
+      <tr><td>Drag</td><td>Draw a curve by hand from spot to spot</td></tr>
+      <tr><td>Right-click or <kbd>Shift</kbd>+click</td><td>After the first click: mark spots the curve is to enclose</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+click</td><td>Add a seed there</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+drag</td><td>Move a spot</td></tr>
+      <tr><td><kbd>Alt</kbd>+click, <kbd>Alt</kbd>+drag</td><td>Magnifier: put it there, move it; <kbd>Alt</kbd>+click inside it takes it away. Clicks inside it act on the magnified picture</td></tr>
+      <tr><td><kbd>Alt</kbd>+mouse wheel</td><td>Magnifier: more or less magnification (puts it at the pointer if it is not shown); over the glass the wheel alone does it too</td></tr>
+    </table>
+  </div>
+
+  <h2>AI Assisted Programming</h2>
+  <p>
+    I have been programming computers for more than 50 years, and this project has been different from all
+    preceding ones. My first project after retiring in July of 2025 consisted of writing a
+    <a href="https://peteralfeld.github.io/home/financial/FI.html"> financial calculator</a> in a language new
+    to me, i.e., <a href="https://www.javascript.com/">JavaScript</a>. I proceeded as I had many times before: I
+    bought a book on JavaScript, read much of it, and proceeded to write the code all by myself, debugging it
+    laboriously as I went on. In subsequent projects, I relied increasingly on AI help, first from
+    <a href="https://gemini.google.com/"> Gemini</a>, and then from <a href="https://claude.ai/"> Claude</a>.
+    About 20 years ago, I had tried to program Sprouts in <a href="https://www.java.com/en/">Java</a>. Then, I
+    got to a stage where you could draw curves by hand, and two players could play a game on the same computer,
+    taking turns. There was no curve smoothing, space making, or AI play. I gave up eventually because the
+    project was just too difficult, for me at that time. Developing this new software (comprising more than
+    15,000 lines of JavaScript code) to the stage that everything works and I am producing the introductory
+    video as the last step took just four weeks! Moreover, except for a couple of times when I was curious, I
+    never looked at the code! At each stage I just told Claude what the software should do, and Claude wrote it,
+    tested it, and debugged it. The world of computer programming has changed profoundly! Moreover, it continues
+    to change extremely rapidly. Claude of October 2026 is vastly more powerful than Gemini of August 2025, or
+    even Claude before the release of Claude Fable in June of 2026, or Claude Fable 5.1 in September 2026.
+    Beyond coding, I had many conversations with Claude about algorithmic details, and Claude was helpful in
+    writing the documentation. I wrote this User's Guide and Claude helped with formatting, and checking for
+    completeness and correctness. By contrast, Claude wrote the <a href="technical.html">technical
+    description</a> almost entirely by itself and I edited it only in minor ways, with a view towards clarity
+    and appropriate emphasis. There is of course a great deal of discussion currently of where AI is taking us.
+    I don't know where we are going, but we are going somewhere awfully fast!
+  </p>
+  <script>
+  /* The Table of Contents and the section numbers, made from the headings after it (h1, h2, h3): the
+     hierarchy follows the heading levels, so a heading added to the page is listed and numbered by itself.
+     Each heading gets an id from its text (unless it has one) and an arrow back to the table. */
+  (function () {
+    var toc = document.getElementById('toc'), list = document.getElementById('toc-list');
+    var heads = [].filter.call(document.querySelectorAll('h1, h2, h3'), function (h) {
+      return h !== toc && (toc.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    if (!heads.length) return;
+    var levels = heads.map(function (h) { return Number(h.tagName.charAt(1)); }), top = Math.min.apply(null, levels);
+    var count = [0, 0, 0], lists = [list], lastLi = [];
+    heads.forEach(function (h, k) {
+      var d = levels[k] - top;
+      while (d > 0 && !lastLi[d - 1]) d--;           // (a subheading with no heading above it: one level up)
+      count[d]++; for (var j = d + 1; j < count.length; j++) count[j] = 0;
+      var num = count.slice(0, d + 1).join('.') + '.', text = h.textContent.replace(/\s+/g, ' ').trim();
+      if (!h.id) {
+        var base = 'sec-' + text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), id = base, n = 2;
+        while (document.getElementById(id)) id = base + '-' + n++;
+        h.id = id;
+      }
+      h.insertBefore(document.createTextNode(num + ' '), h.firstChild);
+      var back = document.createElement('a');
+      back.href = '#toc'; back.className = 'to-top'; back.title = 'Back to the Table of Contents'; back.innerHTML = '&#8679;';
+      h.appendChild(back);
+      if (!lists[d]) { lists[d] = document.createElement('ul'); lastLi[d - 1].appendChild(lists[d]); }
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + h.id; a.textContent = num + ' ' + text;
+      li.appendChild(a); lists[d].appendChild(li);
+      lastLi[d] = li; lists.length = d + 1; lastLi.length = d + 1;
+    });
+  })();
+  </script>
 </body>
 </html>
