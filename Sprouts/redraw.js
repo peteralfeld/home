@@ -85,6 +85,7 @@
   var G = root.SproutsGeom || require('./geom.js');
   var E = root.SproutsEngine || require('./engine.js'), Eng = E;
   var Rm = root.SproutsRoom || require('./room.js');
+  var Th = root.SproutsThin || require('./thin.js');   // (v316: the final check that no two curves cross or touch; v317 untangles them)
   var Rx = root.SproutsRelax || require('./relax.js');
 
   /* (v190, Peter 10/20: "set the horizon to the comfort distance rather than 256 px") HORIZON comfort distances:
@@ -500,6 +501,61 @@
         push(p[t + 1], c * us[t][0], c * us[t][1]); push(p[t], -c * us[t][0], -c * us[t][1]);
       }
     });
+    /* (v322, Peter 12/7) ANOTHER CURVE COUNTED BY ITS STRETCHES. Until now each other curve counted once, at the
+       segment that crowds most — and inside a U-turn of one curve (a tongue) a point halfway between the two strands
+       sits on a crease: the energy there is φ of the NEARER strand, a V along the midline, its gradient one-sided, and
+       no step lowers the energy (measured on Peter's move-337 picture of 12/7: the seeds 297, 292, 347, 341 within
+       0.001–0.03 px of their finger's midline, every box at the finger's end refusing its first step, while pulling
+       the finger back lowers the energy by 101 a pixel). Now: along the other curve the distance d(s) has local minima
+       (one per stretch that comes near) and local maxima between them; the curve counts Σ φ(minima) − Σ φ(maxima).
+       Where one stretch is near, that is the old term exactly; inside a U-turn both strands count, smoothly; where two
+       stretches merge (a minimum, the maximum between and the other minimum meet) the sum changes continuously. On a
+       segment d is convex, so a minimum is a segment's nearest point (inside it, or a vertex both neighbours approach),
+       a maximum a vertex both neighbours leave. Returns [sign, distance, a, b, t, …]: the point a + t (b − a). */
+    /* (the stretches' work in flat buffers, made once an evaluation and reused point after point: mN entries of the
+       point in hand — curve, leg, segment, distance, t — and the terms found from them, nT of them; v2 of the trial
+       made two arrays and an object for every point and curve, and late in a 500-seed game R took 4–5× v318's time a
+       box) */
+    var mCap = 64, mV = new Int32Array(mCap), mKa = new Int32Array(mCap), mK = new Int32Array(mCap), mD = new Float64Array(mCap), mT = new Float64Array(mCap), mO = new Int32Array(mCap), mN = 0;
+    var tCap = 64, tS = new Int8Array(tCap), tD = new Float64Array(tCap), tA = new Int32Array(tCap), tB = new Int32Array(tCap), tT = new Float64Array(tCap), nT = 0;
+    function mAdd(v, ka, k, dd, t) {
+      if (mN === mCap) {
+        mCap *= 2;
+        var gr = function (A, T) { var B = new T(mCap); B.set(A); return B; };
+        mV = gr(mV, Int32Array); mKa = gr(mKa, Int32Array); mK = gr(mK, Int32Array); mD = gr(mD, Float64Array); mT = gr(mT, Float64Array); mO = new Int32Array(mCap);
+      }
+      mV[mN] = v; mKa[mN] = ka; mK[mN] = k; mD[mN] = dd; mT[mN] = t; mN++;
+    }
+    function tAdd(sg, d, a, b, t) {
+      if (nT === tCap) {
+        tCap *= 2;
+        var gr = function (A, T) { var B = new T(tCap); B.set(A); return B; };
+        tS = gr(tS, Int8Array); tD = gr(tD, Float64Array); tA = gr(tA, Int32Array); tB = gr(tB, Int32Array); tT = gr(tT, Float64Array);
+      }
+      tS[nT] = sg; tD[nT] = d; tA[nT] = a; tB[nT] = b; tT[nT] = t; nT++;
+    }
+    function stretches(y) {                         // the terms of the point y from its mN entries (all curves at once)
+      nT = 0;
+      var j, q;
+      for (j = 0; j < mN; j++) {                     // sorted by curve, then leg (insertion sort: a handful of entries)
+        var e = j, v0 = mV[j], k0 = mKa[j];
+        for (q = j - 1; q >= 0 && (mV[mO[q]] > v0 || (mV[mO[q]] === v0 && mKa[mO[q]] > k0)); q--) mO[q + 1] = mO[q];
+        mO[q + 1] = e;
+      }
+      for (j = 0; j < mN; j++) {
+        var o = mO[j], v = mV[o], ka = mKa[o], k1 = mK[o], dd1 = mD[o], t1 = mT[o], pa = segs[k1][0], pb = segs[k1][1];
+        var pr = j > 0 && mV[mO[j - 1]] === v && mKa[mO[j - 1]] === ka - 1 ? mO[j - 1] : -1;
+        var nx = j + 1 < mN && mV[mO[j + 1]] === v && mKa[mO[j + 1]] === ka + 1 ? mO[j + 1] : -1;
+        if (t1 > 0 && t1 < 1) tAdd(1, dd1, pa, pb, t1);
+        else if (t1 === 0) { if (pr < 0 || mT[pr] === 1) tAdd(1, dd1, pa, pb, 0); }   // at the segment's first vertex: a minimum if the one before comes to it too
+        else if (nx < 0) tAdd(1, dd1, pa, pb, 1);    // (t 1, nothing after it near or the line's end: a minimum)
+        /* the vertex after this segment: a maximum when this segment's nearest point is before it and the next one's after */
+        if (nx >= 0 && t1 < 1 && mT[nx] > 0) {
+          var vv = lines[v][ka + 1], ex = P[y][0] - P[vv][0], ey = P[y][1] - P[vv][1], dv = Math.sqrt(ex * ex + ey * ey);
+          if (dv > 0) tAdd(-1, dv, vv, vv, 0);
+        }
+      }
+    }
     /* the grid */
     var cells = new Map();
     for (var kq = 0, nk = pt ? pt.segs.length : segs.length; kq < nk; kq++) {
@@ -521,7 +577,8 @@
     for (var yq = 0, ny = pt ? pt.active.length : n; yq < ny; yq++) {
       var y = pt ? pt.active[yq] : yq;
       var X = Math.floor(P[y][0] / CELL), Y = Math.floor(P[y][1] / CELL), vi = vinfo[y], u = vi ? vi.u : -1, Su = vi ? arcOf(u) : null, sy = vi ? Su[vi.k] : 0;
-      touched.length = 0;
+      touched.length = 0; mN = 0;
+      var mLim = KH * st.comfort + (vi ? 0 : rad[y]);   // (beyond it φ is 0: a minimum or maximum there counts nothing, and leaving it out changes no nearer one's kind)
       for (var dx = -RING; dx <= RING; dx++) for (var dy = -RING; dy <= RING; dy++) {
         var list = cells.get((X + dx) * 65536 + Y + dy);
         if (!list) continue;
@@ -561,6 +618,10 @@
           /* of a line's segments the one that crowds most: the nearest, weighted by ψ for the
              curve's own — the nearest alone jumped when it changed to a segment of another weight
              (a hairpin of 14-42 in Peter's 30-spot game, 9/30: E rose 260 for a step of 1e-6 px) */
+          if (wt === ONE) {                          // (v322) another curve: kept by its stretches, below
+            if (dd < mLim) mAdd(v, st.segK[k], k, dd, t);
+            continue;
+          }
           var score = wt[0] / (dd * dd);
           if (mark[v] !== y) { mark[v] = y; bestS[v] = -1; touched.push(v); }
           if (score > bestS[v]) { bestS[v] = score; bestD[v] = dd; bestK[v] = k; bestT[v] = t; bestW[v] = wt; bestA[v] = arc; }
@@ -581,6 +642,15 @@
           push(y, ffx, ffy); push(a, -ffx * (1 - t), -ffy * (1 - t)); push(b, -ffx * t, -ffy * t);
           if (wS[2]) pushArc(bestA[v], lam * D * wS[2] * phi(rr, cc, rad[y]));
         }
+        if (mN) stretches(y);
+        for (var tq = 0; mN && tq < nT; tq++) {
+          var sgn = tS[tq], dS = tD[tq], aS = tA[tq], bS = tB[tq], tSS = tT[tq], rS = dS - rad[y];
+          E += sgn * lam * D * phi(rS, st.comfort, rad[y]);
+          if (!g) continue;
+          var qxS = P[aS][0] + tSS * (P[bS][0] - P[aS][0]), qyS = P[aS][1] + tSS * (P[bS][1] - P[aS][1]);
+          var fS = sgn * lam * D * phi1(rS, st.comfort, rad[y]) / dS, fxS = fS * (P[y][0] - qxS), fyS = fS * (P[y][1] - qyS);
+          push(y, fxS, fyS); push(aS, -fxS * (1 - tSS), -fyS * (1 - tSS)); push(bS, -fxS * tSS, -fyS * tSS);
+        }
         continue;
       }
       /* CROWDING at this point: λ w Σ φ over what is near — each other curve once (its nearest
@@ -597,6 +667,15 @@
         var f = lam * w * (wC[0] * phi1(r, c) + wC[1] * phi(r, c)) / r, fx = f * (py[0] - qx), fy = f * (py[1] - qy);
         push(y, fx, fy); push(a, -fx * (1 - t), -fy * (1 - t)); push(b, -fx * t, -fy * t);
         if (wC[2]) pushArc(bestA[v], lam * w * wC[2] * phi(r, c));
+      }
+      if (mN) stretches(y);
+      for (var tq2 = 0; mN && tq2 < nT; tq2++) {
+        var sg2 = tS[tq2], d2 = tD[tq2], a2 = tA[tq2], b2 = tB[tq2], t2 = tT[tq2];
+        Phi += sg2 * phi(d2, c);
+        if (!g) continue;
+        var qx2 = P[a2][0] + t2 * (P[b2][0] - P[a2][0]), qy2 = P[a2][1] + t2 * (P[b2][1] - P[a2][1]);
+        var f2 = sg2 * lam * w * phi1(d2, c) / d2, fx2 = f2 * (py[0] - qx2), fy2 = f2 * (py[1] - qy2);
+        push(y, fx2, fy2); push(a2, -fx2 * (1 - t2), -fy2 * (1 - t2)); push(b2, -fx2 * t2, -fy2 * t2);
       }
       for (var sq = 0, nsq = pt ? pt.spots.length : st.nS; sq < nsq; sq++) {
         var s = pt ? pt.spots[sq] : sq;
@@ -1256,7 +1335,14 @@
            a pixel's worth (LENGTH) a step */
         var gain = pr.E0 - evaluate(st, st.P, null, null);
         st.prRound = pr.round + 1; st.prQuiet = far < 1 || gain < LENGTH * (st.it - pr.it0) ? pr.quiet + 1 : 0; st.pr = null;
-        if (respace(st)) st.prQuiet = 0;
+        /* (v322, 12/7) re-spaced or not, a quiet round counts: a re-spacing used to start the count of quiet rounds afresh, and
+           with the stretches term curves sit at the edge of their point count often enough that one curve or another tipped
+           over every few rounds — R on the 200-seed game's picture after move 464: 21 rounds, 118 s (one thread) for nothing to
+           be seen, the points 2,903 → 2,904 → 2,901 → 2,902 …; now 8 rounds, 52 s. On Peter's move-337 picture R now ends by
+           itself after 84 rounds (6 min, one thread) at 49,552 px of curve, where it crept on for half an hour before. The price (Peter chose it, 12/7): R may stop with a
+           few pixels left — on the 14-02-36 fixture a second R moves a spot 10.9 px (0.3 with the old rule); a middle way, a
+           fresh count only when a curve gets a point count new in this R, brought the long tail back (21 rounds again) */
+        respace(st);
         if (st.prQuiet >= 4) endOfRounds(st);
         return false;
       }
@@ -1427,7 +1513,48 @@
     });
     return steps;
   }
+  /* (v317) R's result with no curves that cross or touch. Two curves can touch, or cross and cross back, without the
+     position (and its key) changing: the descent moves a point at most a third of the way to anything it could hit, so
+     points of two curves can close in on each other step by step without ever crossing, and the smooth curves fitted
+     through such points then cross on a scale of 1e-7 px. The series' 500-seed game of 12/5 (v315) stopped at move
+     1163 so: 1579–148 and 1579–1643 met 2e-7 px apart, and 1559 → 1563 could not be drawn even thin, since a picture
+     whose curves cross cannot be triangulated (thin.js). v316 refused such an R altogether, and in the 500-seed game
+     of 12/6 that threw away eight R runs, the last at the end of the game. Now the curves that cross (thin.js
+     crossingCurves) are drawn as the descent's polylines, which it kept apart — their whole units, straight pieces
+     through their points, as the "drawn straight" fallback does — and again for any curve that then crosses one of
+     them. R is refused only if curves still cross and the picture it started from had none. */
   function finishRedraw(st) {
+    var r = finishRedraw0(st);
+    if (r.error || !r.game) return r;
+    var cr = Th.crossingCurves(r.game);
+    if (!cr.length) return r;
+    var unitOf = [], done = {}, n = 0;
+    st.units.forEach(function (u, ui) { u.edges.forEach(function (ei) { unitOf[ei] = ui; }); });
+    var g = r.game;
+    while (cr.length && cr[0] >= 0) {
+      var more = false;
+      cr.forEach(function (ei) {
+        var ui = unitOf[ei];
+        if (ui === undefined || done[ui]) return;
+        done[ui] = true; more = true; n++;
+        var u = st.units[ui];
+        u.edges.forEach(function (e) {
+          var pc = E.polylinePieces(st.paths[e].map(function (v) { return st.P[v]; }));
+          g.edges[e].pieces = pc; g.edges[e].h = pc.map(function (b) { return G.dist(b[0], b[3]); });
+        });
+        if (u.z >= 0) { g.spots[u.z].x = st.P[u.z][0]; g.spots[u.z].y = st.P[u.z][1]; }   // (the polylines pass through it)
+      });
+      if (!more) break;
+      cr = Th.crossingCurves(g);
+    }
+    if (cr.length || Rm.positionKey(g) !== st.key0) {
+      if (cleanStart(st)) return { game: g, error: 'two curves would cross or touch', moved: r.moved, clearance: leastClearance(g, st.o) };
+      return r;                                     // (the picture R started from had such curves too: R not thrown away for them)
+    }
+    r.clearance = leastClearance(g, st.o); r.untangled = n;
+    return r;
+  }
+  function finishRedraw0(st) {
     if (st.stuck) return { game: st.game, error: 'it could not move the drawing at all (a curve passes too close to a spot or to another curve)', moved: 0, clearance: leastClearance(st.game, st.o) };   // (v229)
     fillArea(st);
     var rf = finishSized(st);
@@ -1535,6 +1662,14 @@
       });
     });
     return best;
+  }
+  /* (v316) whether the picture R started from has no curves that cross or touch (thin.js crossingCurves), worked out
+     once per picture */
+  var cleanOf = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function cleanStart(st) {
+    var g0 = st.game, c = cleanOf ? cleanOf.get(g0) : undefined;
+    if (c === undefined) { c = Th.crossingCurves(g0).length === 0; if (cleanOf) cleanOf.set(g0, c); }
+    return c;
   }
   function finishWith(st, dense, unchecked, corners, straight) {
     var o = st.o, g = JSON.parse(JSON.stringify(st.game)), P = st.P;

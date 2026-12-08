@@ -49,7 +49,7 @@
    ========================================================================= */
 var q = self.location.search;
 importScripts('geom.js' + q, 'relax.js' + q, 'route.js' + q, 'engine.js' + q, 'describe.js' + q,
-              'room.js' + q, 'redraw.js' + q, 'layout.js' + q, 'flip.js' + q);
+              'room.js' + q, 'thin.js' + q, 'redraw.js' + q, 'layout.js' + q, 'flip.js' + q);
 var Ly = self.SproutsLayout, Rd = self.SproutsRedraw;
 var REPORT_MS = 100;                             // how often a shown job sends its picture (the page draws at most that often)
 var SLICE_MS = 50;                               // steps between yields (a message waits at most this long)
@@ -128,7 +128,7 @@ function slice() {
        not be finished, "with the spots fixed — R moves them too"): then the enlarged picture as it was before the
        smoothing is finished instead */
     if (rr.error && j.pre) { var r0 = Rd.finishRedraw(j.pre); if (!r0.error) { rr = r0; unsmoothed = true; } }
-    self.postMessage({ id: j.id, done: true, error: rr.error, game: rr.game, clearance: rr.clearance, corners: rr.corners || 0, straight: rr.straight || 0,
+    self.postMessage({ id: j.id, done: true, error: rr.error, game: rr.game, clearance: rr.clearance, corners: rr.corners || 0, straight: rr.straight || 0, untangled: rr.untangled || 0,
                        dense: !!rr.dense, moved: rr.moved, it: st.it, smoothing: j.smoothing, unsmoothed: unsmoothed, before: j.before,
                        helpers: helpers.length, helped: j.helped || 0, lost: helpers.filter(function (h) { return h.dead; }).length, lostWhy: j.lostWhy || '', flip: j.flip || null });
     helpers.forEach(function (h) { h.port.postMessage({ helper: true, drop: true, over: true }); h.port.close(); }); helpers = [];

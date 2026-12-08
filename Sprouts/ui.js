@@ -1740,7 +1740,9 @@
     if (rl.flip && !r.error && !(r.clearance > 0) && r.clearance < rl.before) r.error = 'the curves came closer than they were';
     if (r.error && rl.pre) { var r0 = Rd.finishRedraw(rl.pre); if (!r0.error) { r = r0; r.unsmoothed = true; } }   // (v233: the smoothing could not be finished — the enlarged picture before it, as the worker does)
     game = JSON.parse(rl.start);
+    var snapR = route.snapAfterR && rl.kind === 'redraw' && !rl.flip;   // (soft trial, Peter 12/7: File → Snapshot after every R)
     if (r.error) {
+      if (snapR) { draw(); saveSnapshot(); }
       say(not + r.error, true, not + r.error + (par ? '' : ' (least clearance ' + r.clearance.toFixed(1) + ' px)') + (par && par.summary ? '\n    ' + par.summary : '')); draw();
       if (game.phase === 'over') statusEl.textContent += '   —   ' + gameOverText(true);   // (v260: the end-of-game tidying refused — the game is still over)
       if (rl.fresh) rl.fresh.onFail(); else if (rl.retry) retryMove(rl.retry, true); else afterRelay(true);
@@ -1768,8 +1770,10 @@
         (r.straight ? '; the smooth curves did not fit: ' + (r.corners ? r.corners + (r.corners > 1 ? ' corners' : ' corner') + ' at a stump and ' : '') + r.straight + (r.straight > 1 ? ' curves' : ' curve') + ' drawn straight (as polylines)' :
          r.corners ? '; the smooth curves did not fit: ' + r.corners + (r.corners > 1 ? ' corners' : ' corner') + ' at a stump' :
          r.dense ? '; drawn close to the polylines (the smooth curves did not fit)' : '') +
+        (r.untangled ? '; ' + r.untangled + (r.untangled > 1 ? ' curves' : ' curve') + ' drawn as polylines where the smooth curves crossed or touched others' : '') +   // (v317)
         (r.helpers ? '; ' + r.helped + (r.helped === 1 ? ' box' : ' boxes') + ' descended by ' + r.helpers + (r.helpers > 1 ? ' helpers' : ' helper') + (r.lost ? ' (' + r.lost + ' failed: ' + r.lostWhy + ')' : '') : '') + '.');   // (v269)
     if (par) log('    The layouts (each with another region outside), least clearance: ' + par.summary + '.\n    ' + memoryText() + '.');
+    if (snapR) { draw(); saveSnapshot(); }
     if (rl.fresh) {                               // the computer's move, made in the new picture (the two curves are R's, certified)
       var f = rl.fresh;
       marksUsed = null; note = null; browsing = false; redoList = [];   // (the router's leftovers; a move ends browsing, as in commitMove)
@@ -3609,6 +3613,7 @@
   document.getElementById('opt-smalldead').addEventListener('change', function (e) { setSmallDead(e.target.checked); draw(); });
   R.setHalfStumps(route.smallDead);
   document.getElementById('opt-markstopped').addEventListener('change', function (e) { route.markStopped = e.target.checked; draw(); });
+  document.getElementById('opt-snapr').addEventListener('change', function (e) { route.snapAfterR = e.target.checked; log('Snapshot after every R ' + (e.target.checked ? 'on' : 'off') + '.'); });
   /* v158 (Peter): every View option a checkbox — C, S and F too (before, menu items without a visible state) */
   document.getElementById('opt-poly').addEventListener('change', function (e) { showPolygons = e.target.checked; draw(); });
   document.getElementById('opt-numbers').addEventListener('change', function (e) { route.numbers = e.target.checked; draw(); });
@@ -4308,7 +4313,11 @@
       if (!route.thin) return 'the side of spot ' + (x + 1) + ' was not found';
       ar.region = reg; ar.boundary = mv.j;
     }
-    ar.seedsAlike = true;                          // (thin branch: loose seeds are interchangeable for the computer's move — moves.js thinMarked)
+    /* (thin branch: loose seeds are interchangeable for the computer's move — moves.js thinMarked.) (v321) Not for a REPLAYED
+       move: later moves name the seeds, so the game's own must be enclosed — in the soft trial's replay of the 200-seed
+       series game (12/7) move 75, 224 → 264 round the seeds 55 and 158, was drawn thin round two other seeds, taken back
+       (v319's check), and the replay paused */
+    ar.seedsAlike = !a.replay;
     a.thin = { mv: mv, ar: ar, y: y, tried: false };   // (thin branch: what aiClimb draws thin if the move does not fit)
     var Y0 = game.spots[y];
     if (y !== x && Y0.deg === 2) {                 // y has two corners: arrive by the one the move names (v85, the router's target side; v112: also in the second round — the move is its corners)
@@ -4443,6 +4452,13 @@
     var a = ai; ai = null;
     var gotPos = AI.fromAnalysis(E.analyse(game.spots, game.edges), game.spots), got = AI.gameKey(gotPos);
     if (a.remote) {                                // the other computer's move (v79): the drawn position must be the one sent (or its mirror image)
+      if ((got === a.remote.key || got === a.remote.mkey) && a.replay && a.remote.enclosed && !replaySameSide(a.remote.enclosed)) {   // (v319: drawn the other way round)
+        log('    ' + a.who + ': ' + a.text + ' enclosed other spots than in the game replayed (the other way round, or other seeds); taken back.');
+        undoStep();
+        a.failed.push(a.text + ' (enclosed other spots than in the game)');
+        ai = a; aiNext();
+        return;
+      }
       if (got === a.remote.key || got === a.remote.mkey) { log('    ' + a.who + ': ' + a.sent + (a.replay ? ' drawn as in the game replayed' : ' drawn as on the other computer') + (a.fresh ? ', in a picture drawn afresh' : '') + '.'); a.done(true); return; }
       log('    ' + a.who + ': ' + a.text + ' was drawn as another move than the one ' + (a.replay ? 'in the game replayed' : 'sent') + ' (' + a.sent + '); taken back.');
       undoStep();                                  // (the move's own snapshot; the log line of the move stays, followed by this one)
@@ -4672,7 +4688,14 @@
     var an = E.analyse(sp, ed), pos = AI.fromAnalysis(an, sp), x = ed[2 * m].a, y = ed[2 * m + 1].b;
     var regs = an.regions.filter(function (r) { return r.spots.indexOf(z) >= 0; });
     var inside = regs.length > 1 ? regs[0].spots.filter(function (s) { return s !== x && s !== y && s !== z; }) : null;
-    return { x: x, y: y, inside: inside, key: AI.gameKey(pos), mkey: AI.gameKey(mirrorPos(pos)), xkey: AI.key(pos), xmkey: AI.key(mirrorPos(pos)) };
+    /* (v319) a move that split the OUTSIDE region: which spots the new bounded region holds. On a sphere the two ways
+       round are one move (the same key), in the plane they are not — which region is outside — and the replay took the
+       first that gave the key: Peter's replay of the 500-seed game (12/7), move 32, 13 → 519, enclosed everything but the
+       18 seeds the game had enclosed, the outside became the region of 60 lives, and every picture after looked
+       different. aiCommitted checks it. */
+    var enclosed = null;
+    if (regs.length > 1 && regs.some(function (r) { return r.key === -1; })) enclosed = regs.filter(function (r) { return r.key !== -1; })[0].spots.slice().sort(function (u, v) { return u - v; }).join();
+    return { x: x, y: y, inside: inside, enclosed: enclosed, key: AI.gameKey(pos), mkey: AI.gameKey(mirrorPos(pos)), xkey: AI.key(pos), xmkey: AI.key(mirrorPos(pos)) };
   }
   function replayMove(a) {
     var m = game.moves, msg = replayMsg(m), cands = netCandidates(a.pos, msg);
@@ -4680,8 +4703,23 @@
        them, so a loop round a seed beside a dead boundary, or round the dead boundary and nothing, is the same move: the
        10-seed test, move 10, 1 → 1 enclosing nothing or 6) */
     var exact = function (mv) { var k = AI.key(AI.apply(a.pos, mv)); return k === msg.xkey || k === msg.xmkey ? 0 : 1; };
-    cands = cands.map(function (mv, i) { return [mv.x === msg.x ? 0 : 1, exact(mv), i, mv]; })   // (drawn from the same end as in the game first, as netCandidates has them)
-      .sort(function (u, v) { return u[0] - v[0] || u[1] - v[1] || u[2] - v[2]; }).map(function (t) { return t[3]; });
+    /* (v319) a move that split the outside region: first the candidates that enclose what the game enclosed — the
+       drawing encloses the boundaries a move marks (its S) — so the thin drawing, which is tried for the first
+       candidate whose marks cannot be applied, is the right way round */
+    var encl = msg.enclosed ? msg.enclosed.split(',').reduce(function (o, t) { o[t] = true; return o; }, {}) : null;
+    var side = function (mv) {
+      if (!encl) return 0;
+      var bds = a.pos.regions[mv.r].boundaries;
+      return mv.S.every(function (k) { return bds[k].every(function (t) { return encl[t]; }); }) &&
+             bds.every(function (b, k) { return k === mv.j || mv.S.indexOf(k) >= 0 || !b.every(function (t) { return encl[t]; }); }) ? 0 : 1;
+    };
+    /* (v320) and ONLY those, when there are any: sorted first was not enough — the thin drawing is made for the first
+       candidate whose marks cannot be applied, and in the replay of 12/7 move 270 (700 → 304, round 222-754-158 and nine
+       seeds) the right one failed for lack of room, a wrong one ("enclosing nothing") was drawn thin, taken back as the
+       other way round, and the replay paused */
+    if (encl && cands.some(function (mv) { return side(mv) === 0; })) cands = cands.filter(function (mv) { return side(mv) === 0; });
+    cands = cands.map(function (mv, i) { return [side(mv), mv.x === msg.x ? 0 : 1, exact(mv), i, mv]; })   // (drawn from the same end as in the game first, as netCandidates has them)
+      .sort(function (u, v) { return u[0] - v[0] || u[1] - v[1] || u[2] - v[2] || u[3] - v[3]; }).map(function (t) { return t[4]; });
     a.who = playerName(a.player) + ' (replay)'; a.sent = (msg.x + 1) + ' → ' + (msg.y + 1);
     if (!cands.length) {
       ai = null;
@@ -4693,6 +4731,12 @@
     a.remote = msg; a.replay = true; a.done = function () {};
     marksUsed = null; pendingRoom = null; roomSnapshot = false; armed = null;
     aiStart(a, aiRungs(), cands);
+  }
+  /* (v319) the new spot's bounded region holds the same spots as in the game replayed (see replayMsg) */
+  function replaySameSide(enclosed) {
+    var z = game.spots.length - 1, an = E.analyse(game.spots, game.edges);
+    var r = an.regions.filter(function (rg) { return rg.key !== -1 && rg.spots.indexOf(z) >= 0; })[0];
+    return !!r && r.spots.slice().sort(function (u, v) { return u - v; }).join() === enclosed;
   }
   function replayEnd() {
     var r = replay, all = game.moves >= r.total;

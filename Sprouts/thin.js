@@ -1001,8 +1001,18 @@
         }
         var h = segs[it], u0 = T[h], u1 = T[nxt(h)], id = C[h], room = (id >= 0 ? tri.legEps[id] : 0) + ei;
         var d = segDist(p, q, P[u0], P[u1]);
-        if ((i === 1 && (u0 === va || u1 === va)) || (i === n - 1 && (u0 === vb || u1 === vb))) {   // (meeting at an end spot)
-          if (d < 0 || (id >= 0 && !apart(id, u0 === va || u0 === vb ? u0 : u1, u0 === va || u0 === vb ? u1 : u0, i === 1 ? q : p))) { mark(i, -1); if (id >= 0) near[id] = 1; }
+        var atA = i === 1 && (u0 === va || u1 === va), atB = i === n - 1 && (u0 === vb || u1 === vb);
+        if (atA || atB) {                          // (meeting at an end spot)
+          /* (v318) tested at the end where THIS leg meets it — at both when it meets both. Before, the spot was picked by
+             the drawing's leg alone, and a leg running from a to b (a chord of a curve between our two ends) was always
+             tested at a: our last leg then at the wrong end. In the 500-seed game of 12/6 (v317), move 1143 1579 → 148 ran
+             its first leg 0.0096 rad off the chord of the curve 1579–148, inside that curve's corner at 1579, and was
+             certified (tested at 148, 0.147 px clear): it crossed the curve by 0.08 px, the region 148–1579–1643 came out
+             turned over, and Color regions drew nothing from then on. */
+          var hit = d < 0;
+          if (!hit && id >= 0 && atA) hit = !apart(id, va, u0 === va ? u1 : u0, q);
+          if (!hit && id >= 0 && atB) hit = !apart(id, vb, u0 === vb ? u1 : u0, p);
+          if (hit) { mark(i, -1); if (id >= 0) near[id] = 1; }
           return;
         }
         var mg = d - room;

@@ -641,7 +641,14 @@ the end leg runs inside its first triangle at the spot; there a leg is only requ
 meet at the spot. Beyond the triangle the curves at the spot count like any other, so the end leg is cut there only
 if the rest of it keeps clear of them; otherwise the whole end leg stays straight (v303). Each piece is then checked by the <e>certificate</e> (<code>thin.certify</code>): its refined
 polygon must keep from every other curve&rsquo;s polygon more than the two tolerances together, and from every
-spot but its own ends. Where a piece fails, the decision is by comparison, not by size. If it would pass with
+spot but its own ends. At its own ends, where other curves meet it, only an exact test is possible: a piece of
+curve lies within the convex hull of its control points, so a leg leaving the spot outside that hull&rsquo;s corner
+there cannot meet the piece anywhere else. Since v318 that test is made at the end where our leg meets the other
+curve, and at both ends when a leg runs between them. Before, the end was chosen by the other curve&rsquo;s leg
+alone, and the chord of a curve joining our two end spots was always tested at the first. In the 500-seed game of
+12/6 the move 1579&nbsp;&rarr;&nbsp;148 left 1579 inside the corner of the curve 1579&ndash;148 that was already
+there, was tested only at 148, and crossed that curve by 0.08 pixels; one region came out turned over, and Color
+regions drew nothing from then on. Where a piece fails, the decision is by comparison, not by size. If it would pass with
 its polygon exact, its polygon is refined four times closer; otherwise it gets a new point halfway along the
 polyline between its ends, so the curve follows the polyline more closely there. In the limit the curve is the
 polyline, which crosses and touches nothing, so the process ends. Tight stretches get as many points as their
@@ -834,8 +841,8 @@ $$E = 10 \sum \text{length} \;+\; \lambda \sum_{\text{points}} w \sum_{\text{nea
   <tr><td>length</td><td>the total length of all curves, weighted 10: the tension that keeps them short (v207;
   weight 1 before &mdash; see below).</td></tr>
   <tr><td>crowding</td><td>for each point (weighted by $w$, its share of its curve&rsquo;s length) a term
-  $\varphi(r) = \bigl((1/r - 1/H)/(1/c - 1/H)\bigr)^2$ for each nearby thing: each other curve once (its
-  nearest point), the curve itself where it comes back, each spot, the window&rsquo;s sides. $\varphi$ is 1 at the
+  $\varphi(r) = \bigl((1/r - 1/H)/(1/c - 1/H)\bigr)^2$ for each nearby thing: each stretch of another curve that
+  comes near (below), the curve itself where it comes back, each spot, the window&rsquo;s sides. $\varphi$ is 1 at the
   comfort distance $c$, like $(c/r)^2$ closer in, and falls smoothly to 0 at the horizon $H = 2c$, beyond which
   the thing is not felt (v190; before, $H$ was 256 pixels for every term, and a point felt everything within that
   distance). $c = 2 d_0$ everywhere: the curves need only stay apart, each keeping the minimum clearance from
@@ -847,7 +854,21 @@ $$E = 10 \sum \text{length} \;+\; \lambda \sum_{\text{points}} w \sum_{\text{nea
   of them had drifted together until no curve could pass between them). The term for the window&rsquo;s sides is
   infinite outside the window, so a curve point found outside it when R starts is first put back just inside
   (v275; one such point of a thin curve, 2 px past the top edge, let no step that kept it be taken, so R went on
-  and on, and an R that did end accepted the curve outside the window).</td></tr>
+  and on, and an R that did end accepted the curve outside the window).
+  <br><e>Stretches</e> (v322). Until then each other curve counted once, at its nearest point. Inside a U-turn of
+  one curve, a tongue, whatever lies between the two strands then felt only the nearer one, so along the midline the
+  energy had a crease, a V. Things settled exactly on it, and there the gradient is one-sided: it promises a gain no
+  step can give. In Peter&rsquo;s 500-seed game of 12/7, at move 337, the seeds of a long finger lay within 0.001 to
+  0.03 pixels of its midline, every box at the finger&rsquo;s end refused its first step, and R stopped, although
+  pulling the finger back lowered the energy by about 100 per pixel. Now another curve counts by its stretches: along
+  it, the distance $d(s)$ to the point has a local minimum for each stretch that comes near, and local maxima between
+  them, and the curve contributes $\sum \varphi(\text{minima}) - \sum \varphi(\text{maxima})$. Where one stretch is
+  near, that is the old term exactly. Inside a U-turn both strands count, smoothly, and where two stretches merge (two
+  minima and the maximum between them meet) the sum changes continuously. On a segment $d$ is convex, so a minimum is a
+  segment&rsquo;s nearest point (inside it, or a vertex both neighbors come to) and a maximum a vertex both neighbors
+  leave. Only what lies within the horizon counts, since $\varphi$ is 0 beyond it. With it, R on that picture pulled
+  the finger back across the whole drawing, and the total length of curve fell by a third; in a replay of the game
+  the long bundles of curves round the picture&rsquo;s sides never formed.</td></tr>
   <tr><td>bending</td><td>$D^2 \sum \theta^2/\ell$ over the turns $\theta$ between legs of length $\ell$: the
   discrete elastic energy $\int \kappa^2 ds$. A bend tighter than $D$ costs more than its length.</td></tr>
   <tr><td>angles</td><td>at a spot with $k$ curves, equal angles $2\pi/k$ (straight through a spot with two, 120°
@@ -988,7 +1009,16 @@ clearance alone decided which curves got them. In a finished 17-spot game, with 
 off, the picture drew together until two spots with three curves each were 18 pixels apart, and the curve between
 them turned at a radius of 2.1 pixels: every fallback was clear, none was accepted, and R was refused as
 &ldquo;too close&rdquo;. The
-result is refused if the position changed or the clearance is not positive. A curve whose pieces already suit its
+result is refused if the position changed or the clearance is not positive. Since v317, curves that cross or touch another curve are drawn as the descent&rsquo;s polylines, straight pieces
+through their points, as in the last fallback above. Two curves can touch, or cross and cross back, without the position
+changing, so the first test misses it. The descent lets this happen: it moves a point at most a third of the way to
+anything the point could hit, so points of two curves can close in on each other step by step without ever crossing,
+and the smooth curves fitted through such points can then cross on a scale of 10<sup>&minus;7</sup> pixels. The
+polylines themselves never cross. In the 500-seed game of the manual&rsquo;s series (v315), two curves leaving the same
+spot ended up 0.0000002 pixels apart, and the next move could not be drawn even thin, because a picture with crossing
+curves cannot be triangulated; the game stopped there. (v316 refused such an R altogether, which in a rerun of that
+game threw away eight R runs, the last at the end of the game.) R is now refused only if curves still cross after
+this, and the picture it started from had none. A curve whose pieces already suit its
 length keeps its knots as its points, so pressing <code>R</code> a second time starts where the
 first ended and changes next to nothing.</p>
 
@@ -1005,7 +1035,12 @@ inside the box, so the moving segments of two boxes can never meet. The energy i
 points can change, so a step costs what the box holds, not the picture. Each round shifts the grid by half a box
 (across, down, and both), so that points near a box&rsquo;s side are free in a later round. After each round the
 curves are re-spaced. When four rounds in a row move no point by a pixel, or gain less than a pixel&rsquo;s worth
-of energy a step, the descent of the whole picture has the last word.</p>
+of energy a step, the descent of the whole picture has the last word. Since v322 a quiet round counts whether or not
+the curves were re-spaced after it. Before, a re-spacing started the count afresh, and with the stretches (section
+4.5) curves often sit at the edge of their number of points: one curve or another tipped over every few rounds, and
+late in a game R went on for rounds that changed nothing visible (on a picture of the 200-seed game, 21 rounds
+instead of 8). The price, chosen by Peter (12/7): R may stop with a few pixels still to be gained, which a second R
+would take (on a small test picture a spot then moves 11 pixels, against 0.3 with the old rule).</p>
 
 <p>A round goes in four <e>passes</e>. The boxes of a pass are those of one color of a checkerboard in twos (column
 and row both even, and so on), so no two of them are neighbors. Every box of a pass starts from the picture as the
@@ -1438,7 +1473,14 @@ move is described as it is sent to the other computer in network play (section <
 end spots, the spots on one side of a one-boundary move, and the <code>gameKey</code> of the position it
 produces and of its mirror image. The same machinery as there finds it among the legal moves of the position being
 replayed and draws it with the computer&rsquo;s ladder (section <a href="#sec-intend">5.9</a>), enclosing exactly
-the boundaries the game enclosed. Spot indices are therefore the game&rsquo;s at every move, in any version.</p>
+the boundaries the game enclosed. Spot indices are therefore the game&rsquo;s at every move, in any version.
+A move that splits the outside region needs one more thing. The position does not say which region is outside: on a
+sphere, enclosing some of the outside&rsquo;s boundaries or enclosing all the others is the same move, and so is its
+key. In the plane they are not, and until v319 the replay took whichever way came first. Replaying the 500-seed game of
+the manual&rsquo;s series, move 32 enclosed everything but the 18 seeds the game had enclosed; the outside became the
+region holding those seeds, and every picture after it looked different. Since v319 such a move also carries the spots
+of the new bounded region. The way of drawing it that encloses those boundaries is tried first, and a move drawn the
+other way round is taken back like any move drawn as another.</p>
 
 <p><e>Reviewing a game</e> (v309). View &rarr; Review the game shows the present game as it grew, drawing nothing
 anew. A picture never changes a position, so the picture after $k$ steps is simply the first part of the present

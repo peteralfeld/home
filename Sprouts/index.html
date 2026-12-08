@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprouts</title>
-<link rel="stylesheet" href="style.css?v=315">
+<link rel="stylesheet" href="style.css?v=322">
 <!-- Firebase (compat SDK): the relay for two-computer play (menu Net) — the one thing not self-contained, as in Backgammon -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -12,7 +12,7 @@
 <body>
 
 <div id="menubar">
-  <span id="app-version">SPROUTS v. 315</span>
+  <span id="app-version">SPROUTS v. 322</span>
   <div class="menu">
     <button class="menu-title" id="help-title" data-tip="m-help">Help</button>
     <div class="menu-panel">
@@ -192,6 +192,7 @@
       <button class="item" id="cmd-log" data-tip="cmd-log">Save log as text</button>
       <button class="item" id="cmd-log-prev" data-tip="cmd-log-prev">Save the log of the last session</button>
       <button class="item" id="cmd-position" data-tip="cmd-position">Save position as text</button>
+      <label class="row" data-tip="opt-snapr">Snapshot after every R <input id="opt-snapr" type="checkbox"></label>
     </div>
   </div>
 </div>
@@ -366,22 +367,23 @@
   <div data-tip-for="cmd-save"><b>Save game as JSON.</b> Saves the whole game: the picture, the settings, the colors, the players, the drawing area&rsquo;s size and where the seeds first stood. The picture holds the moves in the order played, so a loaded game can be taken back move by move and replayed. Load game brings it all back.</div>
   <div data-tip-for="cmd-log"><b>Save log as text.</b> Saves this session&rsquo;s log: every move in words, the computer&rsquo;s thinking, room made or refused, with times and pixel figures &mdash; useful for reporting a problem.</div>
   <div data-tip-for="cmd-log-prev"><b>Save the log of the last session.</b> The log is kept in this browser as it grows, so after a crash or a reload the last session&rsquo;s log can still be saved. Only the one session before this one is kept.</div>
+  <div data-tip-for="opt-snapr"><b>Snapshot after every R</b> (off at first). When on, every R — by hand or automatic, accepted or refused — is followed at once by a snapshot, as with <kbd>B</kbd>: the picture, the game and the log, so that a long game's pictures can be studied R by R afterwards.</div>
   <div data-tip-for="cmd-position"><b>Save position as text.</b> The present position in words: whose turn it is, every region with the spots met going round each of its boundaries, and every spot with its curves and lives.</div>
 </div>
 
-<script src="geom.js?v=315"></script>
-<script src="relax.js?v=315"></script>
-<script src="route.js?v=315"></script>
-<script src="engine.js?v=315"></script>
-<script src="describe.js?v=315"></script>
-<script src="room.js?v=315"></script>
-<script src="thin.js?v=315"></script>
-<script src="moves.js?v=315"></script>
-<script src="redraw.js?v=315"></script>
-<script src="layout.js?v=315"></script>
-<script src="ai.js?v=315"></script>
-<script src="net.js?v=315"></script>
-<script src="regions.js?v=315"></script>
-<script src="ui.js?v=315"></script>
+<script src="geom.js?v=322"></script>
+<script src="relax.js?v=322"></script>
+<script src="route.js?v=322"></script>
+<script src="engine.js?v=322"></script>
+<script src="describe.js?v=322"></script>
+<script src="room.js?v=322"></script>
+<script src="thin.js?v=322"></script>
+<script src="moves.js?v=322"></script>
+<script src="redraw.js?v=322"></script>
+<script src="layout.js?v=322"></script>
+<script src="ai.js?v=322"></script>
+<script src="net.js?v=322"></script>
+<script src="regions.js?v=322"></script>
+<script src="ui.js?v=322"></script>
 </body>
 </html>
