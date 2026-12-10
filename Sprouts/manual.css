@@ -104,12 +104,15 @@ table.games td:last-child { text-align: left; }
 table.games td img { height: 60px; width: auto; vertical-align: middle; border: 1px solid #6495ED; }
 /* the series of games played to the end (v243): the spot counts across, one row per figure */
 table.series { border-collapse: collapse; margin: 0.5em 0 1.5em 2em; }
-table.series th, table.series td { padding: 4px 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.2); }
+table.series th, table.series td { padding: 2px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.2); }
 table.series th { color: #FFD700; }
-table.series tr th:first-child { text-align: left; }
-table.series td img { height: 60px; width: auto; vertical-align: middle; border: 1px solid #6495ED; }
+/* (12/10, Peter: "more compact … the leftmost header should be just one line") */
+table.series tr th:first-child { text-align: left; white-space: nowrap; }
+/* the second column: each row's least-squares fit c n^p over all the games */
+table.series td.fit { white-space: nowrap; color: rgba(255,255,255,.75); border-right: 1px solid rgba(255,255,255,.2); }
+table.series td img { height: 50px; width: auto; vertical-align: middle; border: 1px solid #6495ED; }
 
-/* the chart under the tables of games played to the end (an inline SVG: .z/series/chart.js) */
+/* the chart under the tables of games played to the end (an inline SVG: .z/series/loglog.js) */
 figure.series-chart { margin: 0.5em 0 1.5em 2em; max-width: 900px; }
 figure.series-chart svg { width: 100%; height: auto; display: block; }
 figure.series-chart figcaption { font-size: 16px; color: rgba(255,255,255,.75); margin-top: 0.3em; }
