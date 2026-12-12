@@ -1618,6 +1618,14 @@
     that of its mirror image, or the same canonical form). A drawing that encloses something else is taken back, and
     the next rung is climbed.
   </p>
+  <p>
+    A hint (<kbd>?</kbd>) on a human player's turn against a computer runs the same choice in the human's place: the
+    position as it stands, the computer player's own settings (its Player menu), the same candidates, search and
+    tie-breaking. It stops before the drawing: the move is named on the status line and in the log (with the verdict
+    when the search was exact) and marked in the picture &mdash; its start ringed, its end dashed, the spots it
+    encloses dotted &mdash; until the game changes. Nothing is played, and the computer may well choose differently
+    on its own turn when the choice among tied moves is random.
+  </p>
 
   <h2 id="sec-known">5.10. What is known about Sprouts</h2>
   <p>
@@ -1855,6 +1863,21 @@
     replaced: a replay of an 800-seed game froze the page for four minutes before its first move. Since the log
     names every move by its spots and the regions it creates, the positions of a game that crashed can be rebuilt
     from it, which is how several problems were found.
+  </p>
+  <p>
+    <e>The record of the moves</e> (v323). File &rarr; Save the moves as text writes the game as a short record: the
+    players, by the name given in their Player menu or else by what plays, then the moves in the game, one to a
+    line, and how the game ended or whose turn it is. A move is <i>a -&gt; b</i>, and when it splits a region, <i>a
+    -&gt; b enclosing &hellip;</i> with what lies inside the new closed curve: the boundaries of the new region that
+    is not on the old region&rsquo;s outer side (the outside, or the side of the region&rsquo;s outer boundary),
+    other than the move&rsquo;s own, a seed by its number and a piece by its spots (each once, from its lowest).
+    When the move runs along the region&rsquo;s outer boundary itself, both new regions border it, and the side with
+    fewer pieces is named. A dead piece inside is named too. The record is made from the game as it stands, so a
+    move that was undone is not in it. Each line needs the position before and after its move, so the lines are made
+    in the log&rsquo;s workers (<code>describe.recordLines</code>). Checked on four series games (10, 50, 100 and
+    300 seeds, 1,163 moves): the boundaries named are exactly one side of the split each move made. Over the net
+    each side sends its own player&rsquo;s name (in its greeting, and a <code>name</code> message when it changes),
+    and the host passes both names to the spectators.
   </p>
   <p>
     Saving never stops anything and works at any time, also while R, Z or the router is busy. A file is handed to

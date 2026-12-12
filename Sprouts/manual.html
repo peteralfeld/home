@@ -262,8 +262,8 @@
     <li>This user's guide, also opened in a new tab.</li>
     <li>A technical description of the software, also in a new tab.</li>
     <li>
-      A list of keyboard commands is shown in the drawing field. That list can also be invoked by typing <e>K</e>
-      (or <e>?</e>). To return to the drawing type <e>K</e> or <e>?</e> again, or hit the space bar. Section 6. of
+      A list of keyboard commands is shown in the drawing field. That list can also be invoked by typing <e>K</e>.
+      To return to the drawing type <e>K</e> again, or hit the space bar. Section 6. of
       this guide also lists the keyboard commands.
     </li>
   </ol>
@@ -465,6 +465,24 @@
     The parity searches also show the pair for their tie-breaking games, <e>Ties: random games per tied move</e>
     (100 by default) or <e> seconds for the tie</e>. The button <e>Same as Player 2</e> (in Player 1&rsquo;s menu,
     and the other way round) copies the other player&rsquo;s kind and settings.
+  </p>
+  <p>
+    Each Player menu also has a <e>Name</e> field, empty by default. A name you type there is used in the record of
+    the moves (File &rarr; <e>Save the moves as text</e>, see <a href="#sec-importing">Importing and Exporting</a>);
+    without a name the record lists the player by what plays (<e>Human</e>, <e>Random</e>, &hellip;). The names are
+    saved with the game. When you play over the net, the name you give your own player is passed on to the other
+    computer, and to anyone watching.
+  </p>
+  <p>
+    When you play against the computer you can ask it for a hint: type <e>?</e> on your turn. The computer then thinks
+    about the position in your place, exactly as it would on its own turn and with its own settings from its Player
+    menu, but it does not make the move. Instead the move is named on the status row (for example <e>Hint &mdash; 6
+    &rarr; 6 enclosing 1-8-2</e>) and marked in the drawing: its starting spot is ringed, its end spot has a dashed
+    ring, and the spots the new curve would enclose have dotted rings. The marks disappear as soon as the game
+    changes. You may follow the hint or not. The log also records the hint, and, when the search reached the end of
+    the game, whether you can win against best play. The space bar stops a hint that takes too long. When several
+    moves are equally good the computer picks one of them at random, so on its own turn it may choose differently
+    from what it suggested.
   </p>
   <p>
     By default Player 1 is human, and Player 2 uses fast parity search with 5 seconds allocated to each move.
@@ -1021,6 +1039,15 @@
       current log in the browser&rsquo;s storage. If the page crashes you can start a new Sprouts session and
       immediately select this option.
     </li>
+    <li>
+      <e>Save the moves as text</e> downloads a short record of the game: the two players (by their names, if they
+      have any), then the moves in the order they were made, one to a line, and finally who won, or whose turn it
+      is if the game is not over. Seeds are numbered 1, 2, &hellip; and each move&rsquo;s new spot gets the next
+      number. A move is written as <i>a -&gt; b</i>, the two spots it joins, and when it divides a region, as
+      <i>a -&gt; b enclosing x, y-z</i>, naming what lies inside the new closed curve: a seed by its number, a
+      connected piece by its spots. Only moves that are part of the game are recorded: a move that was taken back is
+      not in the record.
+    </li>
     <li><e>Save position as text</e> downloads a text file that describes the current topological position.</li>
     <li>
       <e>Snapshot after every R</e> (off by default): every R, by hand or automatic, accepted or refused, is
@@ -1124,6 +1151,8 @@
           after Load game: the same seeds as before)</td></tr>
       <tr><td><kbd>Enter</kbd></td><td>Start the game from the spots placed</td></tr>
       <tr><td><kbd>U</kbd></td><td>Undo the last move</td></tr>
+      <tr><td><kbd>?</kbd></td>
+        <td>Hint: on your turn against a computer, the move the computer would make in your place (marked, not played)</td></tr>
       <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd>, <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td>
         <td>Back / forward through the game one move at a time</td></tr>
       <tr><td><kbd>Space</kbd></td>
@@ -1158,7 +1187,7 @@
       <tr><th colspan="2">File and Help</th></tr>
       <tr><td><kbd>P</kbd></td><td>Save the picture as PNG</td></tr>
       <tr><td><kbd>B</kbd></td><td>Snapshot: picture, game and log, without stopping anything</td></tr>
-      <tr><td><kbd>K</kbd> or <kbd>?</kbd></td><td>This list</td></tr>
+      <tr><td><kbd>K</kbd></td><td>This list</td></tr>
     </table>
     <table>
       <tr><th colspan="2">With the mouse</th></tr>

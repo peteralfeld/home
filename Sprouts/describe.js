@@ -135,7 +135,50 @@
     return out;
   }
 
-  var api = { walk: walk, region: region, move: move, position: position, steps: steps, gameLines: gameLines };
+  /* (v323, Peter 12/12: File → Save the moves as text — "a -> b enclosing x, y, z") ONE STEP OF THE RECORD: a move as
+     "a -> b", and when it splits a region, "enclosing" and what lies inside the new closed curve — the boundaries of the
+     new region that is NOT on the old region's outer side, other than the move's own: a seed as its number, a piece as
+     its spots ("7-8", each once, walking round it from its lowest). The outer side: the outside, for a move in the
+     outside region; else the side of the region's outer boundary. When the move runs along that outer boundary itself
+     (both new regions border it), the side with fewer pieces is named (ties: the first). Like the computer's own
+     descriptions, "enclosing nothing" when the region had other pieces and none went inside. A spot added by hand:
+     "spot N added by hand". */
+  function piece(an, bd) {
+    var seen = {}, out = [];
+    walk(an, bd).split('-').forEach(function (t) { if (!seen[t]) { seen[t] = 1; out.push(t); } });
+    return out.join('-');
+  }
+  function recordLine(before, after) {
+    var n = after.edges.length, e1 = after.edges[n - 2], e2 = after.edges[n - 1], a = e1.a, z = e1.b, b = e2.b;
+    var s = num(a) + ' -> ' + num(b);
+    var an0 = E.analyse(before.spots, before.edges), an1 = E.analyse(after.spots, after.edges);
+    var r0 = an0.regionAt([after.spots[z].x, after.spots[z].y]);
+    var r1 = regionOfCycle(an1, cycleOfHalf(an1, 2 * (n - 2))), r2 = regionOfCycle(an1, cycleOfHalf(an1, 2 * (n - 2) + 1));
+    if (!r0 || !r1 || !r2 || r1 === r2) return s;
+    var others = function (r) { return r.boundaries.filter(function (bd) { return bd.spots.indexOf(z) < 0; }); };
+    var inner;
+    if (r0.key === -1) inner = r1.key === -1 ? r2 : r1;
+    else {
+      var ob = r0.boundaries.filter(function (bd) { return bd.cycle === r0.key; })[0], touched = ob && (ob.spots.indexOf(a) >= 0 || ob.spots.indexOf(b) >= 0);
+      var has = function (r) { return r.boundaries.some(function (bd) { return ob && bd.spots.indexOf(ob.spots[0]) >= 0 && bd.spots.indexOf(z) < 0; }); };
+      inner = !ob || touched ? (others(r2).length < others(r1).length ? r2 : r1) : has(r1) ? r2 : r1;
+    }
+    var list = others(inner).map(function (bd) { return piece(an1, bd); });
+    if (list.length) return s + ' enclosing ' + list.join(', ');
+    return r0.boundaries.length > 1 ? s + ' enclosing nothing' : s;
+  }
+  function recordLines(g, from, to, progress) {
+    var st = steps(g), out = [], prev = stateAfter(g, st, from);
+    for (var k = from; k < to && k < st.length; k++) {
+      var cur = stateAfter(g, st, k + 1);
+      out.push(st[k] === 'spot' ? 'spot ' + cur.spots.length + ' added by hand' : recordLine(prev, cur));
+      prev = cur;
+      if (progress) progress(k + 1 - from);
+    }
+    return out;
+  }
+
+  var api = { walk: walk, region: region, move: move, position: position, steps: steps, gameLines: gameLines, recordLines: recordLines };
   root.SproutsDescribe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : this);

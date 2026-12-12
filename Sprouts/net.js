@@ -165,7 +165,8 @@
      clearInterval, now }), and the hooks:
        log(text)                 the page's log
        open() / close()          the peer arrived / left
-       hello(msg)                the peer's greeting (host: a fresh guest needs a game)
+       hello(msg)                the peer's greeting (host: a fresh guest needs a game; v323: msg.name, its player's name)
+       name(msg)                 (v323) the peer's player's name changed: msg.name
        game(msg)                 (guest) the host started a game
        move(msg, done)           draw the peer's move; done(ok, why)
        undo(msg, done)           undo the last move; done(ok)
@@ -198,7 +199,7 @@
       conn = opts.connect();
       conn.on('open', function () {
         connected = true; S.connected = true; lastInbound = T.now(); reconnecting = false;
-        send({ type: 'hello', ver: opts.version, fresh: !!mine().fresh });
+        send({ type: 'hello', ver: opts.version, fresh: !!mine().fresh, name: mine().name || '' });
         startBeat(); startWatch();
         hooks.open();
       });
@@ -208,7 +209,7 @@
         hooks.close();
       });
       conn.on('data', incoming);
-      if (conn.open) { connected = true; S.connected = true; lastInbound = T.now(); send({ type: 'hello', ver: opts.version, fresh: !!mine().fresh }); startBeat(); startWatch(); hooks.open(); }
+      if (conn.open) { connected = true; S.connected = true; lastInbound = T.now(); send({ type: 'hello', ver: opts.version, fresh: !!mine().fresh, name: mine().name || '' }); startBeat(); startWatch(); hooks.open(); }
     }
     function reconnect(why) {
       if (left || reconnecting) return;
@@ -246,6 +247,9 @@
           if (msg.ver !== opts.version) log('Net: the other computer runs ' + msg.ver + ', this one ' + opts.version + ' — the two should be the same page.');
           else log('Net: the other computer runs ' + msg.ver + ' too.');
           hooks.hello(msg);
+          break;
+        case 'name':                               // (v323) the other player's name, changed in its Player menu
+          if (hooks.name) hooks.name(msg);
           break;
         case 'game':
           if (role === 1) break;                   // only the host starts games
@@ -323,6 +327,7 @@
 
     /* ---- outgoing (the page did something) ---- */
     S.start = function () { attach(); };
+    S.sendName = function (name) { send({ type: 'name', name: name }); };   // (v323)
     S.leave = function () {
       if (left) return;
       left = true;
