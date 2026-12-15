@@ -1206,6 +1206,75 @@
     </table>
   </div>
 
+  <h2 id="sec-how-big">How Big is the Game?</h2>
+  <p>
+    Sprouts looks simple, but the number of different ways a game can go grows extremely fast with the number of
+    initial seeds. To count them we need to say when two positions are the same. What matters is how the curves
+    connect the spots and divide the paper into regions, not the exact shapes of the curves; a mirror image counts
+    as the same, and so does a drawing in which another region is the outside (think of the game as played on a
+    sphere). Moreover, parts of the drawing where no move is left (stumps, and regions without two lives) make no
+    difference to the play, so two positions count as the same when exactly the same moves remain. This is how the
+    computer players see the game. Two games are the same if they pass through the same positions.
+  </p>
+  <table class="counts">
+    <tr><th rowspan="2">Initial seeds</th><th rowspan="2">Positions</th><th rowspan="2">Games</th>
+      <th colspan="2">First player</th></tr>
+    <tr><th>Normal play</th><th>Mis&egrave;re</th></tr>
+    <tr><td>1</td><td>3</td><td>1</td><td>loses</td><td>wins</td></tr>
+    <tr><td>2</td><td>22</td><td>34</td><td>loses</td><td>loses</td></tr>
+    <tr><td>3</td><td>212</td><td>13,642</td><td>wins</td><td>loses</td></tr>
+    <tr><td>4</td><td>2,454</td><td>23,047,498</td><td>wins</td><td>loses</td></tr>
+    <tr><td>5</td><td>32,140</td><td>119,489,200,745</td><td>wins</td><td>wins</td></tr>
+    <tr><td>6</td><td>465,651</td><td>1,461,136,817,429,061</td><td>loses</td><td>wins</td></tr>
+  </table>
+  <p>
+    In normal play the player who makes the last move wins; in Mis&egrave;re that player loses. The last two columns
+    say who wins when both players play perfectly. With one seed there is only one game: a loop, and then the only
+    connection left. The second player makes the last move, so the first player loses in normal play and wins in
+    Mis&egrave;re. With two seeds there are two possible first moves, connecting the two seeds or drawing a loop at
+    one of them (which side of the loop the other seed is on does not matter). From there the game can go 34
+    different ways: 10 games end after four moves and 24 after five, the longest possible. In both versions, both
+    first moves lose against best play.
+  </p>
+  <p>
+    The complete game tree of two-seed Sprouts drawn in <i>Winning Ways</i> by Berlekamp, Conway and Guy, and
+    reproduced in the paper by Applegate, Jacobson and Sleator,
+    <a href="https://www.cs.cmu.edu/~sleator/papers/sprouts.pdf" target="_blank">Computer Analysis of Sprouts</a>,
+    has 51 positions, because it also tells apart where the dead parts lie (we count 51 too when we do that). That
+    paper's own way of writing positions folds them into 20, where we count 22: it also merges positions in which a
+    spot is met twice going round a boundary with no live spot in between.
+  </p>
+  <p>
+    The number of games explodes: with six seeds there are about one and a half quadrillion. The number of positions
+    grows much more slowly, about ten to fifteen times with each additional seed, and the games are counted from the
+    positions without playing any of them out. Up to about seven or eight seeds the complete collection of positions
+    fits into an ordinary computer; beyond that a program has to restrict itself to the positions it needs to find
+    the winner. That is how Applegate, Jacobson and Sleator determined the winner for up to eleven seeds in normal
+    play and nine in Mis&egrave;re; the last two columns of the table agree with their results. The numbers in the
+    table were computed with this program's own description of positions.
+  </p>
+  <p>
+    Figure 3 shows all 51 positions of the game with two seeds, counted by drawing, in six rows: the start at the
+    top, then the positions after one, two, three, four and five moves (1, 2, 6, 11, 17 and 14 of them). Each
+    position is drawn in a small box of its own. The positions in a row are grouped by the position in the row above
+    from which they arise, and almost every one of them is drawn as that position plus one new curve, so you can
+    follow a game down the rows. (Three positions could not be drawn that way in the space available and were drawn
+    along another sequence of moves.) In each box the curves have the color of the player who drew them in that
+    little game: blue for the first player, green for the second. The game is over in all positions of the last row
+    and in five positions of the row above: only stumps and survivors are left there. Click the picture to see it in
+    full size, or <a href="index.html?game=games/two-seeds.json" target="_blank">Load</a> it into the program. The
+    program then treats all 51 boxes as one large position: you can play on in any box, or even connect spots in
+    different boxes, and <e>U</e> takes curves off one at a time in the order in which the sheet was stored. The
+    minimum clearance is set to 3 pixels for this picture.
+  </p>
+  <a href="games/two-seeds.png" target="_blank">
+    <figure style="margin: 0 15px 15px 0; max-width: 100%;">
+      <img src="games/two-seeds-thumb.jpg" style="width: 1000px; max-width: 100%; height: auto;"
+        alt="all 51 positions of two-seed Sprouts in six rows">
+      <figcaption style="text-align: left; font-size: 0.9em;">Fig. 3: The complete game of two seeds</figcaption>
+    </figure>
+  </a>
+
   <h2>AI Assisted Programming</h2>
   <p>
     I have been programming computers for more than 50 years, and this project has been different from all preceding

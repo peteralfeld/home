@@ -96,6 +96,12 @@ table.spot-kinds td.swatch { background: var(--c); color: #fff; font-weight: bol
 .keys-cols td:first-child { white-space: nowrap; }
 .keys-cols kbd { font: inherit; font-weight: bold; padding: 0 5px; border: 1px solid rgba(255,255,255,.6);
                  border-radius: 3px; background: rgba(255,255,255,.12); }
+/* How Big is the Game? — the counts of positions and games */
+table.counts { border-collapse: collapse; margin: 0.5em 0 1em 2em; }
+table.counts th, table.counts td { padding: 3px 14px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.2); }
+table.counts th { color: #FFD700; text-align: center; }
+table.counts td:first-child, table.counts td:nth-child(n+4) { text-align: center; }
+
 /* the table of games played to the end (Making Room) */
 table.games { border-collapse: collapse; margin: 0.5em 0 1em 2em; }
 table.games th, table.games td { padding: 4px 14px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.2); }
