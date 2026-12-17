@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let inboundWatchdog  = null;       // interval that reconnects when inbound goes silent
   let reconnecting     = false;      // guard while an auto-reconnect is in flight
   const INBOUND_SILENCE_MS = 10000;  // no inbound this long (heartbeats are 3s) → reconnect
+  let silenceLimit     = INBOUND_SILENCE_MS;   // watchdog patience; doubles while the peer stays absent
   // Backlog-skip high-water mark (see makeFirebaseConnection). Firebase push() keys are
   // chronologically ordered, so "already handled" is a COMPARISON that survives a reconnect,
   // not a snapshot taken at attach time that swallows whatever arrived while we were rebuilding.
@@ -5722,7 +5723,9 @@ if (view === 'white') {
 
   // A DataConnection-like shim over Firebase so setupConnectionListeners() and every
   // existing conn.send(...) / conn.on('data') call work unchanged. role: 1=host, 2=guest.
-  function makeFirebaseConnection(roomCode, role) {
+  // resuming: this replaces a channel of a game in progress (reconnectNetwork), so finding the
+  // opponent absent is news to report, not the normal state of a room that is still waiting.
+  function makeFirebaseConnection(roomCode, role, resuming = false) {
     const roomRef  = fbDb.ref('rooms/' + roomCode);
     const outRef   = roomRef.child(role === 1 ? 'host2guest' : 'guest2host');
     const inRef    = roomRef.child(role === 1 ? 'guest2host' : 'host2guest');
@@ -5731,6 +5734,8 @@ if (view === 'white') {
 
     const handlers = { open: [], data: [], close: [] };
     const fire = (evt, arg) => (handlers[evt] || []).forEach((cb) => { try { cb(arg); } catch (e) { sysLog('[Network] handler error: ' + e.message); } });
+
+    const infoRef  = fbDb.ref('.info/connected');   // is THIS machine's socket to Firebase up?
 
     const conn = {
       open: false,
@@ -5748,6 +5753,9 @@ if (view === 'white') {
       close() {
         // Clear our presence (the opponent sees us leave) AND detach the inbound/presence
         // listeners, so a "Leave" that does NOT reload the page leaves nothing live behind.
+        // Our own two listeners go FIRST, or clearing the flag would make them restore it.
+        try { infoRef.off('value', onSocket); } catch (e) {}
+        try { meRef.off('value', onOwnFlag); } catch (e) {}
         try { meRef.set(null); } catch (e) {}
         try { otherRef.off(); } catch (e) {}
         try { inRef.off(); } catch (e) {}
@@ -5756,15 +5764,52 @@ if (view === 'white') {
     };
 
     // Presence: announce self; auto-clear on tab close / refresh / disconnect.
-    meRef.set(true);
-    meRef.onDisconnect().remove();
+    // ⚠️ The flag must be set again on EVERY connection, not once. When our socket drops, the
+    // server runs onDisconnect and deletes it; the SDK then reconnects by itself and everything
+    // works again EXCEPT the flag. Setting it once left the opponent looking at "Opponent
+    // Disconnected" for the rest of the session (12/15: both flags lost, 31 minutes).
+    let socketUp = false, dropped = false, refused = false;
+    const announce = () => {
+      meRef.onDisconnect().remove();
+      meRef.set(true).catch((e) => { refused = true; sysLog('[Network] Could not announce presence: ' + e.message); });
+    };
+    const onSocket = (snap) => {
+      const up = snap.val() === true;
+      if (up) {
+        if (dropped) sysLog('[Network] Connection to the server restored — announcing presence again.');
+        dropped = false;
+        announce();
+      } else if (socketUp) {
+        dropped = true;
+        sysLog('[Network] This machine lost its connection to the server.');
+      }
+      socketUp = up;
+    };
+    // The server can notice a dead socket long after we have replaced it, and then deletes the
+    // flag the NEW socket set. So watch our own flag and put it back if it goes while we are here.
+    const onOwnFlag = (snap) => {
+      if (snap.val() === true || !socketUp || refused) return;
+      sysLog('[Network] Our presence flag was cleared while we are connected — restoring it.');
+      announce();
+    };
+    infoRef.on('value', onSocket);
+    meRef.on('value', onOwnFlag);
 
-    // "Open" when the other side is present; "close" when they leave.
-    let opened = false;
+    // "Open" when the other side is present; "close" when they leave. null = not yet known.
+    let opened = resuming ? null : false;
+    const peerHere = (how) => {
+      if (opened) return;
+      opened = true; conn.open = true;
+      sysLog(`[Network] ${how} — channel open.`);
+      fire('open');
+    };
     otherRef.on('value', (snap) => {
-      const present = snap.val() === true;
-      if (present && !opened) { opened = true; conn.open = true; sysLog('[Network] Peer present — channel open.'); fire('open'); }
-      else if (!present && opened) { opened = false; conn.open = false; fire('close'); }
+      if (snap.val() === true) peerHere('Peer present');
+      else if (opened !== false) {
+        opened = false; conn.open = false;
+        sysLog('[Network] Peer marked absent.');
+        fire('close');
+      }
     });
 
     // Deliver only messages that arrive AFTER we attach. A (re)connect must NOT replay the
@@ -5798,7 +5843,9 @@ if (view === 'white') {
         inboundHighWater = snap.key;
         let msg = snap.val();
         if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (e) { return; } }
-        if (msg) fire('data', msg);
+        if (!msg) return;
+        peerHere('Message from a peer marked absent');   // a message proves it is there, whatever the flag says
+        fire('data', msg);
       });
     });
 
@@ -6003,8 +6050,12 @@ function initNetworkGame(role) {
       stopInboundWatchdog();
       inboundWatchdog = setInterval(() => {
         if (!isNetworkGame || !gameStarted || game.winner || reconnecting) return;
-        if (!conn || !conn.open) return;                 // a real disconnect flips conn.open; skip
-        if (Date.now() - lastInboundAt > INBOUND_SILENCE_MS) {
+        // ⚠️ Do NOT skip when the peer is marked absent (!conn.open): if both sides are marked absent
+        // at once, each would wait for the other for ever (12/15). An opponent who really has left
+        // never answers, so the wait doubles with each fruitless try; handleOpen resets it.
+        if (!conn) return;
+        if (Date.now() - lastInboundAt > silenceLimit) {
+          if (!conn.open) silenceLimit *= 2;
           reconnectNetwork(`no inbound for ${Math.round((Date.now() - lastInboundAt) / 1000)}s`);
         }
       }, 4000);
@@ -6021,7 +6072,7 @@ function initNetworkGame(role) {
       try { if (conn) conn.close(); } catch (e) {}
       if (NET_TRANSPORT === 'firebase' && fbDb) {
         try { fbDb.goOffline(); fbDb.goOnline(); } catch (e) {}   // force a fresh websocket
-        conn = makeFirebaseConnection(currentRoomCode, localPlayerRole);
+        conn = makeFirebaseConnection(currentRoomCode, localPlayerRole, true);
       } else {
         conn = makePhpConnection(currentRoomCode, localPlayerRole);
       }
@@ -6034,7 +6085,7 @@ function initNetworkGame(role) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
       if (!isNetworkGame || !gameStarted || game.winner || reconnecting) return;
-      if (!conn || !conn.open) return;
+      if (!conn) return;
       if (Date.now() - lastInboundAt > 4000) reconnectNetwork('tab foregrounded');
     });
 
@@ -6237,6 +6288,7 @@ function initNetworkGame(role) {
       startHeartbeat();   // begin periodic authoritative-state broadcasts (both sides)
       lastInboundAt = Date.now();   // channel is live; reset the inbound watchdog clock
       reconnecting = false;
+      silenceLimit = INBOUND_SILENCE_MS;
       startInboundWatchdog();       // auto-reconnect if inbound later goes silent
     };
 
