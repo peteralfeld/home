@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=34">
+</head>
+<body>
+
+<div id="menubar">
+  <span id="app-version">FRACTALS v. 34</span>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
+    <div class="menu-panel">
+      <button class="item" id="cmd-keys" data-tip="Lists what the mouse and the keys do.">Keyboard Commands <kbd>K</kbd></button>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #f35a6c" data-tip="Move between views.">View</button>
+    <div class="menu-panel">
+      <button class="item" id="cmd-default" data-tip="Begins afresh, with the whole set and all settings as they were at first. This is the same as reloading the page: the earlier views and the log are gone, and full screen ends.">Default</button>
+      <button class="item" id="cmd-home" data-tip="Shows the whole Mandelbrot set.">Whole set <kbd>H</kbd></button>
+      <button class="item" id="cmd-back" data-tip="Returns to the view before the last rectangle or zoom.">Earlier view <kbd>&lt;</kbd></button>
+      <button class="item" id="cmd-forward" data-tip="After <kbd>&lt;</kbd>: goes forward again.">Later view <kbd>&gt;</kbd></button>
+      <button class="item" id="cmd-approach" data-tip="Goes back to the whole set and zooms in from there until the present view is reached again. The speed is set in the Zoom menu, and can be changed on the way. A click on the picture or <kbd>Esc</kbd> stops it.">Zoom in <kbd>Z</kbd></button>
+      <button class="item" id="cmd-full" data-tip="Full screen on and off.">Full screen <kbd>F</kbd></button>
+      <label class="row" data-tip="How far you look away from straight down, in degrees. With 0 you see the picture as a map, near 85 you look almost along the ground.">Tilt
+        <span class="val" id="val-tilt"></span><input id="opt-tilt" type="range" min="0" max="85" step="any" value="0"></label>
+      <label class="row" data-tip="The direction in which you look, as on a compass: 0&deg; is toward the top of the map, 90&deg; toward its right side.">Turn
+        <span class="val" id="val-turn"></span><input id="opt-turn" type="range" min="0" max="360" step="any" value="0"></label>
+      <button class="item" id="cmd-down" data-tip="Ends tilting and turning: the picture is a map again.">Look straight down <kbd>D</kbd></button>
+      <label class="row" data-tip="When the picture stands still, it is computed again and again for points shifted by a fraction of a pixel, and the colors are averaged. This brings out structure that is finer than a pixel, which otherwise looks like noise.">Points per pixel
+        <select id="opt-samples">
+          <option value="1">1</option>
+          <option value="4">4</option>
+          <option value="16">16</option>
+          <option value="64" selected>64</option>
+          <option value="256">256</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #fc6300" data-tip="How rectangles and zooming work.">Zoom</button>
+    <div class="menu-panel">
+      <label class="row" data-tip="<b>Constant:</b> the rectangle has the shape of the drawing field, and you see exactly what you outlined.<br><b>Free:</b> the rectangle can have any shape. All of it is shown, undistorted, with some extra area on two sides.">Rectangle
+        <select id="opt-shape">
+          <option value="constant" selected>Constant shape</option>
+          <option value="free">Free shape</option>
+        </select>
+      </label>
+      <label class="row" data-tip="How many times per second the magnification doubles while a mouse button is held down. It is also the speed of flying.">Doublings per second
+        <span class="val" id="val-speed"></span><input id="opt-speed" type="range" min="0.25" max="4" step="0.25" value="1"></label>
+      <label class="row" data-tip="<b>Deep zoom:</b> one orbit is computed with as many digits as the magnification needs, and the graphics card computes how the orbits of all the other points differ from it.<br><b>32-bit numbers only:</b> shows what happens when the graphics card's own numbers are not enough.">Arithmetic
+        <select id="opt-arithmetic">
+          <option value="deep" selected>Deep zoom</option>
+          <option value="single">32-bit numbers only</option>
+        </select>
+      </label>
+      <label class="row single" data-tip="<b>On:</b> magnifying stops when two neighboring rows or columns of pixels would become the same number.<br><b>Off:</b> it goes on. Blocks of one color appear, each block being a single 32-bit number, until one of them fills the drawing field.">Stop where the precision runs out <input id="opt-stop" type="checkbox"></label>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #126c3f" data-tip="How the number of iterations is turned into a color.">Colors</button>
+    <div class="menu-panel">
+      <label class="row" data-tip="<b>Continuous:</b> the color changes gradually with the number of iterations.<br><b>Close and far:</b> a mixture of two colors, one for points close to the set and one for points far from it. Red, green and blue are multiplied by the factor, and what exceeds 255 starts again at 0.<br><b>One color:</b> all points outside the set have the same color. With a relief, the light alone then shows the shape of the land.">Coloring
+        <select id="opt-coloring">
+          <option value="continuous" selected>Continuous</option>
+          <option value="mixed">Close and far</option>
+          <option value="plain">One color</option>
+        </select>
+      </label>
+      <label class="row" data-tip="<b>On:</b> iterations are counted from the smallest number in view, so that deep pictures, where all the numbers are large, keep their contrast.<br><b>Off:</b> a point has the same color in every view.">Adapt to the view <input id="opt-adapt" type="checkbox" checked></label>
+      <div class="row color" id="color-set" data-tip="The color of the points in the set. Choose a color, or type its red, green and blue, each from 0 to 255.">The set</div>
+      <div class="row color plain" id="color-plain" data-tip="The color of all points outside the set.">Outside</div>
+      <div class="row color mixed" id="color-close" data-tip="The color of the points close to the set, which need many iterations. It is reached at 1,000 iterations and the mixture continues beyond that.">Close color</div>
+      <div class="row color mixed" id="color-far" data-tip="The color of the points far from the set, which need few iterations.">Far color</div>
+      <label class="row mixed" data-tip="The mixture's red, green and blue are multiplied by this number, modulo 256. The larger it is, the more sudden changes of color there are.">Factor <input id="opt-factor" type="number" min="0" step="0.5" value="1"></label>
+      <label class="row continuous" data-tip="The colors that a point outside the set can have.">Colors <select id="opt-palette"></select></label>
+      <label class="row continuous" data-tip="How slowly the colors change as the number of iterations grows. Farther right means fewer repetitions.">Spread
+        <span class="val" id="val-spread"></span><input id="opt-spread" type="range" min="1" max="20" step="0.5" value="5"></label>
+      <label class="row continuous" data-tip="<b>On:</b> the colors change continuously.<br><b>Off:</b> one color for each number of iterations, so that the bands can be seen.">Smooth colors <input id="opt-smooth" type="checkbox" checked></label>
+      <label class="row continuous" data-tip="<b>On:</b> the colors keep their hue but are all made equally bright, so that in a relief only the light makes a point bright or dark.<br><b>Off:</b> the colors as they are.">Even brightness <input id="opt-even" type="checkbox"></label>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #7a4fa3" data-tip="Shows the picture as a landscape, seen from straight above and lit from one side.">Relief</button>
+    <div class="menu-panel">
+      <label class="row" data-tip="What the altitude of a point is.<br><b>Iterations:</b> their number, made continuous. The set is an infinitely high plateau.<br><b>Root</b> and <b>logarithm of iterations:</b> the same, with gentler slopes near the set.<br><b>Potential:</b> the set is a lake, and the land rises smoothly from it.<br><b>Distance, estimated:</b> the set is a lake, and the slopes are equally steep at all magnifications. The true distance is between one and four times as large.<br><b>Distance, true:</b> all slopes are equal, and there are sharp ridges where two points of the set are equally near. Points of the set outside the picture count too.">Altitude
+        <select id="opt-altitude">
+          <option value="none">None (flat)</option>
+          <option value="iterations">Iterations</option>
+          <option value="root">Root of iterations</option>
+          <option value="logarithm">Logarithm of iterations</option>
+          <option value="potential">Potential</option>
+          <option value="distance">Distance, estimated</option>
+          <option value="nearest" selected>Distance, true</option>
+        </select>
+      </label>
+      <label class="row relief" data-tip="All altitudes are multiplied by this number.">Height
+        <span class="val" id="val-height"></span><input id="opt-height" type="range" min="-5" max="5" step="0.5" value="0"></label>
+      <label class="row plateau" data-tip="In a tilted view the plateau, which is infinitely high, is cut off at this altitude, given in percent of the picture's width, but not above the altitude of the largest number of iterations in the picture.<br><b>No cut</b> (at the right end): always at the altitude of the largest number.">Cut off at
+        <span class="val" id="val-cut"></span><input id="opt-cut" type="range" min="1" max="51" step="1" value="10"></label>
+      <label class="row relief" data-tip="Where the light comes from, as on a compass: 0&deg; is the top of the picture, 90&deg; the right side. Light from the upper left is usual for maps; with light from below, mountains tend to look like valleys.">Light from
+        <span class="val" id="val-light"></span><input id="opt-light" type="range" min="0" max="345" step="15" value="315"></label>
+      <label class="row relief" data-tip="How high the light stands above the horizon. The lower it is, the more the gentle slopes show.">Light above horizon
+        <span class="val" id="val-elevation"></span><input id="opt-elevation" type="range" min="5" max="85" step="5" value="45"></label>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="menu-title" style="--menu-bg: #51a27e" data-tip="Load and save scenes; save the picture and the log.">File</button>
+    <div class="menu-panel">
+      <button class="item" id="cmd-load" data-tip="Shows a scene that was saved as JSON: the same rectangle, with the same settings. If the drawing field has another shape now, all of the rectangle is shown, with some extra area on two sides.">Load scene&hellip;</button>
+      <button class="item" id="cmd-png" data-tip="Saves the drawing field as it is now, as a PNG file.">Save picture as PNG <kbd>P</kbd></button>
+      <button class="item" id="cmd-snap" data-tip="Saves the picture, the scene and the log at once, as three files with the same time in their names.">Snapshot: picture, scene and log <kbd>B</kbd></button>
+      <button class="item" id="cmd-json" data-tip="Saves all that is needed to show this picture again: its rectangle with all digits, and the settings of the program; also the size and the range of the numbers of iterations.">Save scene as JSON</button>
+      <button class="item" id="cmd-log" data-tip="Saves what has happened since the page was loaded: the views, the reference orbits and any trouble. Useful for reporting a problem.">Save log as text</button>
+    </div>
+  </div>
+</div>
+<div id="statusbar"><span id="note"></span><span id="status"></span></div>
+
+<div id="stage">
+  <canvas id="field"></canvas>
+  <div id="rect" hidden></div>
+  <div id="keys-overlay" hidden>
+    <h2>Keyboard Commands</h2>
+    <p><kbd>Space</kbd> returns to the picture.</p>
+    <table>
+      <tr><th colspan="2">View</th></tr>
+      <tr><td><kbd>H</kbd></td><td>The whole set</td></tr>
+      <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd></td><td>Earlier view, later view</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Zoom in from the whole set to the present view</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Full screen on / off</td></tr>
+      <tr><td><kbd>D</kbd></td><td>Look straight down</td></tr>
+      <tr><th colspan="2">Flying (hold the key)</th></tr>
+      <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Fly forward, backward</td></tr>
+      <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Turn to the left, to the right</td></tr>
+      <tr><td><kbd>Shift</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Fly sideways</td></tr>
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td><td>Rise, descend</td></tr>
+      <tr><th colspan="2">Files and help</th></tr>
+      <tr><td><kbd>P</kbd></td><td>Save the picture as PNG</td></tr>
+      <tr><td><kbd>B</kbd></td><td>Snapshot: picture, scene and log</td></tr>
+      <tr><td><kbd>K</kbd></td><td>This list</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Cancel a rectangle, stop the zoom of <kbd>Z</kbd>, close a menu</td></tr>
+      <tr><th colspan="2">Mouse</th></tr>
+      <tr><td>Left button, then move</td><td>Drag out a rectangle, which is enlarged to the whole drawing field</td></tr>
+      <tr><td>Left button, held still</td><td>After half a second, zoom in on the cursor, or, in a tilted view, fly toward it; move the mouse to steer</td></tr>
+      <tr><td><kbd>Shift</kbd> and left button, then move</td><td>Shift the picture: the point under the cursor goes with the mouse</td></tr>
+      <tr><td>Right button, held</td><td>After half a second, zoom out or fly away in the same way</td></tr>
+      <tr><td>Wheel</td><td>Tilt the view</td></tr>
+      <tr><td>Wheel pressed, then move</td><td>Turn and tilt the view</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const logLines = [];
+let card = '';   // the name of the graphics card
+
+/* ======================== ARITHMETIC ========================
+   A coordinate is a BigInt b with p binary places, standing for b / 2^p. The center of a view is kept this
+   way, so that it stays exact at any magnification, whatever arithmetic the picture itself is computed in.
+   A length, such as the width of a pixel, can be far smaller than the smallest double. It is kept as { m, e }, standing for m 2^e with 1 <= m < 2. */
+function scaled(x, e = 0) {   // x 2^e
+  if (!(x > 0)) return { m: 0, e: 0 };
+  let k = Math.floor(Math.log2(x)), m = x * 2 ** -k;
+  if (m < 1) { m *= 2; k--; } else if (m >= 2) { m /= 2; k++; }   // (log2 is rounded)
+  return { m, e: e + k };
+}
+const times = (a, x) => scaled(a.m * x, a.e);
+const quotient = (a, b) => scaled(a.m / b.m, a.e - b.e);
+const ratio = (a, b) => a.m / b.m * 2 ** (a.e - b.e);   // the same as an ordinary number: 0 or Infinity if it is out of their range
+const ordinary = a => a.m * 2 ** a.e;
+const log2Of = a => Math.log2(a.m) + a.e;
+const larger = (a, b) => !b.m || a.m && (a.e > b.e || a.e === b.e && a.m > b.m) ? a : b;   // (zero has no exponent to be compared)
+const bitsOf = b => { const t = b.toString(16); return 4 * (t.length - 1) + 32 - Math.clz32(parseInt(t[0], 16)); };   // (b > 0)
+function exponential(a, digits) {   // like toExponential
+  if (!a.m) return (0).toExponential(digits);
+  const M = BigInt(a.m * 2 ** 52), E = a.e - 52, least = 10n ** BigInt(digits);
+  for (let t = Math.floor(log2Of(a) * Math.LOG10E * Math.LN2); ; ) {
+    const k = digits - t;
+    let top = 2n * M, bottom = 1n;
+    if (k >= 0) top *= 10n ** BigInt(k); else bottom *= 10n ** BigInt(-k);
+    if (E >= 0) top <<= BigInt(E); else bottom <<= BigInt(-E);
+    const n = (top + bottom) / (2n * bottom);
+    if (n < least) { t--; continue; }
+    if (n >= 10n * least) { t++; continue; }
+    const text = n.toString();
+    return text[0] + (digits ? '.' + text.slice(1) : '') + 'e' + (t < 0 ? '-' : '+') + Math.abs(t);
+  }
+}
+function fromExponential(text) {
+  const m = /^(\d+)\.?(\d*)(?:e([-+]?\d+))?$/i.exec(text);
+  if (!m) throw new Error(`"${text}" is not a size`);
+  const k = +(m[3] || 0) - m[2].length, digits = BigInt(m[1] + m[2]);
+  if (!digits) return scaled(0);
+  const top = k > 0 ? digits * 10n ** BigInt(k) : digits, bottom = k < 0 ? 10n ** BigInt(-k) : 1n;
+  const shift = Math.max(0, bitsOf(bottom) - bitsOf(top) + 64), q = (top << BigInt(shift)) / bottom, cut = Math.max(0, bitsOf(q) - 64);
+  return scaled(Number(q >> BigInt(cut)), cut - shift);
+}
+function toFixedPoint(d, p) {
+  if (d === 0) return 0n;
+  const e = Math.floor(Math.log2(Math.abs(d))) - 53, m = BigInt(d / 2 ** e), s = BigInt(p + e);
+  return s >= 0n ? m << s : m >> -s;
+}
+const lengthOf = (x, unit, p) => toFixedPoint(x * unit.m, p + unit.e);   // x times the length `unit`, with p places
+function toNumber(b, p) {
+  if (p > 960) { b >>= BigInt(p - 960); p = 960; }   // (2^p must be a double)
+  return Number(b) / 2 ** p;
+}
+function fromDecimal(text, p) {
+  const m = /^([-+]?)(\d+)\.?(\d*)$/.exec(text);
+  if (!m) throw new Error(`"${text}" is not a coordinate`);
+  const b = (BigInt(m[2] + m[3]) << BigInt(p)) / 10n ** BigInt(m[3].length);
+  return m[1] === '-' ? -b : b;
+}
+function toDecimal(b, p, digits) {
+  const neg = b < 0n, half = 1n << BigInt(p - 1);
+  const s = (((neg ? -b : b) * 10n ** BigInt(digits) + half) >> BigInt(p)).toString().padStart(digits + 1, '0');
+  return (neg ? '\u2212' : '') + s.slice(0, -digits) + '.' + s.slice(-digits);
+}
+
+/* ======================== FUNCTIONS ========================
+   Everything that depends on the function being iterated, in WGSL (the graphics card's language):
+   start, step: the iteration; derived: the derivative of step(z, c) with respect to c, when that of z is D; escaped: the
+   stopping rule; n + fraction(z): a number that grows continuously with the number of iterations n; reach: the binary
+   logarithm of |z| ln|z|, which divided by |D| is the approximate distance from the set (between half and twice the true one near the
+   set, by Koebe's theorem); and the part of the plane that shows the whole thing. */
+const FUNCTIONS = {
+  mandelbrot: {
+    wgsl: `
+      fn start(c: vec2f) -> vec2f { return vec2f(0.0); }
+      fn step(z: vec2f, c: vec2f) -> vec2f { return vec2f(z.x * z.x - z.y * z.y + c.x, 2.0 * z.x * z.y + c.y); }
+      fn derived(z: vec2f, D: vec2f) -> vec2f { return 2.0 * vec2f(z.x * D.x - z.y * D.y, z.x * D.y + z.y * D.x) + vec2f(1.0, 0.0); }
+      // |z| > 2 decides; the larger radius makes the fraction smooth
+      fn escaped(z: vec2f) -> bool { return dot(z, z) > 65536.0; }
+      fn fraction(z: vec2f) -> f32 { return 4.0 - log2(0.5 * log2(dot(z, z))); }
+      fn reach(z: vec2f) -> f32 { return 0.5 * log2(dot(z, z)) + log2(0.5 * log(dot(z, z))); }`,
+    xmin: -2, xmax: 0.4712, ymin: -1.1228, ymax: 1.1228
+  }
+};
+const FUNCTION = FUNCTIONS.mandelbrot;
+
+/* ======================== VIEWS ========================
+   A view: center (x, y) with p places, and `unit`, the width of a pixel, for a field of W x H pixels, and `turn`, the compass direction, in degrees, that is up in it.
+   Offsets in "pixels of a view" have the directions of the map, east and south; turned() makes them from those on the screen, right and down. */
+let W = 0, H = 0;
+function makeView(x, y, p, unit) {
+  const need = Math.ceil((64 - log2Of(unit)) / 64) * 64;   // 64 places or more beyond the pixel
+  if (need > p) { x <<= BigInt(need - p); y <<= BigInt(need - p); p = need; }
+  return { x, y, p, unit, W, H, turn: camera.turn };
+}
+function turned(x, y, degrees) {
+  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [x * c - y * s, x * s + y * c];
+}
+function homeView() {
+  const f = FUNCTION, margin = 1.1;
+  const h = margin * Math.max((f.xmax - f.xmin) / W, (f.ymax - f.ymin) / H);
+  const v = makeView(toFixedPoint((f.xmin + f.xmax) / 2, 64), toFixedPoint((f.ymin + f.ymax) / 2, 64), 64, scaled(h));
+  v.home = true;
+  return v;
+}
+/* The same view in the present field: all that was visible stays visible */
+function refit(v) {
+  const o = v.origin || v;   // (the view before any change of the field's size, so that F twice changes nothing)
+  if (o.W === W && o.H === H) return o;
+  return o.home ? homeView() : { ...makeView(o.x, o.y, o.p, times(o.unit, Math.max(o.W / W, o.H / H))), origin: o };
+}
+/* How far v's center is from u's, in pixels of u (y down) */
+function offset(v, u) {
+  const p = Math.max(v.p, u.p), up = (b, q) => b << BigInt(p - q);
+  return [toNumber(up(v.x, v.p) - up(u.x, u.p), p + u.unit.e) / u.unit.m, -toNumber(up(v.y, v.p) - up(u.y, u.p), p + u.unit.e) / u.unit.m];
+}
+/* The 32-bit coordinates of a view's pixels, as sums of two pairs of numbers, one for the column and one for the row. (x0, y0): the view's center */
+function grid(v, x0, y0, unit) {
+  const a = new Float32Array(2 * (v.W + v.H)), [c, s] = turned(1, 0, v.turn);
+  for (let i = 0; i < v.W; i++) { const x = i + 0.5 - v.W / 2; a[2 * i] = x0 + x * c * unit; a[2 * i + 1] = -x * s * unit; }
+  for (let j = 0; j < v.H; j++) { const y = j + 0.5 - v.H / 2, k = 2 * (v.W + j); a[k] = -y * s * unit; a[k + 1] = y0 - y * c * unit; }
+  return a;
+}
+/* How many columns and rows of pixels are distinct in 32-bit numbers (of a view that is not turned; otherwise it is much the same) */
+function coordinates(v) {
+  const x = toNumber(v.x, v.p), y = toNumber(v.y, v.p), h = ordinary(v.unit), distinct = (n, at) => { let k = 1; for (let i = 1; i < n; i++) if (Math.fround(at(i)) !== Math.fround(at(i - 1))) k++; return k; };
+  const columns = distinct(v.W, i => x + (i + 0.5 - v.W / 2) * h), rows = distinct(v.H, j => y - (j + 0.5 - v.H / 2) * h);
+  return { columns, rows, resolved: columns === v.W && rows === v.H };
+}
+
+/* ======================== DEEP ZOOM ========================
+   Perturbation, for z^2 + c. One orbit Z(m), that of the reference point C, is computed with as many digits as needed.
+   For the pixel c = C + dc the orbit is Z(m) + d, and d obeys d -> (2 Z + d) d + dc, in which nothing cancels, so that
+   32-bit numbers are enough for d. Whenever |Z + d| < |d|, Z + d itself becomes the new d and m goes back to 0, where
+   Z = 0 ("rebasing"): the next steps of the pixel's orbit are the same, but no digits are lost.
+   As long as d is so small that d^2 does not matter, a step is linear in d and dc, and so are 2, 4, 8, ... steps
+   together: d -> A d + B dc. The table holds A and B for the blocks of 2^l steps that begin at m = 1 + j 2^l,
+   and the size that d must not exceed for the block to be used. */
+const LOWEST = 2;     // the shortest blocks in the table are of 2^LOWEST steps
+const ZERO = -(2 ** 29);   // the exponent of the number 0: below all others, and two of them can still be added
+
+/* This function runs in a worker, so it can use nothing from outside. Messages to it:
+     { id, x, y, places, length, reach, tolerance, lowest, zero, longest }   begin the orbit of x + iy (with that many binary places)
+     { length }   continue to that length        { reach }   make the table again for this largest |dc|, given as { m, e }
+   Each is answered by the orbit and its table, unless a new orbit is begun first. Nothing here may depend on the range of a double: the numbers
+   of the table have exponents of their own, and so do the points of the orbit that are close to 0. */
+function referenceWorker() {
+  let o = null, run = 0;
+  const split = (x, y, e) => {   // (x + iy) 2^e = (u + iv) 2^k with 1/2 <= max(|u|, |v|) < 1
+    const n = Math.max(Math.abs(x), Math.abs(y)), k = n > 0 ? Math.floor(Math.log2(n)) + 1 : 0;
+    return n > 0 ? [x * 2 ** -k, y * 2 ** -k, e + k] : [0, 0, o.zero];
+  };
+  const longer = a => { const b = new a.constructor(2 * a.length); b.set(a); return b; };
+  const logSize = (x, y) => 0.5 * Math.log2(x * x + y * y);
+  function small(zx, zy) {   // the same for a point of the orbit
+    const size = b => { const t = (b < 0n ? -b : b).toString(16); return t === '0' ? 0 : 4 * (t.length - 1) + 32 - Math.clz32(parseInt(t[0], 16)); };
+    const bits = Math.max(size(zx), size(zy)), cut = Math.max(0, bits - 64), s = BigInt(cut);
+    return split(Number(zx >> s), Number(zy >> s), cut - o.places);
+  }
+  /* Is Z(from) ... Z(to) a closed cycle? It must attract, and all of it must agree with the period before in relative terms,
+     also where it passes close to 0 */
+  function closed(from, to) {
+    const { X, Y, E } = o, period = to - from;
+    if (from < period) return false;
+    let derivative = 0;   // (its logarithm)
+    for (let k = from + 1; k <= to; k++) {
+      const p = k - period, s = 2 ** (E[p] - E[k]), size = Math.hypot(X[k], Y[k]);
+      if (Math.hypot(X[k] - s * X[p], Y[k] - s * Y[p]) > size * 2 ** -24) return false;
+      derivative += 1 + Math.log2(size) + E[k];
+    }
+    return derivative < 0;
+  }
+  function advance(until) {   // some steps of the orbit; true when the end is reached
+    const P = BigInt(o.places), Q = P - 1n, fround = Math.fround;
+    const kept = Math.min(o.places, 960), cut = BigInt(o.places - kept), scale = 2 ** -kept;   // (2^960 is a double, and a number with 960 places can be made one)
+    let { zx, zy, n } = o;
+    const stop = Math.min(until, n + 2000);
+    while (n < stop) {
+      if (n === o.longest) { o.end = 'longest'; break; }
+      if (n + 1 >= o.X.length) {
+        try { const [X, Y, E] = [longer(o.X), longer(o.Y), longer(o.E)]; Object.assign(o, { X, Y, E }); } catch (e) { o.end = 'longest'; break; }   // (no more memory)
+      }
+      const xx = zx * zx, yy = zy * zy;
+      zy = (zx * zy >> Q) + o.y; zx = (xx - yy >> P) + o.x; n++;
+      let x = (cut ? Number(zx >> cut) : Number(zx)) * scale, y = (cut ? Number(zy >> cut) : Number(zy)) * scale, e = 0;
+      if (Math.max(Math.abs(x), Math.abs(y)) < 2 ** -60) [x, y, e] = small(zx, zy);
+      o.X[n] = x; o.Y[n] = y; o.E[n] = e;
+      if (x * x + y * y > 65536) { o.end = 'escaped'; break; }
+      // the orbit has closed when it returns, in 32 bits, to its value at the last power of 2 (Brent) and
+      // the cycle attracts; near a repelling one it can stay for long, but then it leaves
+      if (fround(x) === fround(o.X[o.mark]) && fround(y) === fround(o.Y[o.mark]) && e === o.E[o.mark] && closed(o.mark, n)) { o.end = 'periodic'; o.period = n - o.mark; break; }
+      if ((n & (n - 1)) === 0) o.mark = n;
+    }
+    Object.assign(o, { zx, zy, n });
+    return o.end || n >= until;
+  }
+  function answer() {
+    let table;
+    while (!table) try { table = makeTable(); } catch (e) {   // no memory for it: an orbit of half the length must do
+      if (!(e instanceof RangeError)) throw e;
+      o.n >>= 1; o.end = 'longest'; o.longest = o.n;
+    }
+    postMessage({ id: o.id, length: o.n, end: o.end, period: o.period, reach: o.reach, ...table }, [table.data.buffer]);
+  }
+  function makeTable() {
+    const { X, Y, E, n: L, tolerance, lowest } = o, reach = Math.log2(o.reach.m) + o.reach.e, offsets = [], counts = [];
+    let top = lowest - 1, size = L + 1;
+    for (let l = lowest; 2 ** l <= L - 1; l++) { top = l; offsets[l] = size; counts[l] = Math.floor((L - 1) / 2 ** l); size += 2 * counts[l]; }
+    const t = new Float32Array(4 * size), whole = new Int32Array(t.buffer);
+    for (let m = 0; m <= L; m++) { t[4 * m] = X[m]; t[4 * m + 1] = Y[m]; whole[4 * m + 2] = E[m]; }
+    // level 0: A = 2 Z, B = 1; then two blocks, x followed by y, make one of the next level. Of each: A, its exponent, B, its exponent, the logarithm of the radius
+    let count = Math.max(0, L - 1);
+    const b = new Float64Array(7 * count);
+    for (let j = 0; j < count; j++) {
+      const x = X[j + 1], y = Y[j + 1], e = E[j + 1];
+      b[7 * j] = 2 * x; b[7 * j + 1] = 2 * y; b[7 * j + 2] = e; b[7 * j + 3] = 1; b[7 * j + 6] = Math.log2(tolerance * 2) + logSize(x, y) + e;
+    }
+    const MOST = 2 ** 256, LEAST = 2 ** -256;   // (between these, no square of a product can leave the range of a double)
+    const tidy = k => {
+      const s = b[k] * b[k] + b[k + 1] * b[k + 1];
+      if (s > MOST || s < LEAST && s > 0) { const e = Math.floor(Math.log2(s) / 2), f = 2 ** -e; b[k] *= f; b[k + 1] *= f; b[k + 2] += e; }
+    };
+    for (let l = 1; l <= top; l++) {
+      count = count >> 1;
+      for (let j = 0; j < count; j++) {
+        const p = 14 * j, q = p + 7, w = 7 * j;
+        const ax = b[p], ay = b[p + 1], ae = b[p + 2], bx = b[p + 3], by = b[p + 4], be = b[p + 5], rp = b[p + 6];
+        const cx = b[q], cy = b[q + 1], ce = b[q + 2], dx = b[q + 3], dy = b[q + 4], de = b[q + 5], rq = b[q + 6];
+        b[w] = cx * ax - cy * ay; b[w + 1] = cx * ay + cy * ax; b[w + 2] = ce + ae;
+        const e = Math.max(ce + be, de), f = 2 ** (ce + be - e), g = 2 ** (de - e);
+        b[w + 3] = (cx * bx - cy * by) * f + dx * g; b[w + 4] = (cx * by + cy * bx) * f + dy * g; b[w + 5] = e;
+        // the radius is the smaller of x's and (y's - |B| reach) / |A|, or 0 if that is negative: then the block is not to be used
+        const gap = logSize(bx, by) + be + reach - rq;
+        b[w + 6] = gap < 0 ? Math.min(rp, rq + Math.log2(1 - 2 ** gap) - logSize(ax, ay) - ae) : -Infinity;
+        tidy(w); tidy(w + 3);
+        if (l >= lowest) {
+          const A = split(b[w], b[w + 1], b[w + 2]), B = split(b[w + 3], b[w + 4], b[w + 5]), k = 4 * (offsets[l] + 2 * j), usable = b[w + 6] > -Infinity;
+          t[k] = A[0]; t[k + 1] = A[1]; t[k + 2] = B[0]; t[k + 3] = B[1];
+          whole[k + 4] = A[2]; whole[k + 5] = B[2]; t[k + 6] = usable ? b[w + 6] : 0; whole[k + 7] = usable ? 1 : 0;
+        }
+      }
+    }
+    return { top, offsets, data: t };
+  }
+  onmessage = async e => {
+    const m = e.data, mine = ++run;
+    if (m.id) {
+      o = { ...m, n: 0, zx: 0n, zy: 0n, mark: 0, end: null, period: 0, X: new Float64Array(4096), Y: new Float64Array(4096), E: new Int32Array(4096) };
+      o.E[0] = o.zero;
+    }
+    if (m.reach) o.reach = m.reach;
+    if (m.length) while (!advance(m.length)) {
+      await new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });   // (a newer message comes first)
+      if (mine !== run) return;
+    }
+    answer();
+  };
+}
+
+let reference = null;     // what the worker answered last, with the point { x, y, p }, its places, and the buffer on the card
+let asked = null;         // the question that the worker has not answered yet
+let worker = null, lastId = 0;
+function ask(question, about) {
+  if (!worker) {
+    worker = new Worker(URL.createObjectURL(new Blob([`(${referenceWorker})()`], { type: 'text/javascript' })));
+    worker.onmessage = answered;
+    worker.onerror = e => { log('Worker: ' + e.message); say('Worker: ' + e.message); };
+  }
+  asked = about; worker.postMessage(question);
+}
+function answered(e) {
+  const a = e.data;
+  if (!asked || a.id !== asked.id || !device) return;
+  const buffer = device.createBuffer({ size: a.data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  device.queue.writeBuffer(buffer, 0, a.data);
+  const old = reference;
+  reference = { ...a, data: null, point: asked.point || old.point, places: asked.places, buffer };
+  if (!old || old.id !== a.id || old.length !== a.length) log(`Reference orbit ${a.id}: ${a.length} steps${a.end ? ', ' + a.end + (a.period ? ' with period ' + a.period : '') : ''}, ${asked.places} binary places`);
+  asked = null;
+  if (job && job.deep && job.reference.id === a.id) { job.reference = reference; job.waiting = 0; job.groups = null; job.rate = rates.deep; }   // (the same orbit, longer or with a new table)
+  if (old && !(job && job.reference === old)) old.buffer.destroy();
+  wakeUp();
+}
+/* Is the deep computation called for? As soon as a pixel is so small that the rounding errors of 32-bit arithmetic,
+   which grow to a few times 2^-24, begin to show */
+const isDeepAt = e => $('opt-arithmetic').value === 'deep' && e < -20;   // (for pixels of a width from 2^e on)
+const isDeep = v => isDeepAt(v.unit.e);
+const placesFor = v => 32 - v.unit.e;
+/* The longest orbit whose table fits into one buffer: 32 bytes for each step */
+const longestOrbit = () => Math.floor(Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize) / 32);
+/* The distance of the center from the reference point in pixels, and the largest |dc|, with a margin of so many pixels */
+function placeOf(v, point, margin = 0) {
+  const [ox, oy] = offset(v, { ...point, unit: v.unit });
+  const [right, down] = turned(ox, oy, -v.turn).map(Math.abs);
+  return { ox, oy, right, down, reach: times(v.unit, Math.hypot(right + v.W / 2 + margin, down + v.H / 2 + margin)) };
+}
+/* Sees to it that a reference for the view v is there or on its way; false if v cannot be computed yet.
+   wide: the largest |dc|, if it is larger than in v itself */
+function prepare(v, wide = scaled(0)) {
+  const r = reference, point = gesture && gesture.anchor && !gesture.out && !gesture.outside ? gesture.anchor : v;   // (zooming in, the cursor stays)
+  const q = r && placeOf(v, r.point, 1), usable = r && r.places >= placesFor(v) && Math.max(Math.abs(q.ox), Math.abs(q.oy)) < 2 ** 20;
+  // on the map the point must be in the field; on the land, where one sees much more, so near that the 32-bit distances of the pixels from it are exact to 1/256 of a pixel
+  const [across, down] = aloft() ? [2 ** 16, 2 ** 16] : [v.W / 2, v.H / 2], inside = usable && q.right <= across && q.down <= down;
+  if (asked && asked.point) return usable;
+  if (!inside || r.places < placesFor(v) + 32) {
+    const places = Math.ceil((placesFor(v) + 96) / 64) * 64, shift = BigInt(Math.abs(places - point.p));
+    const fit = b => places >= point.p ? b << shift : b >> shift, x = fit(point.x), y = fit(point.y), id = ++lastId;
+    const own = { x, y, p: places };
+    ask({ id, x, y, places, length: Math.max(1024, (aloft() ? land.needed : front && front.needed) || 0), reach: larger(placeOf(v, own, 1).reach, wide),
+          tolerance: 2 ** -24, lowest: LOWEST, zero: ZERO, longest: longestOrbit() }, { id, point: own, places });   // (the error of a block is no more than that of rounding to 32 bits)
+    return usable;
+  }
+  if (asked) return true;
+  // the table is valid for a reach as large as the view's or larger, and best if it is not much larger
+  const out = zooming() && gesture.out, reach = larger(q.reach, wide), part = ratio(reach, r.reach);
+  if (part * (out ? 4 : 1) > 1 || part * 64 < 1)
+    ask({ reach: times(reach, out ? 64 : 1) }, { id: r.id, places: r.places });
+  return true;
+}
+
+/* ======================== COLORS ======================== */
+const PALETTES = [   // the colors are run through in order and around again
+  ['Blue and gold', ['#000764', '#206bcb', '#edffff', '#ffaa00', '#3a1500']],
+  ['Fire', ['#1a0000', '#b01000', '#ff8000', '#fff0a0', '#ff8000', '#b01000']],
+  ['Ocean', ['#001020', '#006080', '#40c0b0', '#f0fff0', '#40a0d0', '#103070']],
+  ['Rainbow', ['#e03030', '#e0c030', '#30b050', '#30b0d0', '#4040d0', '#c040c0']],
+  ['Black and white', ['#101010', '#f4f4f4']]
+];
+
+/* The colors that can be specified: a menu of names, and red, green and blue from 0 to 255 */
+const NAMED = [['Black', 0, 0, 0], ['White', 255, 255, 255], ['Red', 255, 0, 0], ['Green', 0, 255, 0], ['Blue', 0, 0, 255]];
+const byte = x => Math.min(255, Math.max(0, Math.round(+x || 0)));
+const chosen = { set: [0, 40, 90], close: [255, 220, 20], far: [20, 180, 255], plain: [235, 220, 190] };
+function colorRow(key) {
+  const row = $('color-' + key), menu = document.createElement('select'), swatch = document.createElement('span');
+  const fields = ['Red', 'Green', 'Blue'].map(name => Object.assign(document.createElement('input'),
+    { type: 'number', min: 0, max: 255, title: name }));
+  menu.add(new Option('RGB values', ''));
+  NAMED.forEach(c => menu.add(new Option(c[0])));
+  swatch.className = 'swatch';
+  row.append(swatch, menu, ...fields);
+  const show = () => {
+    const rgb = chosen[key];
+    swatch.style.background = `rgb(${rgb})`;
+    menu.selectedIndex = 1 + NAMED.findIndex(c => rgb.every((v, i) => v === c[i + 1]));
+    recolor();
+  };
+  const fill = () => fields.forEach((f, i) => { f.value = chosen[key][i]; });
+  menu.addEventListener('input', () => {
+    if (menu.selectedIndex) { chosen[key] = NAMED[menu.selectedIndex - 1].slice(1); fill(); show(); }
+    else fields[0].select();   // (the present values, to be changed)
+  });
+  fields.forEach((f, i) => {
+    f.addEventListener('input', () => { chosen[key][i] = byte(f.value); show(); });
+    f.addEventListener('change', fill);   // (what was typed, brought into the range)
+  });
+  row.refresh = () => { fill(); show(); };
+  row.refresh();
+}
+
+/* ======================== GRAPHICS CARD ========================
+   One picture at a time is computed. Every pixel is iterated until it escapes or its orbit closes: the numbers being
+   finite in number, an orbit that does not escape must return exactly to an earlier value, and then it never escapes.
+   (Brent's method: the orbit is compared with the value it had at the last power of 2.) So no limit on the number of
+   iterations is needed. All undecided pixels have had the same number n of iterations; after each pass they
+   are gathered into a new list, and the next pass works through that list only. */
+const GROUP = 256;        // invocations per workgroup, the most that WebGPU guarantees
+const FULL = 65536;       // with fewer pixels than this the card is not kept busy, and a pass takes no less time
+const PASSES = 12;        // the most passes in one batch
+const SHORTEST = 16;      // the fewest steps in a pass: with fewer, more time would go into fetching and storing the pixels' numbers
+const LEAVE = `
+  fn decided(steps: u32) {   // a pixel stops after these steps of the pass; they are counted in units that cannot overflow
+    atomicAdd(&control.spent, steps >> u32(max(0, firstLeadingBit(i32(pass_.count)) - 7)));
+  }
+  override measured: bool;   // is the distance from the set wanted?
+  override listed: bool;     // are the points given one by one, instead of by columns and rows? (x > 1e14: no point)
+  fn size(v: vec2f) -> f32 { return max(abs(v.x), abs(v.y)); }
+  // pixel i escapes at z after n iterations, where dz/dc, with the width of a pixel as the unit of c, is D 2^e
+  fn leave(i: u32, z: vec2f, n: u32, D: vec2f, e: i32) {
+    let v = max(f32(n) + fraction(z), 0.001);
+    var more = fraction(z);
+    if (measured) { let s = size(D); more = clamp(1.0 + reach(z) - log2(s) - log2(length(D / s)) - f32(e), -100.0, 100.0); }
+    levels[i] = vec2f(v, more);
+    atomicAdd(&control.escaped, 1u); atomicMax(&control.reached, n);
+    atomicMin(&control.low, bitcast<u32>(v));   // (positive numbers are in the same order as their bits)
+  }`;
+const SHADER = `
+  struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32, unit: f32, c: i32 }
+  struct Control { undecided: u32, next: atomic<u32>, escaped: atomic<u32>, work: f32, reached: atomic<u32>, waiting: atomic<u32>, low: atomic<u32>, spent: atomic<u32> }
+  @group(0) @binding(0) var<uniform> pass_: Pass;
+  @group(0) @binding(1) var<storage, read> coords: array<f32>;
+  @group(0) @binding(2) var<storage, read_write> zs: array<vec4f>;      // z and dz/dc
+  @group(0) @binding(3) var<storage, read_write> marks: array<vec2f>;
+  @group(0) @binding(4) var<storage, read_write> levels: array<vec2f>;   // 0 undecided, -1 never escapes, > 0 escaped; see LEVELS
+  @group(0) @binding(5) var<storage, read_write> listIn: array<u32>;
+  @group(0) @binding(6) var<storage, read_write> listOut: array<u32>;
+  @group(0) @binding(7) var<storage, read_write> control: Control;
+  ${FUNCTION.wgsl}
+  fn pointAt(i: u32) -> vec2f { if (listed) { return vec2f(coords[2u * i], coords[2u * i + 1u]); } let x = 2u * (i % pass_.W); let y = 2u * (pass_.W + i / pass_.W); return vec2f(coords[x] + coords[y], coords[x + 1u] + coords[y + 1u]); }
+  ${LEAVE}
+
+  @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
+    let i = g.x;
+    if (i >= pass_.W * pass_.H) { return; }
+    let z = start(pointAt(i));
+    zs[i] = vec4f(z, 0.0, 0.0); marks[i] = z; levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
+  }
+  @compute @workgroup_size(${GROUP}) fn iterate(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= control.undecided) { return; }
+    let i = listIn[g.x];
+    if (levels[i].x != 0.0) { return; }   // (no point)
+    let c = pointAt(i);
+    var z = zs[i].xy;
+    var D = zs[i].zw;
+    var mark = marks[i];
+    var n = pass_.n;
+    let end = n + pass_.count;
+    while (n < end) {
+      if (measured) {
+        D = derived(z, D);
+        if (size(D) > 0x1p100) { D *= 0x1p-30; }   // (no overflow; such a point is all but in the set, and its distance stays tiny)
+      }
+      z = step(z, c);
+      n++;
+      if (escaped(z)) { leave(i, z, n, D * pass_.unit, pass_.e); decided(n - pass_.n); return; }
+      if (all(z == mark)) { levels[i] = vec2f(-1.0, 0.0); decided(n - pass_.n); return; }
+      if ((n & (n - 1u)) == 0u) { mark = z; }
+    }
+    zs[i] = vec4f(z, D); marks[i] = mark;
+    listOut[atomicAdd(&control.next, 1u)] = i;
+  }`;
+/* The same for the deep zoom. A pixel's d is kept as d 2^e, with e = 0 unless it is too small for a 32-bit number; m
+   is its place in the reference orbit, and a pass consists of `count` moves, each a step or a block. An orbit is known
+   to be closed when d is the same as at an earlier return to the same m. */
+const DEEP = `
+  struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32, unit: f32, c: i32, offsets: array<vec4u, 8> }
+  struct Control { undecided: u32, next: atomic<u32>, escaped: atomic<u32>, work: f32, reached: atomic<u32>, waiting: atomic<u32>, low: atomic<u32>, spent: atomic<u32> }
+  struct State { d: vec2f, mark: vec2f, e: i32, markE: i32, m: u32, n: u32, returns: u32, De: i32, D: vec2f }   // (dz/dc = D 2^De)
+  struct Scaled { v: vec2f, e: i32 }   // v 2^e
+  @group(0) @binding(0) var<uniform> pass_: Pass;
+  @group(0) @binding(1) var<storage, read> coords: array<f32>;
+  @group(0) @binding(2) var<storage, read_write> states: array<State>;
+  @group(0) @binding(3) var<storage, read> orbit: array<vec4i>;   // (the bits of 32-bit numbers, and exponents)
+  @group(0) @binding(4) var<storage, read_write> levels: array<vec2f>;
+  @group(0) @binding(5) var<storage, read_write> listIn: array<u32>;
+  @group(0) @binding(6) var<storage, read_write> listOut: array<u32>;
+  @group(0) @binding(7) var<storage, read_write> control: Control;
+  ${FUNCTION.wgsl}
+  fn pointAt(i: u32) -> vec2f { if (listed) { return vec2f(coords[2u * i], coords[2u * i + 1u]); } let x = 2u * (i % pass_.W); let y = 2u * (pass_.W + i / pass_.W); return vec2f(coords[x] + coords[y], coords[x + 1u] + coords[y + 1u]); }   // dc = this times 2^pass_.e
+  fn Z(m: u32) -> Scaled { let o = orbit[m]; return Scaled(bitcast<vec2f>(o.xy), o.z); }   // (e = 0 unless it is small)
+  fn times(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+  ${LEAVE}
+  fn tidy(v: vec2f, e: i32) -> Scaled {   // 1/2 <= size(v) < 1
+    let s = size(v);
+    if (s == 0.0) { return Scaled(v, ${ZERO}); }
+    let k = frexp(s).exp;
+    return Scaled(ldexp(v, vec2i(-k)), e + k);
+  }
+  fn add(a: Scaled, b: Scaled) -> Scaled {
+    let e = max(a.e, b.e);
+    return tidy(ldexp(a.v, vec2i(max(a.e - e, -120))) + ldexp(b.v, vec2i(max(b.e - e, -120))), e);
+  }
+  fn settle(a: Scaled) -> Scaled {   // an ordinary number again, if it is large enough
+    if (a.e > -40) { return Scaled(ldexp(a.v, vec2i(a.e)), 0); }
+    return a;
+  }
+
+  @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
+    let i = g.x;
+    if (i >= pass_.W * pass_.H) { return; }
+    let d = settle(tidy(pointAt(i), pass_.e));
+    states[i] = State(d.v, vec2f(0.0), d.e, 1, 1u, 1u, 0u, 0, vec2f(1.0, 0.0));
+    levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
+  }
+  @compute @workgroup_size(${GROUP}) fn iterate(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= control.undecided) { return; }
+    let i = listIn[g.x];
+    if (levels[i].x != 0.0) { return; }   // (no point)
+    let c = Scaled(pointAt(i), pass_.e);
+    let plainC = ldexp(c.v, vec2i(max(c.e, -120)));
+    var s = states[i];
+    var d = Scaled(s.d, s.e);
+    var D = Scaled(s.D, s.De);
+    var m = s.m;
+    var n = s.n;
+    for (var k = 0u; k < pass_.count; k++) {
+      var back = false;   // has m gone back?
+      if (m == pass_.L) {
+        if (pass_.end == 0u) { atomicAdd(&control.waiting, 1u); decided(k); break; }   // the orbit must be continued first
+        if (pass_.end == 2u) { m -= pass_.period; }
+        else { d = settle(add(Z(m), d)); m = 0u; }
+        back = true;
+      } else {
+        // the longest block that begins here and allows so large a d
+        var block = 0u;
+        if (m > 0u && pass_.top >= ${LOWEST}u) {
+          let j = m - 1u;
+          let most = min(countTrailingZeros(j), pass_.top);
+          let height = log2(size(d.v)) + f32(d.e);
+          for (var l = ${LOWEST}u; l <= most && j + (1u << l) < pass_.L; l++) {
+            let at = pass_.offsets[l >> 2u][l & 3u] + 2u * (j >> l);
+            let row = orbit[at + 1u];
+            if (row.w == 0 || bitcast<f32>(row.z) <= height) { break; }
+            block = l;
+          }
+        }
+        if (block > 0u) {
+          let at = pass_.offsets[block >> 2u][block & 3u] + 2u * ((m - 1u) >> block);
+          let ab = bitcast<vec4f>(orbit[at]); let ex = orbit[at + 1u];
+          if (measured) { D = add(Scaled(times(ab.xy, D.v), ex.x + D.e), Scaled(ab.zw, ex.y)); }   // (the derivative of the linear map)
+          d = settle(add(Scaled(times(ab.xy, d.v), ex.x + d.e), Scaled(times(ab.zw, c.v), ex.y + c.e)));
+          m += 1u << block; n += 1u << block;
+        } else {
+          let z = Z(m);
+          if (d.e == 0 && z.e == 0) {
+            if (measured) { D = add(Scaled(2.0 * times(z.v + d.v, D.v), D.e), Scaled(vec2f(1.0, 0.0), 0)); }
+            d.v = times(2.0 * z.v + d.v, d.v) + plainC;
+            if (size(d.v) < 0x1p-50) { d = tidy(d.v, 0); }
+          } else {
+            if (measured) { let w = add(z, d); D = add(Scaled(2.0 * times(w.v, D.v), w.e + D.e), Scaled(vec2f(1.0, 0.0), 0)); }
+            let t = add(Scaled(2.0 * z.v, z.e), d);
+            d = settle(add(Scaled(times(t.v, d.v), t.e + d.e), c));
+          }
+          m++; n++;
+        }
+        let z = Z(m);
+        if (d.e == 0 && z.e == 0) {
+          let w = z.v + d.v;
+          if (escaped(w)) { leave(i, w, n, D.v * pass_.unit, D.e + pass_.e); decided(k + 1u); return; }
+          if (size(w) < size(d.v)) { d = settle(tidy(w, 0)); m = 0u; back = true; }
+        } else if (z.e != 0 || size(z.v) < 0x1p-40) {
+          let w = add(z, d);
+          let u = tidy(d.v, d.e);
+          if (w.e < u.e || (w.e == u.e && size(w.v) < size(u.v))) { d = settle(w); m = 0u; back = true; }
+        } else if (escaped(z.v)) { leave(i, z.v, n, D.v * pass_.unit, D.e + pass_.e); decided(k + 1u); return; }
+      }
+      if (back) {
+        let e = 2 * d.e + select(0, 1, m > 0u);   // (so that a return to another m is not mistaken for the same)
+        if (all(d.v == s.mark) && e == s.markE) { levels[i] = vec2f(-1.0, 0.0); decided(k + 1u); return; }
+        s.returns++;
+        if ((s.returns & (s.returns - 1u)) == 0u) { s.mark = d.v; s.markE = e; }
+      }
+    }
+    s.d = d.v; s.e = d.e; s.D = D.v; s.De = D.e; s.m = m; s.n = n;
+    states[i] = s;
+    atomicMax(&control.reached, n);
+    listOut[atomicAdd(&control.next, 1u)] = i;
+  }`;
+const GATHER = `
+  struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32 }
+  struct Control { undecided: u32, next: u32, escaped: u32, work: f32, reached: u32, waiting: u32, low: u32, spent: u32 }
+  @group(0) @binding(0) var<uniform> pass_: Pass;
+  @group(0) @binding(1) var<storage, read_write> control: Control;
+  @group(0) @binding(2) var<storage, read_write> groups: array<u32, 3>;
+  @compute @workgroup_size(1) fn gather() {   // after a pass: its work, and the size of the next
+    let left = max(0, firstLeadingBit(i32(pass_.count)) - 7);
+    control.work += ldexp(f32(control.spent), left) + f32(pass_.count) * select(0.0, f32(max(control.next - control.waiting, ${FULL}u)), control.next > control.waiting);
+    control.spent = 0u;
+    control.undecided = control.next; control.next = 0u;
+    if (pass_.last == 0u) { control.waiting = 0u; }   // those waiting after the last pass of a batch are counted
+    groups[0] = (control.undecided + ${GROUP - 1}u) / ${GROUP}u; groups[1] = 1u; groups[2] = 1u;
+  }`;
+/* LEVELS: what is kept of a pixel is two numbers. The first is the level n + fraction, or 0 or -1. The second is, of a picture that is `measured`,
+   the binary logarithm of 2 e, the upper bound of the distance from the set in pixels, or after `flood` that of the true distance; otherwise the fraction alone, because a large level has few places left after the point.
+
+   THE RELIEF: the altitude of a point in units of which `a pixel is worth layer.b`; the slopes are differences between neighbors. The light on a slope
+   is the cosine of the angle between the light and the normal (Lambert), with a part `light.w` that reaches the shadows too. */
+const COLORING = `
+  struct Layer { scale: f32, dx: f32, dy: f32, on: f32, W: f32, H: f32, a: f32, b: f32 }
+  struct Screen { W: f32, H: f32, colors: f32, spread: f32, smooth_: f32, mixed: f32, factor_: f32, low: f32,
+                  front: Layer, whole: Layer, palette: array<vec4f, 8>, inside: vec4f, close: vec4f, far: vec4f, former: Layer, averaged: f32, anew: f32, altitude: f32, lowest: f32, light: vec4f, even: f32,
+                  turns: array<vec4f, 3> }   // turns: of front, whole and former: cosine and sine of the angle from the layer to the screen, and of the layer's own turn
+  @group(0) @binding(0) var<uniform> screen: Screen;
+  fn colorOf(v: f32) -> vec3f {
+    if (v <= 0.0) { return screen.inside.rgb / 255.0; }
+    if (screen.mixed == 2.0) { return screen.close.rgb / 255.0; }   // (one color)
+    let count = floor(v) - floor(screen.low) + 1.0;
+    if (screen.mixed > 0.0) {   // (whole numbers, as in Peter Alfeld's Java program of 1996)
+      let mixture = floor(mix(screen.far.rgb, screen.close.rgb, sqrt(count / 1000.0)));
+      let m = floor(screen.factor_ * mixture);
+      return (m - 256.0 * floor(m / 256.0)) / 255.0;
+    }
+    let w = select(count, max(v - screen.low + 1.0, 0.0), screen.smooth_ > 0.0);
+    let t = fract(sqrt(w) / screen.spread) * screen.colors;
+    let k = u32(t) % u32(screen.colors);
+    let color = mix(screen.palette[k].rgb, screen.palette[(k + 1u) % u32(screen.colors)].rgb, smoothstep(0.0, 1.0, fract(t)));
+    if (screen.even == 0.0) { return color; }
+    // the same hue with the brightness screen.even; what would be brighter than the screen can show is mixed with gray
+    let light = pow(color, vec3f(2.2));
+    let same = light * screen.even / max(dot(light, vec3f(0.2126, 0.7152, 0.0722)), 1e-4);
+    let most = max(same.r, max(same.g, same.b));
+    let part = select(1.0, (1.0 - screen.even) / (most - screen.even), most > 1.0);
+    return pow(max(mix(vec3f(screen.even), same, part), vec3f(0.0)), vec3f(1.0 / 2.2));
+  }
+  fn raised(above: f32) -> f32 {   // the altitude of a level that is so much above the lowest; far away there can be lower ones, down to negative altitudes
+    if (screen.altitude == 1.0) { return above; }
+    if (screen.altitude == 4.0) { return exp2(-above); }
+    let w = 1.0 + abs(above);
+    return sign(above) * select(log2(w), sqrt(w) - 1.0, screen.altitude == 2.0);
+  }
+  fn altitude(v: vec2f, measured: f32) -> vec2f {   // and 1 if the point has an altitude, 0 if not
+    let lake = screen.altitude >= 4.0;
+    if (v.x <= 0.0) { return vec2f(0.0, select(0.0, 1.0, lake && v.x < 0.0)); }
+    if (screen.altitude >= 5.0) {   // e / 2 (see ALTITUDES) or the true distance, if it is what the picture holds
+      return vec2f(exp2(v.y - select(0.0, 2.0, screen.altitude == 5.0)), select(0.0, 1.0, measured == screen.altitude - 4.0));
+    }
+    var above = v.x - screen.lowest;   // the level above the lowest in view, with as many places as possible
+    if (measured == 0.0) { above = round(v.x - v.y) - floor(screen.lowest) + (v.y - fract(screen.lowest)); }
+    return vec2f(raised(above), 1.0);
+  }
+  fn slope(before: vec2f, here: vec2f, after: vec2f) -> f32 {   // per pixel, from the neighbors that have an altitude
+    let a = select(here, before, before.y > 0.0); let b = select(here, after, after.y > 0.0);
+    return (b.x - a.x) / max(1.0, before.y + after.y);
+  }
+  fn lit(color: vec3f, east: f32, north: f32) -> vec3f {
+    let light = max(0.0, dot(normalize(vec3f(-east, -north, 1.0)), screen.light.xyz));
+    return color * pow(mix(light, 1.0, screen.light.w), 1.0 / 2.2);
+  }`;
+/* The color of pixel j of the layer whose levels are in the buffer `name`, with the light on it; the set keeps its own color */
+const LAYERS = ['front', 'whole', 'former'];
+const PIXEL = (name, layer = name) => `
+  fn ${name}Altitude(x: i32, y: i32) -> vec2f {
+    let l = screen.${layer}; let size = vec2i(i32(l.W), i32(l.H));
+    if (x < 0 || y < 0 || x >= size.x || y >= size.y) { return vec2f(0.0); }
+    return altitude(${name}[y * size.x + x], l.a);
+  }
+  fn ${name}Pixel(j: vec2i) -> vec3f {
+    let v = ${name}[j.y * i32(screen.${layer}.W) + j.x];
+    let color = colorOf(v.x);
+    if (screen.altitude == 0.0 || v.x <= 0.0) { return color; }
+    let here = ${name}Altitude(j.x, j.y);
+    let k = screen.${layer}.b;
+    let a = k * slope(${name}Altitude(j.x - 1, j.y), here, ${name}Altitude(j.x + 1, j.y)); let b = k * slope(${name}Altitude(j.x, j.y + 1), here, ${name}Altitude(j.x, j.y - 1));
+    let t = screen.turns[${LAYERS.indexOf(layer)}].zw;   // (the light comes from a direction of the map)
+    return lit(color, a * t.x + b * t.y, b * t.x - a * t.y);
+  }`;
+/* The true distance from the set, of all pixels p at once. The set has a point within w(q) = 2 e of the pixel q, so |p - q| + w(q) is never less than the
+   distance of p, whatever q is; and for a q next to the point of the set nearest to p it is hardly more. So the distance is taken to be the smallest of these numbers over
+   all q. The best q is found by jump flooding (Rong and Tan): each pixel looks at the best q so far of the pixels `step` away in 8 directions, with steps that are halved
+   from pass to pass. Doing it again after more pixels have been decided is harmless: w may be the result of the time before. */
+const FLOOD = `
+  struct Flood { W: i32, H: i32, step: i32, first: i32 }
+  const NONE = 0xffffffffu;
+  @group(0) @binding(0) var<uniform> flood: Flood;
+  @group(0) @binding(1) var<storage, read_write> levels: array<vec2f>;
+  @group(0) @binding(2) var<storage, read> best: array<u32>;
+  @group(0) @binding(3) var<storage, read_write> better: array<u32>;
+  fn far(p: vec2i, q: u32) -> f32 {
+    let v = levels[q];
+    if (v.x == 0.0) { return 1e30; }   // (undecided)
+    let i = i32(q);
+    return distance(vec2f(p), vec2f(vec2i(i % flood.W, i / flood.W))) + select(0.0, exp2(v.y), v.x > 0.0);
+  }
+  @compute @workgroup_size(16, 16) fn spread(@builtin(global_invocation_id) g: vec3u) {
+    let p = vec2i(g.xy);
+    if (p.x >= flood.W || p.y >= flood.H) { return; }
+    var least = 1e30; var found = NONE;
+    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
+      let o = p + flood.step * vec2i(x, y);
+      if (o.x < 0 || o.y < 0 || o.x >= flood.W || o.y >= flood.H) { continue; }
+      let k = u32(o.y * flood.W + o.x);
+      var q = k;
+      if (flood.first == 0) { q = best[k]; }
+      if (q == NONE) { continue; }
+      let d = far(p, q);
+      if (d < least) { least = d; found = q; }
+    } }
+    better[p.y * flood.W + p.x] = found;
+  }
+  @compute @workgroup_size(16, 16) fn finish(@builtin(global_invocation_id) g: vec3u) {
+    let p = vec2i(g.xy);
+    if (p.x >= flood.W || p.y >= flood.H) { return; }
+    let i = p.y * flood.W + p.x;
+    better[i] = NONE;
+    if (levels[i].x > 0.0 && best[i] != NONE) { better[i] = bitcast<u32>(max(log2(far(p, best[i])), -100.0)); }
+  }
+  @compute @workgroup_size(16, 16) fn store(@builtin(global_invocation_id) g: vec3u) {   // (apart from finish, which needs the old numbers of other pixels)
+    let p = vec2i(g.xy);
+    if (p.x >= flood.W || p.y >= flood.H) { return; }
+    let i = p.y * flood.W + p.x;
+    if (best[i] != NONE) { levels[i].y = bitcast<f32>(best[i]); }
+  }`;
+/* The nearest point of the set can lie outside the picture. Then it is known from a coarser and wider picture (see VICINITY, and on the land the coarser rings), for which the best q of
+   every pixel has been kept: here each pixel p looks at the best ones of the four wide pixels about it. Again no number can be too small. `most` is the largest distance in the picture. */
+const OUTSIDE = `
+  struct Place { W: i32, H: i32, w: i32, h: i32, shift: vec2f, k: f32, start: u32, turn: vec2f }   // turn: cosine and sine of the angle from there to here; k: the width of a pixel here, in pixels there; w = 0: there is no wide picture
+  @group(0) @binding(0) var<uniform> place: Place;
+  @group(0) @binding(1) var<storage, read_write> levels: array<vec2f>;
+  @group(0) @binding(2) var<storage, read> wide: array<vec2f>;
+  @group(0) @binding(3) var<storage, read> best: array<u32>;
+  @group(0) @binding(4) var<storage, read_write> most: atomic<u32>;
+  @compute @workgroup_size(16, 16) fn outside(@builtin(global_invocation_id) g: vec3u) {
+    let p = vec2i(g.xy);
+    if (p.x >= place.W || p.y >= place.H) { return; }
+    let i = p.y * place.W + p.x;
+    if (levels[i].x <= 0.0) { return; }
+    let before = exp2(levels[i].y); var least = before;
+    if (place.w > 0) {
+      let o = (vec2f(p) + 0.5 - 0.5 * vec2f(vec2i(place.W, place.H))) * place.k; let t = place.turn;
+      let c = vec2f(o.x * t.x - o.y * t.y, o.x * t.y + o.y * t.x) + place.shift + 0.5 * vec2f(vec2i(place.w, place.h)) - 0.5;
+      let corner = vec2i(floor(c));
+      for (var y = 0; y <= 1; y++) { for (var x = 0; x <= 1; x++) {
+        let n = corner + vec2i(x, y);
+        if (n.x < 0 || n.y < 0 || n.x >= place.w || n.y >= place.h) { continue; }
+        let q = best[place.start + u32(n.y * place.w + n.x)];
+        if (q == 0xffffffffu) { continue; }
+        let v = wide[place.start + q]; let at = vec2f(vec2i(i32(q) % place.w, i32(q) / place.w));
+        least = min(least, (distance(c, at) + select(0.0, exp2(v.y), v.x > 0.0)) / place.k);
+      } }
+      if (least < before) { levels[i].y = log2(least); }
+    }
+    atomicMax(&most, bitcast<u32>(least));
+  }`;
+/* The averages of the colors at several points of each pixel: in `sums` the red, green and blue add up as amounts of light,
+   which is what the eye adds up when it looks from far away, and the fourth number counts the points. An undecided point has no color yet
+   and does not count. */
+const AVERAGE = `
+  ${COLORING}
+  @group(0) @binding(1) var<storage, read> levels: array<vec2f>;
+  @group(0) @binding(2) var<storage, read_write> sums: array<vec4f>;
+  ${PIXEL('levels', 'front')}
+  @compute @workgroup_size(${GROUP}) fn add(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= u32(screen.W * screen.H)) { return; }
+    let sum = select(sums[g.x], vec4f(0.0), screen.anew > 0.0);
+    sums[g.x] = sum + select(vec4f(0.0), vec4f(pow(levelsPixel(vec2i(vec2u(g.x % u32(screen.W), g.x / u32(screen.W)))), vec3f(2.2)), 1.0), levels[g.x].x != 0.0);
+  }`;
+/* The picture on the screen: the levels of a computed picture, moved and scaled to the present view; where that
+   picture does not reach, the one before it, and then the picture of the whole set. */
+const sampler = (name, first = '') => PIXEL(name) + `
+  fn ${name}At(i: vec2i, size: vec2i) -> vec3f {
+    let j = clamp(i, vec2i(0), size - 1);${first}
+    return ${name}Pixel(j);
+  }
+  fn ${name}Color(q: vec2f, size: vec2i) -> vec3f {
+    let f = floor(q); let t = q - f; let i = vec2i(f);
+    if (all(t == vec2f(0.0))) { return ${name}At(i, size); }
+    return mix(mix(${name}At(i, size), ${name}At(i + vec2i(1, 0), size), t.x),
+               mix(${name}At(i + vec2i(0, 1), size), ${name}At(i + vec2i(1, 1), size), t.x), t.y);
+  }`;
+const DISPLAY = `
+  ${COLORING}
+  @group(0) @binding(1) var<storage, read> front: array<vec2f>;
+  @group(0) @binding(2) var<storage, read> whole: array<vec2f>;
+  @group(0) @binding(3) var<storage, read> former: array<vec2f>;
+  @group(0) @binding(4) var<storage, read> sums: array<vec4f>;
+  ${sampler('front', `
+    if (screen.averaged > 0.0) {
+      let sum = sums[j.y * size.x + j.x];
+      if (sum.w > 0.0) { return pow(sum.rgb / sum.w, vec3f(1.0 / 2.2)); }
+    }`)} ${sampler('former')} ${sampler('whole')}
+  fn place(p: vec2f, l: Layer, t: vec4f) -> vec2f {   // pixel of the screen -> pixel of the layer, pixel centers at whole numbers
+    let q = (p - 0.5 * vec2f(screen.W, screen.H)) * l.scale;
+    return vec2f(q.x * t.x - q.y * t.y, q.x * t.y + q.y * t.x) + vec2f(l.dx, l.dy) + 0.5 * vec2f(l.W, l.H) - 0.5;
+  }
+  fn covers(q: vec2f, l: Layer) -> bool {
+    return l.on > 0.0 && all(q >= vec2f(-0.5)) && all(q <= vec2f(l.W, l.H) - 0.5);
+  }
+  @vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+  }
+  @fragment fn paint(@builtin(position) p: vec4f) -> @location(0) vec4f {
+    let q = place(p.xy, screen.front, screen.turns[0]);
+    if (covers(q, screen.front)) { return vec4f(frontColor(q, vec2i(vec2f(screen.front.W, screen.front.H))), 1.0); }
+    let o = place(p.xy, screen.former, screen.turns[2]);
+    if (covers(o, screen.former)) { return vec4f(formerColor(o, vec2i(vec2f(screen.former.W, screen.former.H))), 1.0); }
+    let r = place(p.xy, screen.whole, screen.turns[1]);
+    if (covers(r, screen.whole)) { return vec4f(wholeColor(r, vec2i(vec2f(screen.whole.W, screen.whole.H))), 1.0); }
+    return vec4f(0.13, 0.13, 0.13, 1.0);
+  }`;
+
+const NUMBERS = 100;      // in the uniform `screen`
+/* THE LAND, seen by a camera. Lengths are in pixels of the view, x to the right, y down, z up, with the origin at the view's center.
+   The land is given by RINGS: square grids of S x S points, of which each has points twice as far apart as the one before and serves up to twice the distance from the
+   eye (`reach`). All of them lie in `atlas`, one after the other. A ray goes through each pixel of the screen, and in one ring after the other we look for
+   the first point where it meets the land, whose altitudes are given at the points of the grid and bilinear between four of them (a patch). To skip the empty air,
+   `peaks` holds a number for the highest altitude in blocks of 2 x 2, 4 x 4, ... 2^TOP x 2^TOP patches: a ray that stays above a block's peak jumps over the block. Those numbers are
+   levels (or distances) and not altitudes, so that they stay valid while the lowest level in view changes. */
+const TOP = 10;
+const EYE = `
+  struct Ring { eye: vec3f, rise: f32, start: u32, scale: f32, reach: f32, covers: f32, measured: f32, top: u32, floor_: f32, ready: f32 }
+  struct Land { right: vec3f, count: f32, up: vec3f, limit: f32, ahead: vec3f, width: f32, eye: vec3f, far: f32, rect: vec4f,
+                shift: vec2f, S: f32, rise: f32, origin: vec2f, unit: f32, a: f32, rings: array<Ring, 10> }
+  fn ray(p: vec2f) -> vec3f { return normalize(land.ahead + (p.x - 0.5 * screen.W) * land.right + (0.5 * screen.H - p.y) * land.up); }
+  // amounts of light from here on
+  fn sky(d: vec3f) -> vec3f { return mix(vec3f(0.60, 0.70, 0.80), vec3f(0.14, 0.28, 0.55), sqrt(max(d.z, 0.0))); }
+  fn finishLook(color: vec3f, p: vec2f, t: f32, d: vec3f) -> vec4f {   // the outline of the rectangle, about as wide everywhere on the screen, and the haze
+    var c = pow(color, vec3f(2.2));
+    c = mix(c, sky(vec3f(d.xy, 0.0)), smoothstep(0.3, 1.0, t / land.far));
+    if (land.width > 0.0) {
+      let q = abs(p - 0.5 * (land.rect.xy + land.rect.zw)) - 0.5 * (land.rect.zw - land.rect.xy);
+      let away = abs(max(q.x, q.y)); let w = land.width * t;
+      if (away < 2.0 * w) { c = vec3f(select(0.0, 1.0, away < w)); }
+    }
+    return vec4f(c, 1.0);
+  }`;
+const CORNER = `
+  @vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+  }`;
+const PEAKS = `
+  ${COLORING}
+  struct Level { l: u32, from_: u32, to: u32, start: u32, S: u32, measured: u32 }
+  @group(0) @binding(1) var<storage, read> atlas: array<vec2f>;
+  @group(0) @binding(2) var<storage, read_write> peaks: array<f32>;
+  @group(0) @binding(3) var<uniform> level: Level;
+  fn number(v: vec2f) -> f32 {   // grows with the altitude; the set and undecided points are a plateau without end or a lake
+    if (v.x <= 0.0) { return select(1e30, -1e30, screen.altitude >= 4.0); }
+    if (screen.altitude >= 5.0) { return select(-1e30, exp2(v.y), f32(level.measured) == screen.altitude - 4.0); }
+    return select(v.x, -v.x, screen.altitude == 4.0);
+  }
+  @compute @workgroup_size(8, 8) fn peak(@builtin(global_invocation_id) g: vec3u) {
+    let count = level.S >> level.l;
+    if (g.x >= count || g.y >= count) { return; }
+    var most = -1e30;
+    if (level.l == 1u) {
+      for (var y = 0u; y <= 2u; y++) { for (var x = 0u; x <= 2u; x++) {
+        let q = min(2u * g.xy + vec2u(x, y), vec2u(level.S - 1u));
+        most = max(most, number(atlas[level.start + q.y * level.S + q.x]));
+      } }
+    } else {
+      for (var y = 0u; y <= 1u; y++) { for (var x = 0u; x <= 1u; x++) {
+        most = max(most, peaks[level.from_ + (2u * g.y + y) * 2u * count + 2u * g.x + x]);
+      } }
+    }
+    peaks[level.to + g.y * count + g.x] = most;
+  }`;
+const LAND = `
+  ${COLORING} ${EYE}
+  @group(0) @binding(1) var<storage, read> atlas: array<vec2f>;
+  @group(0) @binding(2) var<storage, read> peaks: array<f32>;
+  @group(0) @binding(3) var<uniform> land: Land;
+  const TOP = ${TOP}u;
+  fn raw(v: vec2f, measured: f32) -> f32 {
+    if (screen.altitude == 0.0) { return 0.0; }
+    let a = altitude(v, measured);
+    return select(select(1e30, 0.0, screen.altitude >= 4.0), a.x, a.y > 0.0);
+  }
+  fn at(r: u32, p: vec2i) -> vec2f { return atlas[land.rings[r].start + u32(p.y * i32(land.S) + p.x)]; }
+  fn node(r: u32, p: vec2i) -> f32 { return min(raw(at(r, p), land.rings[r].measured) * land.rings[r].rise, land.limit * land.rings[r].scale); }
+  fn patchAt(r: u32, q: vec2f) -> f32 {
+    let c = clamp(vec2i(floor(q)), vec2i(0), vec2i(i32(land.S) - 2)); let f = clamp(q - vec2f(c), vec2f(0.0), vec2f(1.0));
+    return mix(mix(node(r, c), node(r, c + vec2i(1, 0)), f.x), mix(node(r, c + vec2i(0, 1)), node(r, c + vec2i(1, 1)), f.x), f.y);
+  }
+  fn peakOf(r: u32, l: u32, p: vec2i) -> f32 {   // in pixels of the ring, and never too low
+    let S = u32(land.S); let k = S >> (l - 1u);
+    let n = peaks[land.rings[r].top + (S * S - k * k) / 3u + u32(p.y) * (S >> l) + u32(p.x)];
+    var a = 0.0;
+    if (screen.altitude == 0.0 || n < -1e29) { return 0.0; }
+    if (screen.altitude >= 5.0) { a = n * select(1.0001, 0.2501, screen.altitude == 5.0); }
+    else if (screen.altitude == 4.0) { a = raised(-n - screen.lowest - 0.001 - abs(n) * 2e-7); }
+    else if (n > 1e29) { a = 1e30; }
+    else { a = raised(n - screen.lowest + 0.001 + abs(n) * 2e-7); }
+    return min(a * land.rings[r].rise, land.limit * land.rings[r].scale);
+  }
+  struct Hit { at: vec2f, ring: i32, t: f32 }   // at: in pixels of the ring; ring -1: nothing is met
+  fn meet(d: vec3f) -> Hit {   // the ray from the eye in the direction d, of length 1
+    let slow = select(d.xy, vec2f(1e-9), abs(d.xy) < vec2f(1e-9)); let inverse = 1.0 / slow;
+    let forward = sign(slow); let next = select(vec2f(0.0), vec2f(1.0), slow > vec2f(0.0));
+    let last = land.S - 1.0; let top = i32(land.S) >> TOP;
+    var reached = 0.0;
+    for (var r = 0u; r < u32(land.count); r++) {
+      let ring = land.rings[r]; let o = ring.eye;
+      let a = -o.xy * inverse; let b = (vec2f(last) - o.xy) * inverse;
+      let side = max(min(a.x, b.x), min(a.y, b.y));
+      var t = reached * ring.scale; var end = min(ring.reach * ring.scale, min(max(a.x, b.x), max(a.y, b.y)));
+      if (side > t) { if (ring.covers == 0.0) { continue; } t = side; }   // (a coarser ring must do, where this one has not got that far yet)
+      if (t >= end) { continue; }
+      let finish = end;
+      var high = -1e30;
+      for (var y = 0; y < top; y++) { for (var x = 0; x < top; x++) { high = max(high, peakOf(r, TOP, vec2i(x, y))); } }
+      high += 0.01;
+      if (d.z < 0.0) { t = max(t, (high - o.z) / d.z); end = min(end, (ring.floor_ - 1.0 - o.z) / d.z); }
+      else if (o.z > high) { t = end; } else { end = min(end, (high - o.z) / max(d.z, 1e-9)); }
+      var l = TOP;
+      for (var k = 0; k < 1500 && t < end; k++) {
+        let size = f32(1u << l);
+        let c = clamp(vec2i(floor((o.xy + t * d.xy + 0.002 * forward) / size)), vec2i(0), vec2i(select(i32(land.S) - 2, (i32(land.S) >> l) - 1, l > 0u)));
+        let e = ((vec2f(c) + next) * size - o.xy) * inverse;
+        let out = min(max(min(e.x, e.y), t + 0.0005), end);
+        if (l > 0u) {
+          if (o.z + select(t, out, d.z < 0.0) * d.z > peakOf(r, l, c)) { t = out; l = min(l + 1u, TOP); } else { l--; }
+          continue;
+        }
+        let n00 = node(r, c); let n10 = node(r, c + vec2i(1, 0)); let n01 = node(r, c + vec2i(0, 1)); let n11 = node(r, c + vec2i(1, 1));
+        let f = clamp(o.xy + t * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0)); let g = clamp(o.xy + out * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0));
+        let above = o.z + t * d.z - mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
+        let below = o.z + out * d.z - mix(mix(n00, n10, g.x), mix(n01, n11, g.x), g.y);
+        if (below <= 0.0 || above <= 0.0) {
+          if (above > 0.0) { t = mix(t, out, above / (above - below)); }
+          return Hit(o.xy + t * d.xy, i32(r), t / ring.scale);
+        }
+        t = out; l = 1u;
+      }
+      reached = max(reached, finish / ring.scale);
+    }
+    return Hit(vec2f(0.0), -1, 0.0);
+  }
+  fn slopes(r: u32, j: vec2i) -> vec2f {   // toward the east and the north
+    let m = land.rings[r].measured; let last = vec2i(i32(land.S) - 1);
+    let here = altitude(at(r, j), m);
+    let w = altitude(at(r, clamp(j - vec2i(1, 0), vec2i(0), last)), m); let e = altitude(at(r, clamp(j + vec2i(1, 0), vec2i(0), last)), m);
+    let s = altitude(at(r, clamp(j + vec2i(0, 1), vec2i(0), last)), m); let n = altitude(at(r, clamp(j - vec2i(0, 1), vec2i(0), last)), m);
+    return land.rings[r].rise * vec2f(slope(w, here, e), slope(s, here, n));
+  }`;
+const VIEW = `
+  ${LAND} ${CORNER}
+  // The color at q, between four points of ring r. They and their neighbors are twelve points: two, four, four and two in a row
+  fn smoothPixel(r: u32, q: vec2f) -> vec3f {
+    let c = vec2i(floor(q)); let f = fract(q); let last = vec2i(i32(land.S) - 1); let m = land.rings[r].measured; let rise = land.rings[r].rise;
+    var v: array<vec2f, 12>; var a: array<vec2f, 12>; var color: array<vec3f, 4>;
+    for (var k = 0; k < 12; k++) {
+      let y = select(select(select(2, 1, k < 10), 0, k < 6), -1, k < 2); let x = select(select(select(k - 10, k - 7, k < 10), k - 3, k < 6), k, k < 2);
+      if (screen.altitude == 0.0 && (x < 0 || x > 1 || y < 0 || y > 1)) { continue; }
+      v[k] = at(r, clamp(c + vec2i(x, y), vec2i(0), last));
+      if (screen.altitude > 0.0) { a[k] = altitude(v[k], m); }
+    }
+    for (var k = 0; k < 4; k++) {
+      let i = select(5, 3, k < 2) + k;   // 3, 4 and 7, 8
+      color[k] = colorOf(v[i].x);
+      if (screen.altitude == 0.0 || v[i].x <= 0.0) { continue; }
+      let north = select(i - 4, k, k < 2); let south = select(k + 8, i + 4, k < 2);
+      color[k] = lit(color[k], rise * slope(a[i - 1], a[i], a[i + 1]), rise * slope(a[south], a[i], a[north]));
+    }
+    return mix(mix(color[0], color[1], f.x), mix(color[2], color[3], f.x), f.y);
+  }
+  // Where the next coarser ring begins to do, the finer one fades: over the last half of a doubling of the distance (over a whole one, the land in motion is less sharp). So no ring has an edge, and a new one
+  // comes in from nothing. One that comes too late for that fades in by itself (ready).
+  fn blended(hit: Hit) -> vec3f {
+    let r = u32(hit.ring); let ring = land.rings[r]; let color = smoothPixel(r, hit.at);
+    let part = clamp(2.0 * log2(ring.reach / hit.t), 0.0, 1.0) * ring.ready;
+    if (part == 1.0 || r + 1u >= u32(land.count)) { return color; }
+    let next = land.rings[r + 1u]; let q = next.eye.xy + (hit.at - ring.eye.xy) * next.scale / ring.scale;
+    if (any(q < vec2f(0.0)) || any(q > vec2f(land.S - 1.0))) { return color; }
+    return mix(smoothPixel(r + 1u, q), color, part);
+  }
+  @fragment fn look(@builtin(position) p: vec4f) -> @location(0) vec4f {   // a quick look, with the colors of the rings
+    let d = ray(p.xy + land.shift); let hit = meet(d);
+    if (hit.ring < 0) { return vec4f(sky(d), 1.0); }
+    return finishLook(blended(hit), land.eye.xy + hit.t * d.xy, hit.t, d);
+  }`;
+const PICK = `
+  ${LAND}
+  @group(0) @binding(4) var<storage, read_write> found: array<vec4f, 2>;
+  @compute @workgroup_size(1) fn pick() {
+    let d = ray(land.shift); let hit = meet(d);
+    found[0] = vec4f(land.eye.xy + hit.t * d.xy, hit.t, f32(hit.ring));
+    // the highest land near the point below the eye
+    var under = 0.0;
+    for (var r = 0u; r < u32(land.count); r++) {
+      let o = land.rings[r].eye;
+      if (any(o.xy < vec2f(0.0)) || any(o.xy > vec2f(land.S - 1.0))) { continue; }
+      let l = u32(clamp(log2(max(1.0, land.a * land.rings[r].scale)) - 2.0, 1.0, f32(TOP))); let c = vec2i(o.xy) >> vec2u(l);
+      for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
+        under = max(under, peakOf(r, l, clamp(c + vec2i(x, y), vec2i(0), vec2i((i32(land.S) >> l) - 1))) / land.rings[r].scale);
+      } }
+      break;
+    }
+    found[1] = vec4f(under, 0.0, 0.0, 0.0);
+  }`;
+/* At rest, the colors do not come from the rings: `trace` finds where the ray of each pixel meets the land, the iteration is then done for exactly these points, and `shade`
+   computes the color and the light. The slope comes from the altitudes of two neighbors on the screen, in each direction the one whose point is nearer. */
+const TRACE = `
+  ${LAND}
+  @group(0) @binding(4) var<storage, read_write> hits: array<vec4f>;   // x, y, the distance from the eye or -1, and the slopes in the ring
+  @group(0) @binding(5) var<storage, read_write> points: array<vec2f>;
+  @compute @workgroup_size(8, 8) fn trace(@builtin(global_invocation_id) g: vec3u) {
+    if (f32(g.x) >= screen.W || f32(g.y) >= screen.H) { return; }
+    let i = g.y * u32(screen.W) + g.x;
+    let d = ray(vec2f(g.xy) + 0.5 + land.shift); let hit = meet(d);
+    if (hit.ring < 0) { hits[i] = vec4f(0.0, 0.0, -1.0, 0.0); points[i] = vec2f(1e15); return; }
+    let p = land.eye.xy + hit.t * d.xy;
+    let last = vec2i(i32(land.S) - 1);
+    var s = vec2f(0.0);
+    if (screen.altitude > 0.0) { s = slopes(u32(hit.ring), clamp(vec2i(round(hit.at)), vec2i(0), last)); }
+    hits[i] = vec4f(p, hit.t, bitcast<f32>(pack2x16float(clamp(s, vec2f(-6e4), vec2f(6e4)))));
+    points[i] = land.origin + vec2f(p.x, -p.y) * land.unit;
+  }`;
+const SHADE = `
+  ${COLORING} ${EYE} ${CORNER}
+  @group(0) @binding(1) var<storage, read> hits: array<vec4f>;
+  @group(0) @binding(2) var<storage, read> levels: array<vec2f>;
+  @group(0) @binding(3) var<uniform> land: Land;
+  fn step(i: i32, ok: bool, here: vec3f) -> vec4f {   // the way to the neighbor, how much higher it is, and 1 if it has an altitude
+    if (!ok) { return vec4f(0.0); }
+    let h = hits[i]; let a = altitude(levels[i], 1.0 * f32(screen.altitude == 5.0));
+    if (h.z < 0.0 || a.y == 0.0) { return vec4f(0.0); }
+    return vec4f(h.xy - here.xy, a.x - here.z, 1.0);
+  }
+  fn nearer(a: vec4f, b: vec4f) -> vec4f {
+    if (a.w == 0.0) { return b; } if (b.w == 0.0) { return a; }
+    return select(b, a, dot(a.xy, a.xy) < dot(b.xy, b.xy));
+  }
+  @fragment fn shade(@builtin(position) q: vec4f) -> @location(0) vec4f {
+    let p = vec2i(q.xy); let w = i32(screen.W); let i = p.y * w + p.x; let h = hits[i];
+    let d = ray(q.xy + land.shift);
+    if (h.z < 0.0) { return vec4f(sky(d), 1.0); }
+    let v = levels[i];
+    var color = colorOf(v.x);
+    if (screen.altitude > 0.0 && v.x > 0.0) {
+      var s = unpack2x16float(bitcast<u32>(h.w));
+      if (screen.altitude < 6.0) {   // (the true distance is known in the rings only)
+        let here = vec3f(h.xy, altitude(v, 1.0 * f32(screen.altitude == 5.0)).x);
+        let a = nearer(step(i - 1, p.x > 0, here), step(i + 1, p.x < w - 1, here));
+        let b = nearer(step(i - w, p.y > 0, here), step(i + w, p.y < i32(screen.H) - 1, here));
+        let area = a.x * b.y - a.y * b.x;
+        if (a.w * b.w > 0.0 && abs(area) > 1e-3 * length(a.xy) * length(b.xy)) {
+          s = land.rise * vec2f(a.z * b.y - b.z * a.y, a.z * b.x - b.z * a.x) / area;   // (the north is -y)
+        }
+      }
+      color = lit(color, s.x, s.y);
+    }
+    return finishLook(color, h.xy, h.z, d);
+  }`;
+const SHOW = `
+  @group(0) @binding(0) var light: texture_2d<f32>;
+  ${CORNER}
+  @fragment fn show(@builtin(position) p: vec4f) -> @location(0) vec4f { return vec4f(pow(textureLoad(light, vec2i(p.xy), 0).rgb, vec3f(1.0 / 2.2)), 1.0); }`;
+
+let device = null, context, pipes, passBuffer, screenBuffer, averageBuffer, floodBuffer, controlBuffer, groupsBuffer, readBuffer, gatherGroup;
+let work = null;                        // the buffers that belong to the computation, for n pixels
+const slots = [{}, {}, {}], whole = {};   // computed pictures: { levels (a buffer), pixels, view, busy, ... }
+let placeBuffer, mostBuffer, farBuffer;   // for the distances
+let landBuffer, cursorBuffer, traceBuffer, levelBuffer, foundBuffer, pickedBuffer;   // for the land
+let front = null, former = null;         // the slot on the screen, and the one before
+
+async function startCard() {
+  const adapter = navigator.gpu && await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) throw new Error(navigator.gpu ? 'The graphics card is not available. If the page has worked before, close all Chrome windows and start Chrome again.' :
+    'This page needs WebGPU, which this browser does not offer.');
+  const L = adapter.limits;
+  device = await adapter.requestDevice({ requiredLimits: {
+    maxStorageBufferBindingSize: L.maxStorageBufferBindingSize, maxBufferSize: L.maxBufferSize } });
+  device.lost.then(i => { device = null; console.error(i.message); log('The graphics card was lost: ' + i.message);
+    say('The graphics card stopped working for this page. Reload it; if that does not help, close all Chrome windows and start Chrome again.'); });
+  device.onuncapturederror = e => { console.error(e.error.message); log('Graphics card: ' + e.error.message); say('Graphics card: ' + e.error.message); };
+  card = [adapter.info.vendor, adapter.info.architecture, adapter.info.description].filter(Boolean).join(' ');
+  log('Graphics card: ' + card);
+  const S = GPUShaderStage, buffer = (size, usage) => device.createBuffer({ size, usage }), U = GPUBufferUsage;
+  passBuffer = buffer(256 * (PASSES + 1), U.UNIFORM | U.COPY_DST);
+  screenBuffer = buffer(4 * NUMBERS, U.UNIFORM | U.COPY_DST);
+  floodBuffer = buffer(256 * 20, U.UNIFORM | U.COPY_DST);   // (more passes than any field needs)
+  placeBuffer = buffer(256 * RINGS, U.UNIFORM | U.COPY_DST); mostBuffer = buffer(4, U.STORAGE | U.COPY_SRC | U.COPY_DST); farBuffer = buffer(4, U.MAP_READ | U.COPY_DST);
+  averageBuffer = buffer(4 * NUMBERS, U.UNIFORM | U.COPY_DST);
+  controlBuffer = buffer(32, U.STORAGE | U.COPY_DST | U.COPY_SRC);
+  groupsBuffer = buffer(12, U.STORAGE | U.INDIRECT | U.COPY_DST);
+  readBuffer = buffer(32, U.MAP_READ | U.COPY_DST);
+  const entry = (binding, visibility, type, hasDynamicOffset = false) => ({ binding, visibility, buffer: { type, hasDynamicOffset } });
+  const C = S.COMPUTE, rw = 'storage', ro = 'read-only-storage';
+  const iterLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform', true), entry(1, C, ro),
+    entry(2, C, rw), entry(3, C, rw), entry(4, C, rw), entry(5, C, rw), entry(6, C, rw), entry(7, C, rw)] });
+  const deepLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform', true), entry(1, C, ro),
+    entry(2, C, rw), entry(3, C, ro), entry(4, C, rw), entry(5, C, rw), entry(6, C, rw), entry(7, C, rw)] });
+  const gatherLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform', true), entry(1, C, rw), entry(2, C, rw)] });
+  const showLayout = device.createBindGroupLayout({ entries: [entry(0, S.FRAGMENT, 'uniform'), entry(1, S.FRAGMENT, ro),
+    entry(2, S.FRAGMENT, ro), entry(3, S.FRAGMENT, ro), entry(4, S.FRAGMENT, ro)] });
+  const floodLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform', true), entry(1, C, rw), entry(2, C, ro), entry(3, C, rw)] });
+  const outsideLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform', true), entry(1, C, rw), entry(2, C, ro), entry(3, C, ro), entry(4, C, rw)] });
+  const averageLayout = device.createBindGroupLayout({ entries: [entry(0, C, 'uniform'), entry(1, C, ro), entry(2, C, rw)] });
+  [landBuffer, cursorBuffer, traceBuffer] = [0, 1, 2].map(() => buffer(4 * LAND_NUMBERS, U.UNIFORM | U.COPY_DST)); levelBuffer = buffer(256 * TOP, U.UNIFORM | U.COPY_DST);
+  foundBuffer = buffer(32, U.STORAGE | U.COPY_SRC); pickedBuffer = buffer(32, U.MAP_READ | U.COPY_DST);
+  const group = (...entries) => device.createBindGroupLayout({ entries });
+  const peakLayout = group(entry(0, C, 'uniform'), entry(1, C, ro), entry(2, C, rw), entry(3, C, 'uniform', true));
+  const landEntries = v => [entry(0, v, 'uniform'), entry(1, v, ro), entry(2, v, ro), entry(3, v, 'uniform')];
+  const landLayout = group(...landEntries(S.FRAGMENT)), pickLayout = group(...landEntries(C), entry(4, C, rw)), traceLayout = group(...landEntries(C), entry(4, C, rw), entry(5, C, rw));
+  const lightLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: S.FRAGMENT, texture: { sampleType: 'unfilterable-float' } }] });
+  const layout = l => device.createPipelineLayout({ bindGroupLayouts: [l] });
+  const module = code => device.createShaderModule({ code });
+  const compute = (l, m, entryPoint, constants) => device.createComputePipelineAsync({ layout: layout(l), compute: { module: m, entryPoint, constants } });
+  const both = (l, m) => Promise.all([0, 1, 2, 3].map(k => compute(l, m, 'iterate', { measured: k & 1, listed: k >> 1 })));   // (with the distance: + 1; for listed points: + 2)
+  const begins = (l, m) => Promise.all([0, 1].map(listed => compute(l, m, 'begin', { listed })));
+  const format = navigator.gpu.getPreferredCanvasFormat(), sm = module(SHADER), deepModule = module(DEEP), dm = module(DISPLAY);
+  context = $('field').getContext('webgpu');
+  context.configure({ device, format, alphaMode: 'opaque' });
+  const draw = (l, m, entryPoint, target) => device.createRenderPipelineAsync({ layout: layout(l), vertex: { module: m, entryPoint: 'corner' }, fragment: { module: m, entryPoint, targets: [target] } });
+  const mixing = { srcFactor: 'constant', dstFactor: 'one-minus-constant' };   // (a new frame counts 1 / n)
+  const onto = { format: 'rgba16float', blend: { color: mixing, alpha: mixing } };
+  const [peak, look, pickOne, trace, shade, showLight] = await Promise.all([compute(peakLayout, module(PEAKS), 'peak'), draw(landLayout, module(VIEW), 'look', onto),
+    compute(pickLayout, module(PICK), 'pick'), compute(traceLayout, module(TRACE), 'trace'), draw(landLayout, module(SHADE), 'shade', onto), draw(lightLayout, module(SHOW), 'show', { format })]);
+  const fm = module(FLOOD), outside = await compute(outsideLayout, module(OUTSIDE), 'outside');
+  const [spread, finish, store, average, deepBegin, deepIterate, begin, iterate, gather, show] = await Promise.all([
+    ...['spread', 'finish', 'store'].map(name => compute(floodLayout, fm, name)), compute(averageLayout, module(AVERAGE), 'add'), begins(deepLayout, deepModule), both(deepLayout, deepModule),
+    begins(iterLayout, sm), both(iterLayout, sm),
+    compute(gatherLayout, module(GATHER), 'gather'), device.createRenderPipelineAsync({ layout: layout(showLayout),
+      vertex: { module: dm, entryPoint: 'corner' }, fragment: { module: dm, entryPoint: 'paint', targets: [{ format }] } })]);
+  pipes = { direct: { begin, iterate, layout: iterLayout }, deep: { begin: deepBegin, iterate: deepIterate, layout: deepLayout }, gather, show, showLayout, average, averageLayout, floodLayout, flood: { spread, finish, store }, outside, outsideLayout,
+            peak, peakLayout, look, shade, landLayout, pick: pickOne, pickLayout, trace, traceLayout, showLight, lightLayout };
+  gatherGroup = device.createBindGroup({ layout: gatherLayout, entries: [
+    { binding: 0, resource: { buffer: passBuffer, size: 48 } }, { binding: 1, resource: { buffer: controlBuffer } },
+    { binding: 2, resource: { buffer: groupsBuffer } }] });
+}
+function levelsFor(slot, pixels) {   // (a buffer that is larger than necessary will do)
+  if (slot.pixels >= pixels) return;
+  if (slot.levels) slot.levels.destroy();
+  slot.levels = device.createBuffer({ size: 8 * pixels, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+  slot.pixels = pixels;
+}
+function workFor(n, deep) {
+  if (work && work.n >= n && work.deep === deep) return;
+  if (work) work.all.forEach(b => b.destroy());
+  const b = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  work = { n, deep, coords: b(8 * n), orbits: deep ? [b(48 * n)] : [b(16 * n), b(8 * n)], lists: [b(4 * n), b(4 * n)] };
+  work.all = [work.coords, ...work.orbits, ...work.lists];
+}
+
+/* -------- the computation --------
+   job: the picture being computed (or, with a base, one for the averages: see below). Its view is either the present one (then it is worked on until every pixel is
+   decided, and shown as it improves) or, while zooming, one that will be present in a moment (then it is
+   shown as soon as it is good enough, scaled to the present view, and the next one is begun). */
+let job = null, wake = null;
+/* Pixels times iterations (deep: moves) per millisecond, measured as we go. A batch that is too long would make the screen
+   stutter, and one of seconds would make Windows reset the card; so we begin far too low, the rate grows at most fourfold
+   from one batch to the next, and falls at once. The last few pixels of a picture go by a rate of their own (job.rate):
+   it says nothing about the next picture, unless it is lower. */
+const rates = { direct: 1000, deep: 1000 };
+let overhead = Infinity;  // the least time that a batch has ever taken, however little it did
+let jobTime = 0;          // how long the last picture took to become presentable,
+let fullTime = 0;         // and how long it would have taken with all its pixels
+let frameTime = 1000 / 60;
+
+/* While zooming, a picture that takes the time T is enlarged 2^(s T) times, s being the doublings per second, before the next one
+   is ready. With pixels k times as large it takes only T / k^2. The whole blur, k 2^(s T / k^2), is least when k^2 = 2 ln 2 s T. */
+function coarsened(v) {
+  const k = zooming() ? Math.sqrt(2 * Math.LN2 * $('opt-speed').value * fullTime / 1000) : 0;
+  return k > 1 ? { ...v, home: false, origin: null, unit: times(v.unit, k), W: Math.ceil(v.W / k), H: Math.ceil(v.H / k) } : v;
+}
+/* The pixels' coordinates, or their distances dc from the reference point, divided by 2^e */
+function points(v, deep) {
+  if (deep) { const { ox, oy } = placeOf(v, reference.point); return { a: grid(v, ox * v.unit.m, -oy * v.unit.m, v.unit.m), e: v.unit.e }; }
+  return { a: grid(v, toNumber(v.x, v.p), toNumber(v.y, v.p), ordinary(v.unit)), e: v.unit.e };
+}
+function dropJob() {
+  if (job && job.deep && job.reference !== reference) job.reference.buffer.destroy();
+  job = null;
+}
+/* own: what is special in a job for the land: its slot; and if its points are listed, whether they are `deep`, their largest distance `reach` from the reference point, and a
+   function fill() that puts them into work.coords */
+function beginJob(v, base = null, index = 0, own = {}) {
+  const deep = own.fill ? own.deep : isDeep(v), measured = measuring(), slot = own.slot || slots.find(s => s !== front && s !== former), n = v.W * v.H;
+  const from = own.fill ? v.unit : points(v, deep);
+  dropJob();
+  workFor(n, deep); levelsFor(slot, n);
+  Object.assign(slot, { view: v, busy: 0, deep, measured, low: 1, dark: 1, from: view.unit });
+  if (own.fill) own.fill(); else device.queue.writeBuffer(work.coords, 0, from.a);
+  device.queue.writeBuffer(controlBuffer, 0, new Uint32Array([n, 0, 0, 0, 0, 0, 0xffffffff, 0]));
+  device.queue.writeBuffer(groupsBuffer, 0, new Uint32Array([Math.ceil(n / GROUP), 1, 1]));
+  job = { view: v, base, index, deep, measured, kind: deep ? 'deep' : 'direct', reference: deep ? reference : null, e: from.e, slot, n: 0, undecided: n,
+          escaped: 0, work: 0, reached: 0, waiting: 0, side: 1, listed: !!own.fill, loud: false, reach: own.reach || (deep ? placeOf(v, reference.point).reach : null), groups: null,
+          rate: rates[deep ? 'deep' : 'direct'], begun: false, shown: false, started: performance.now() };
+}
+function groupsFor(j) {
+  return [0, 1].map(side => device.createBindGroup({ layout: pipes[j.kind].layout, entries: [
+    { buffer: passBuffer, size: j.deep ? 176 : 48 }, { buffer: work.coords },
+    ...(j.deep ? [{ buffer: work.orbits[0] }, { buffer: j.reference.buffer }] : work.orbits.map(buffer => ({ buffer }))),
+    { buffer: j.slot.levels }, { buffer: work.lists[side] }, { buffer: work.lists[1 - side] }, { buffer: controlBuffer }
+  ].map((resource, binding) => ({ binding, resource })) }));
+}
+/* The numbers of a pass from the fifth on: the width of a pixel as unit 2^e, and what must be known about the reference orbit */
+function passNumbers(j) {
+  const a = new Uint32Array(40), r = j.reference, i = new Int32Array(a.buffer);
+  i[4] = j.e; new Float32Array(a.buffer)[6] = j.view.unit.m;
+  if (!r) return a;
+  a.set([r.length, { escaped: 1, periodic: 2, longest: 0 }[r.end] || 0, r.period, ratio(j.reach, r.reach) <= 1 ? r.top : 0]);
+  r.offsets.forEach((o, l) => { a[8 + l] = o; });
+  return a;
+}
+async function runBatch() {
+  const j = job, v = j.view, params = new Uint32Array(64 * (PASSES + 1));
+  // as many passes as fit into the time, if no pixel were decided on the way; n at most doubles in a pass
+  const planned = frameTime * (gesture || camera.moving ? 0.75 : 3);
+  let room = j.rate * planned / Math.max(j.undecided, FULL), n = j.n, passes = 0;
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass(), { begin, iterate } = pipes[j.kind];
+  const more = passNumbers(j), length = j.deep ? j.reference.length : 0;
+  j.groups = j.groups || groupsFor(j);
+  params.set([0, 0, v.W, v.H, ...more], 0);
+  if (!j.begun) {   // ('begin' writes the list that side 0 reads)
+    cp.setPipeline(begin[+j.listed]); cp.setBindGroup(0, j.groups[1], [0]);
+    cp.dispatchWorkgroups(Math.ceil(v.W * v.H / GROUP));
+    j.begun = true; j.side = 0;
+  }
+  while (passes < PASSES) {
+    const count = Math.max(SHORTEST, Math.floor(Math.min(room, Math.max(n, 32))));
+    if (passes && room < SHORTEST) break;
+    passes++;
+    params.set([n, count, v.W, v.H, ...more], 64 * passes);
+    cp.setPipeline(iterate[(j.measured ? 1 : 0) + 2 * j.listed]); cp.setBindGroup(0, j.groups[j.side], [256 * passes]);
+    cp.dispatchWorkgroupsIndirect(groupsBuffer, 0);
+    cp.setPipeline(pipes.gather); cp.setBindGroup(0, gatherGroup, [256 * passes]);
+    cp.dispatchWorkgroups(1);
+    j.side = 1 - j.side; n += count; room -= count;
+  }
+  cp.end();
+  params[64 * passes + 9] = 1;
+  enc.copyBufferToBuffer(controlBuffer, 0, readBuffer, 0, 32);
+  device.queue.writeBuffer(passBuffer, 0, params);
+  device.queue.writeBuffer(controlBuffer, 20, new Uint32Array(1));   // (waiting: counted anew in each batch)
+  const t = performance.now();
+  device.queue.submit([enc.finish()]);
+  await readBuffer.mapAsync(GPUMapMode.READ);
+  const numbers = new Uint32Array(readBuffer.getMappedRange().slice(0)), [undecided, , escaped, , reached, waiting] = numbers;
+  const done = new Float32Array(numbers.buffer)[3];
+  readBuffer.unmap();
+  const time = performance.now() - t, steps = done - j.work;
+  overhead = Math.min(overhead, time);
+  if (time > 10 * planned) log(`A batch of ${passes} passes took ${Math.round(time)} ms instead of ${Math.round(planned)}: ${j.kind}, ${undecided} points undecided, n = ${n}`);
+  if (4 * steps >= j.rate * planned || time > 4 * planned) {   // (a batch that did little of what was planned, because few pixels needed it, shows nothing)
+    const measured = Math.max(1, steps) / Math.max(time - overhead, overhead / 10, 0.1);
+    j.rate = measured < j.rate ? measured : Math.min(4 * j.rate, (j.rate + measured) / 2);
+  }
+  if (undecided - waiting >= Math.min(FULL, v.W * v.H / 2) || j.rate < rates[j.kind]) rates[j.kind] = j.rate;
+  // busy: the n after which many pixels, more than lie along two sides of the field, were still escaping
+  j.quiet = escaped - j.escaped < v.W + v.H;
+  if (!j.quiet) { j.slot.busy = j.n; j.loud = true; }   // (busy can be 0: all of them can escape in the first batch)
+  j.n = n; j.undecided = undecided; j.escaped = escaped; j.work = done;
+  j.waiting = j.deep && j.reference.length > length ? 0 : waiting;   // (the orbit may have been continued in the meantime)
+  j.reached = undecided && !j.deep ? n : reached;
+  if (escaped) j.slot.low = new Float32Array(numbers.buffer)[6];
+  j.slot.dark = 1 - escaped / (v.W * v.H);   // (the part that has no color of its own)
+}
+/* Good enough to take the place of the picture on the screen: iterated at least as far as that one needed, with few pixels
+   still escaping, and either most of them decided or not many more without a color than in the old picture, where much of the
+   field can lie in the set. On a zoom it need not wait longer than for the old picture to be enlarged twofold. */
+function presentable() {
+  if (!front || !job.undecided || job.given || job.undecided === job.waiting && job.reference.end) return true;
+  if (front.deep === job.deep && job.n < front.busy) return false;
+  return job.quiet && (2 * job.undecided < job.view.W * job.view.H || job.slot.dark <= 2 * front.dark) || ratio(front.from, view.unit) >= 2;
+}
+/* Finds the true distances of a picture from the bounds that the iteration has left */
+const seeds = { buffers: [], pixels: 0 };
+async function flood(j) {
+  const { W: w, H: h } = j.view, steps = [];
+  if (seeds.pixels < w * h) {
+    seeds.buffers.forEach(b => b.destroy());
+    seeds.buffers = [0, 1].map(() => device.createBuffer({ size: 4 * w * h, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC })); seeds.pixels = w * h;
+  }
+  for (let s = 2 ** Math.floor(Math.log2(Math.max(w, h))); s >= 1; s /= 2) steps.push(s);
+  steps.push(2, 1);   // (these repair most of the few pixels for which the method misses the best)
+  const passes = [...steps.map(s => ['spread', s]), ['finish', 0], ['store', 0]], numbers = new Int32Array(64 * passes.length);
+  passes.forEach((p, i) => numbers.set([w, h, p[1], i ? 0 : 1], 64 * i));
+  device.queue.writeBuffer(floodBuffer, 0, numbers);
+  const groups = [0, 1].map(side => device.createBindGroup({ layout: pipes.floodLayout, entries: [{ buffer: floodBuffer, size: 16 }, { buffer: j.slot.levels },
+    { buffer: seeds.buffers[side] }, { buffer: seeds.buffers[1 - side] }].map((resource, binding) => ({ binding, resource })) }));
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+  passes.forEach((p, i) => {
+    cp.setPipeline(pipes.flood[p[0]]); cp.setBindGroup(0, groups[i % 2], [256 * i]); cp.dispatchWorkgroups(Math.ceil(w / 16), Math.ceil(h / 16));
+  });
+  const others = widerThan(j), places = new Int32Array(64 * RINGS), floats = new Float32Array(places.buffer);
+  if (!others.length) others.push(null);
+  cp.setPipeline(pipes.outside);
+  others.forEach((o, i) => {
+    places.set([w, h, ...(o ? [o.view.W, o.view.H] : [0, 0])], 64 * i);
+    if (o) { floats.set([...turned(...offset(j.view, o.view), -o.view.turn), ratio(j.view.unit, o.view.unit), 0, ...turned(1, 0, j.view.turn - o.view.turn)], 64 * i + 4); places[64 * i + 7] = o.start; }
+    cp.setBindGroup(0, bind(pipes.outsideLayout, { buffer: placeBuffer, size: 48 }, { buffer: j.slot.levels }, { buffer: o ? o.levels : seeds.buffers[0] }, { buffer: o ? o.best : seeds.buffers[1] },
+      { buffer: mostBuffer }), [256 * i]);
+    cp.dispatchWorkgroups(Math.ceil(w / 16), Math.ceil(h / 16));
+  });
+  cp.end();
+  device.queue.writeBuffer(placeBuffer, 0, places); device.queue.writeBuffer(mostBuffer, 0, new Uint32Array(1));
+  enc.copyBufferToBuffer(mostBuffer, 0, farBuffer, 0, 4);
+  device.queue.submit([enc.finish()]);
+  j.flooded = j.n; seeds.best = seeds.buffers[(passes.length - 2) % 2];   // (what the last `spread` has written)
+  await farBuffer.mapAsync(GPUMapMode.READ);
+  j.slot.far = new Float32Array(farBuffer.getMappedRange().slice(0))[0]; farBuffer.unmap();
+}
+/* The pictures in which a picture can find points of the set that lie outside it */
+function widerThan(j) {
+  if (j.vicinity) return [];
+  const list = j.land ? land.rings.filter(r => r && r.l > j.l && ringOf(r.l)).map(r => ({ view: r.view, levels: land.atlas, best: land.best, start: r.place * land.S * land.S }))
+    : [...(vicinity.view ? [{ view: vicinity.view, levels: vicinity.slot.levels, best: vicinity.best }] : []), ...past].map(o => ({ start: 0, ...o }));
+  return list.filter(o => [...offset(j.view, o.view), ratio(j.view.unit, o.view.unit)].every(x => Number.isFinite(Math.fround(x))) && Math.fround(ratio(j.view.unit, o.view.unit)) > 0);
+}
+/* To be done whenever a picture is to be used; nothing if it has been done since the last pixels were decided */
+const measure = j => j.measured === 2 && j.flooded !== j.n ? flood(j) : null;
+/* VICINITY: a coarser picture of the surroundings of the picture on the screen, for the true distance. No pixel is farther from the set than `far`, the largest distance found so far, so
+   the surroundings need not be wider than that; and nothing of the set lies outside FUNCTION's rectangle. The points are 2^l apart, at multiples of 2^l, so that they are the same ones
+   when the picture is moved. fit: the l that was called for when it was computed */
+const vicinity = { view: null, l: 0, fit: 0, slot: {}, best: null, pixels: 0, time: 0 };
+/* While we zoom in, the pictures of one, two, ... doublings ago are such wider pictures, at no cost. `past` holds them, the widest first; `spare`: their buffers that are free */
+const past = [], spare = [];
+const forgetPast = () => { spare.push(...past.splice(0)); };
+function keepForLater(j) {
+  while (past.length && ratio(past[past.length - 1].view.unit, j.view.unit) < 1) spare.push(past.pop());
+  if (past.length && ratio(past[past.length - 1].view.unit, j.view.unit) < 2) return;
+  const n = j.view.W * j.view.H, pixels = Math.max(n, W * H), i = spare.findIndex(p => p.pixels >= n);
+  let p = spare.splice(i, i < 0 ? 0 : 1)[0];
+  if (!p) {
+    spare.splice(0).forEach(q => { q.levels.destroy(); q.best.destroy(); });
+    const [levels, best] = [8, 4].map(k => device.createBuffer({ size: k * pixels, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
+    p = { pixels, levels, best };
+  }
+  const enc = device.createCommandEncoder();
+  enc.copyBufferToBuffer(j.slot.levels, 0, p.levels, 0, 8 * n); enc.copyBufferToBuffer(seeds.best, 0, p.best, 0, 4 * n);
+  device.queue.submit([enc.finish()]);
+  p.view = j.view; past.push(p);
+  const box = nearestPoints(j.view, j.slot.far);   // the widest one is of no more use when the next holds all the nearest points
+  while (past.length >= RINGS || past.length > 1 && (!box || holds(past[1].view, j.view, box))) spare.push(past.shift());
+}
+function holds(u, v, [a, b, c, d]) {   // does the view u hold the rectangle (a, b, c, d) of the map, given in pixels from the center of v?
+  const [dx, dy] = offset(u, v), k = ratio(u.unit, v.unit);
+  return [[a, b], [c, b], [a, d], [c, d]].every(([x, y]) => { const [p, q] = turned(x - dx, y - dy, -u.turn); return Math.abs(p) <= u.W / 2 * k && Math.abs(q) <= u.H / 2 * k; });
+}
+/* The rectangle of the map (left, top, right, bottom, in pixels from the center of v) in which the nearest points lie; null if that is inside v */
+function nearestPoints(v, far) {
+  const f = FUNCTION, corner = (x, y) => offset({ x: toFixedPoint(x, 64), y: toFixedPoint(y, 64), p: 64 }, v), [l, t] = corner(f.xmin, f.ymax), [r, b] = corner(f.xmax, f.ymin);
+  const [c, s] = turned(1, 0, v.turn).map(Math.abs), w = (v.W * c + v.H * s) / 2, h = (v.W * s + v.H * c) / 2, box = [Math.max(l, -w - far), Math.max(t, -h - far), Math.min(r, w + far), Math.min(b, h + far)];
+  return box[0] >= box[2] || box[1] >= box[3] || holds(v, v, box) ? null : box;
+}
+/* The view to be computed as the surroundings of v, or null if there is no need. At rest they are to be as fine as possible; in motion they are to serve for ten times
+   as long as it takes to compute them, so that they cost no more than a tenth of the time. Zooming in, `past` provides the finer ones. */
+const closer = () => zooming() && !gesture.out;
+function surroundings(v, far, rest) {
+  const box = measuring() === 2 && !aloft() && far > 0 && nearestPoints(v, far);
+  if (!box) return null;
+  const level = ([a, b, c, d]) => Math.ceil(log2Of(v.unit) + Math.log2(Math.max(1, (c - a + 3) / W, (d - b + 3) / H)) + 1e-9), fit = level(box), a = vicinity;   // (3: for rounding the center)
+  if (rest ? a.view && a.l <= fit && holds(a.view, v, box) : a.view && (closer() || a.fit <= fit) && holds(a.view, v, box) || past.some(p => holds(p.view, v, box))) return null;
+  let all = box;
+  // in motion one must not wait for it much longer than for a picture: half as many points in each direction take a quarter of the time
+  const part = 2 ** (rest ? 0 : Math.max(0, Math.round(Math.log2(a.time / jobTime) / 2) || 0)), later = rest ? v : foreseen(10 * a.time / part ** 2 / 1000), next = later !== v && nearestPoints(later, far * ratio(v.unit, later.unit));
+  if (next) {
+    const [ox, oy] = offset(later, v), k = ratio(later.unit, v.unit), [p, q, r, s] = next.map((x, i) => (i % 2 ? oy : ox) + x * k);
+    all = [Math.min(box[0], p), Math.min(box[1], q), Math.max(box[2], r), Math.max(box[3], s)];
+  }
+  const l = level(all) + Math.log2(part), u = makeView(v.x, v.y, v.p, step(l)), places = BigInt(u.p + l), round = q => (q + (1n << places - 1n)) >> places << places;
+  u.x = round(u.x + lengthOf((all[0] + all[2]) / 2, v.unit, u.p)); u.y = round(u.y - lengthOf((all[1] + all[3]) / 2, v.unit, u.p));
+  return Object.assign(u, { l, fit, W: Math.ceil(W / part), H: Math.ceil(H / part), turn: 0 });
+}
+/* Computes them. This takes the place of the present job, whose undecided points are given up; true if it has been done */
+async function lookAround(v) {
+  const main = job && (job.base || job), over = () => !device || measuring() !== 2 || aloft() || camera.waiting, started = performance.now(), slot = vicinity.slot;
+  const begin = () => { beginJob(v, null, 0, { slot }); Object.assign(job, { vicinity: true, main }); };
+  if (isDeep(v)) for (;;) {   // the table must be valid as far out as that
+    if (over()) return false;
+    const reach = reference && placeOf(v, reference.point).reach;
+    if (prepare(view, reach || undefined) && reach && ratio(reach, reference.reach) <= 1) break;
+    await sleep();
+  }
+  vicinity.view = null; begin();
+  while (!settled(job)) {
+    if (over()) { dropJob(); return false; }
+    if (stranded()) { if (replaced()) begin(); else await sleep(); continue; }
+    if (job.undecided > job.waiting && !job.given) await runBatch();
+    tend();
+    if (!settled(job) && job.undecided === job.waiting) await awaitOrbit();
+  }
+  await measure(job);
+  const pixels = v.W * v.H, enc = device.createCommandEncoder();
+  if (vicinity.pixels < pixels) {
+    if (vicinity.best) vicinity.best.destroy();
+    vicinity.best = device.createBuffer({ size: 4 * pixels, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); vicinity.pixels = pixels;
+  }
+  enc.copyBufferToBuffer(seeds.best, 0, vicinity.best, 0, 4 * pixels);
+  device.queue.submit([enc.finish()]);
+  Object.assign(vicinity, { view: v, l: v.l, fit: v.fit, time: (performance.now() - started) * W * H / pixels });   // (of W x H points)
+  dropJob();
+  return true;
+}
+const sleep = () => new Promise(r => { wake = r; });
+function wakeUp() { if (wake) { const w = wake; wake = null; w(); } }
+/* Do pixels wait for the continuation of an orbit that the worker has given up for another one? */
+const stranded = () => job.deep && job.waiting > 0 && !job.reference.end && job.reference.id !== lastId;
+/* Is that other orbit there already, so that the picture must be begun again? It can come during a batch, before anyone sleeps */
+const replaced = () => stranded() && reference.id === lastId;
+const awaitOrbit = () => replaced() ? null : sleep();
+/* Is the picture as good as finished? Few pixels, fewer than lie along two sides of the field, are undecided, and few still escape */
+const finished = j => !j.undecided || j.given || j.quiet && j.undecided < j.view.W + j.view.H;
+
+/* Averages. When the picture on the screen is finished, it becomes the base of more pictures, each for points shifted by a part of a
+   pixel. Their colors are added to the sums, and the screen shows the averages. The shifts are those of a sequence that fills
+   the pixel evenly, however many of them are used (Roberts' R2 sequence, starting at the center). */
+const fine = { view: null, count: 0, sums: null, pixels: 0 };   // count: how many points per pixel are in the sums
+const averaged = () => fine.count > 1 && front && fine.view === front.view && toned();
+function recolor() { fine.count = 0; dirty = true; wakeUp(); }   // (the sums hold colors, so they must be made again)
+const partOfPixel = k => [0.7548776662466927, 0.5698402909980532].map(a => (0.5 + k * a) % 1 - 0.5);
+function shifted(v, k) {
+  const [a, b] = turned(...partOfPixel(k), v.turn);
+  return { ...v, home: false, origin: null, x: v.x + lengthOf(a, v.unit, v.p), y: v.y + lengthOf(b, v.unit, v.p) };
+}
+function addToAverage(slot) {
+  const pixels = front.view.W * front.view.H;
+  if (fine.pixels < pixels) {
+    if (fine.sums) fine.sums.destroy();
+    fine.sums = device.createBuffer({ size: 16 * pixels, usage: GPUBufferUsage.STORAGE }); fine.pixels = pixels;
+  }
+  const u = screenNumbers();
+  u[77] = fine.count ? 0 : 1;
+  device.queue.writeBuffer(averageBuffer, 0, u);
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+  cp.setPipeline(pipes.average);
+  cp.setBindGroup(0, device.createBindGroup({ layout: pipes.averageLayout, entries: [{ binding: 0, resource: { buffer: averageBuffer } },
+    { binding: 1, resource: { buffer: slot.levels } }, { binding: 2, resource: { buffer: fine.sums } }] }));
+  cp.dispatchWorkgroups(Math.ceil(pixels / GROUP));
+  cp.end();
+  device.queue.submit([enc.finish()]);
+  fine.view = front.view; fine.count++; better = true;
+}
+/* Begins the next picture for the averages, if there is to be one */
+function refine() {
+  const base = job.base || job, wanted = +$('opt-samples').value;
+  if (!toned() || wanted === 1 || 16 * base.view.W * base.view.H > device.limits.maxStorageBufferBindingSize) return false;
+  if (fine.view !== base.view) fine.count = 0;
+  if (!fine.count) addToAverage(front);
+  if (fine.count >= wanted) return false;
+  base.groups = null;
+  beginJob(shifted(base.view, fine.count), base, fine.count);
+  return true;
+}
+
+function tend() {   // after a batch
+  if (job.reached >= 2 ** 31) job.given = true;   // (the numbers of iterations end at 2^32)
+  if (job.waiting && !job.given && !job.reference.end && !asked && !stranded()) ask({ length: 2 * job.reference.length }, { id: job.reference.id, places: job.reference.places });
+}
+
+async function compute() {
+  let looked = false;   // were the surroundings computed last?
+  while (device) {
+    if (aloft() || camera.waiting) { await landStep(); continue; }
+    if (job && job.land) dropJob();
+    if (job && job.base && job.base.view === view && camera.moving) { await new Promise(requestAnimationFrame); continue; }   // (the averages wait while the camera turns)
+    const shown = job && (job.base || job).view === view;   // is the job for the view on the screen?
+    if (!job || !shown && (job.shown || job.base || !zooming() && !camera.moving) || replaced()) {
+      const again = shown && job.base, v = again ? job.view : coarsened(nextView());
+      if (isDeepAt(v.unit.e - 4) && !prepare(v) && isDeep(v)) { await sleep(); continue; }   // (the first reference orbit is begun a little early)
+      if (!again && !looked && (gesture || camera.moving) && front && front.measured === 2) {
+        const u = surroundings(view, front.far * ratio(front.view.unit, view.unit), false);
+        if (u) { looked = true; await lookAround(u); continue; }
+      }
+      looked = false;
+      if (again) beginJob(v, job.base, job.index); else beginJob(v);
+    } else if (job.deep) prepare(view);
+    if (job.undecided > job.waiting && !job.given && !(job.base && finished(job))) await runBatch();
+    tend();
+    if (job.base) {
+      if (job.base.view !== view) continue;
+      if (finished(job)) {
+        await measure(job);
+        if (job.base.view !== view) continue;
+        if (job.index === fine.count) addToAverage(job.slot);
+        if (!refine()) await sleep();
+      } else if (job.undecided === job.waiting) await awaitOrbit();
+      continue;
+    }
+    if (await completed()) continue;   // (before the sleep: the last points can all be decided in one batch, when the picture is already shown)
+    dirty = true;   // (the status line, too)
+    // nothing to do until the view changes or the worker answers?
+    if ((job.undecided === job.waiting || job.given) && (job.view === view && job.shown || job.undecided && !presentable())) await awaitOrbit();
+    if (!job.shown && presentable()) {
+      await measure(job);
+      if (job.measured === 2 && closer()) keepForLater(job);
+      job.shown = true; former = front; front = job.slot; front.needed = job.deep ? job.reference.length : 0; jobTime = performance.now() - job.started;
+      fullTime = jobTime * (W * H) / (job.view.W * job.view.H);
+    }
+    dirty = true;
+    await completed();   // (also after a sleep in which the number of points or the colors were changed)
+  }
+}
+/* What follows when the picture on the screen is finished; true if the first of the pictures for the averages has been begun */
+async function completed() {
+  if (!job.shown || !finished(job)) return false;
+  await measure(job);
+  for (let u; job.view === view && !zooming() && job.measured === 2 && (u = surroundings(view, front.far, true)); ) {
+    const main = job, done = await lookAround(u);
+    job = main; job.given = job.given || job.undecided > 0; job.flooded = -1;
+    if (!done) return false;
+    await measure(job); recolor();
+  }
+  if (job.view === view && !zooming()) forgetPast();
+  if (job.view.home && whole.view !== job.view) keepWhole();
+  return job.view === view && refine();
+}
+function keepWhole() {
+  const pixels = job.view.W * job.view.H;
+  levelsFor(whole, pixels); whole.view = job.view; whole.measured = job.measured;
+  const enc = device.createCommandEncoder();
+  enc.copyBufferToBuffer(job.slot.levels, 0, whole.levels, 0, 8 * pixels);
+  device.queue.submit([enc.finish()]);
+}
+
+/* -------- the screen -------- */
+let dirty = true, better = false;   // the picture on the screen has changed; it has only become a better average
+/* The altitudes, in the order of their numbers in the shader. Those that count something have no natural unit of length:
+   `unit` says how much of the field's width one is worth, so that magnifying does not change how steep the land looks. For the approximate distance e,
+   e / 2 is taken: near the set it is the largest number that the true distance is sure to exceed (Koebe), it is exact in front of the tip of a filament, and
+   its slope is at most 1, so that a light 45 degrees above the horizon reaches every point. */
+const ALTITUDES = { none: {}, iterations: { unit: 1 / 128, plateau: true }, root: { unit: 1 / 32, plateau: true }, logarithm: { unit: 1 / 32, plateau: true }, potential: { unit: 1 / 4 }, distance: { pixels: true, measured: 1 }, nearest: { pixels: true, measured: 2 } };
+const measuring = () => ALTITUDES[$('opt-altitude').value].measured || 0;   // 1: the distance is to be estimated, 2: also the true one found from that
+const AMBIENT = 0.1;     // the part of the light that reaches the shadows too
+/* The level from which the colors count on the map. It is the smallest one of the picture on the screen; but that jumps from picture to picture, so while the view changes
+   continuously this one glides after it, about as long as a picture takes, so that it is still on its way when the next one comes. */
+const tone = { low: 1, front: null, goal: 1 };   // goal: where it was going in the last frame
+const toned = () => tone.front === front.view && tone.low === front.low;
+function glideTone(seconds) {
+  if (aloft()) tone.front = null;
+  if (aloft() || toned()) return;
+  const steady = tone.front && (tone.front === front.view || zooming() || shifting() || camera.moving || tone.low !== tone.goal);   // (otherwise it is another view altogether)
+  const gap = front.low - tone.low;
+  tone.low = steady && Math.abs(gap) > 0.01 ? tone.low + gap * (1 - Math.exp(-seconds / Math.max(FOLLOW, jobTime / 1000))) : front.low;
+  tone.front = front.view; tone.goal = front.low; dirty = true;
+  if (toned()) recolor();   // (the averages have waited for this)
+}
+function screenNumbers() {
+  const low = aloft() ? camera.low : tone.low, altitude = ALTITUDES[$('opt-altitude').value], height = 2 ** $('opt-height').value;
+  const layer = s => {
+    if (!s || !s.view) return [0, 0, 0, 0, 0, 0, 0, 0];
+    const [dx, dy] = turned(...offset(view, s.view), -s.view.turn);
+    const k = ratio(view.unit, s.view.unit), numbers = [k, dx, dy, 1, s.view.W, s.view.H, s.measured, height * (altitude.pixels ? 1 : (altitude.unit || 0) * W * k)];
+    if (!numbers.every(x => Number.isFinite(Math.fround(x)))) numbers[3] = 0;   // (so much deeper, or so far away, that nothing of it can be shown)
+    return numbers;
+  };
+  const colors = PALETTES[$('opt-palette').selectedIndex][1];
+  const u = new Float32Array(NUMBERS);
+  u.set([W, H, colors.length, +$('opt-spread').value, $('opt-smooth').checked ? 1 : 0,
+    $('opt-coloring').selectedIndex, Math.max(0, +$('opt-factor').value),
+    $('opt-adapt').checked ? low : 1]);
+  u.set(layer(front), 8); u.set(layer(whole), 16); u.set(layer(former), 68);
+  [front, whole, former].forEach((s, i) => { if (s && s.view) u.set([...turned(1, 0, view.turn - s.view.turn), ...turned(1, 0, s.view.turn)], 88 + 4 * i); });
+  const rgb = colors.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16) / 255));
+  rgb.forEach((c, i) => u.set(c, 24 + 4 * i));
+  // even brightness: the average of the palette's colors
+  if ($('opt-even').checked) u[84] = rgb.reduce((sum, c) => sum + 0.2126 * c[0] ** 2.2 + 0.7152 * c[1] ** 2.2 + 0.0722 * c[2] ** 2.2, 0) / rgb.length;
+  u.set(chosen.set, 56); u.set($('opt-coloring').value === 'plain' ? chosen.plain : chosen.close, 60); u.set(chosen.far, 64);
+  u[76] = averaged() ? 1 : 0; u[78] = Object.values(ALTITUDES).indexOf(altitude); u[79] = low;
+  const [from, up] = ['light', 'elevation'].map(x => $('opt-' + x).value * Math.PI / 180);
+  u.set([Math.cos(up) * Math.sin(from), Math.cos(up) * Math.cos(from), Math.sin(up), AMBIENT], 80);
+  return u;
+}
+function paint() {
+  const canvas = $('field');
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  if (aloft()) { paintLand(); return; }
+  device.queue.writeBuffer(screenBuffer, 0, screenNumbers());
+  const enc = device.createCommandEncoder();
+  const rp = enc.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+  rp.setPipeline(pipes.show);
+  rp.setBindGroup(0, device.createBindGroup({ layout: pipes.showLayout, entries: [{ binding: 0, resource: { buffer: screenBuffer } },
+    { binding: 1, resource: { buffer: front.levels } }, { binding: 2, resource: { buffer: (whole.view ? whole : front).levels } },
+    { binding: 3, resource: { buffer: (former || front).levels } }, { binding: 4, resource: { buffer: averaged() ? fine.sums : front.levels } }] }));
+  rp.draw(3); rp.end();
+  device.queue.submit([enc.finish()]);
+}
+let lastFrame = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = t - lastFrame; lastFrame = t;
+  if (dt > 0 && dt < 100) frameTime += (dt - frameTime) / 10;
+  if (gesture && gesture.target && gesture.kind === 'wait' && (aloft() ? landReady() : front.view === view)) gesture.kind = 'zoom';
+  if (zooming()) (gesture.target ? approachBy : aloft() ? flyToCursor : zoomBy)(Math.min(dt, 100) / 1000);   // (a frame that comes late must not make the picture jump)
+  steer(Math.min(dt, 100) / 1000);
+  if (!front || !device) return;
+  glideTone(Math.min(dt, 100) / 1000);
+  const news = dirty || better;
+  if (news || aloft() && !land.sharpCount && land.count < +$('opt-samples').value) { paint(); dirty = better = false; }
+  if (news) showStatus();
+}
+
+/* ======================== THE LAND ========================
+   The camera looks at the center of the view from a distance equal to the field's width, so that straight down one pixel of the map is one pixel of the screen.
+   `tilt` is the angle from straight down and `turn` the compass direction, both in degrees; the two sliders say where it is to go, and it glides there. Nearer
+   to the land means a magnified view: the width of a pixel goes with the height of the eye. `base` is how much the eye is lifted above high land below it, in pixels;
+   `low` and `high` are the lowest and the highest level in the neighborhood. These three glide too. */
+const GLIDE = 0.1, FOLLOW = 0.2;   // seconds
+const FAR = 64;        // one sees so many times as far as the field is wide
+const REACH = 0.75;    // a ring serves up to this part of its side from the eye; the rest is room for moving
+const RINGS = 10;
+const LAND_NUMBERS = 28 + 12 * RINGS;
+const camera = { tilt: 0, turn: 0, base: 0, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false };
+const trail = [];   // [time, view] of the last moments, to foresee where the camera will be
+const held = new Set();   // the keys for flying that are down
+let swing = null;         // the last position of the mouse while the wheel is pressed
+const land = { S: 0, rings: [], atlas: null, peaks: null, kind: -1, slot: {}, exact: {}, hits: null, light: null, sharp: null, count: 0, sharpCount: 0, scene: 0, needed: 0, ringTime: 100, soon: null };   // needed: how long the reference orbit had to be for the last ring
+const aloft = () => camera.tilt > 0;   // (a map that is only turned is still a map)
+const around = a => ((a % 360) + 360) % 360;
+function aim(tilt, turn, aroundEye = false) {
+  $('opt-tilt').value = Math.min(85, Math.max(0, +$('opt-tilt').value + tilt)); $('opt-turn').value = around(+$('opt-turn').value + turn);
+  showCamera(); camera.aroundEye = aroundEye;
+}
+const cosTilt = () => Math.cos(camera.tilt * Math.PI / 180);
+function axes() {
+  const a = camera.tilt * Math.PI / 180, b = camera.turn * Math.PI / 180, forward = [Math.sin(b), -Math.cos(b)];
+  return { forward, right: [Math.cos(b), Math.sin(b), 0], up: [...forward.map(x => x * Math.cos(a)), Math.sin(a)], ahead: [...forward.map(x => x * Math.sin(a)), -Math.cos(a)].map(x => x * W) };
+}
+/* Moves the eye by (x, y, z) pixels. Its height above the base and the width of a pixel change in the same proportion. */
+function fly(x, y, z) {
+  const height = W * cosTilt(), { ahead } = axes(), f = Math.min(Math.max(0.5, (height + z) / height), ratio(scaled(16 / W), view.unit));
+  const v = makeView(view.x, view.y, view.p, times(view.unit, f));
+  v.x += lengthOf(x + ahead[0] * (f - 1), view.unit, v.p); v.y -= lengthOf(y + ahead[1] * (f - 1), view.unit, v.p);
+  if (ALTITUDES[$('opt-altitude').value].pixels) camera.base /= f;
+  setView(v);
+}
+/* Per second the distance to the land under the cursor is halved as often as the view is magnified twofold on the map. This is nothing else but magnifying the map about that point,
+   which keeps its place on the screen, because mountains are as high in every view. Toward the sky, or a point farther away than two field widths, we fly as if it
+   were that far. */
+function flyToCursor(seconds) {
+  const g = gesture;
+  if (g.far <= 2 * W) {
+    const f = factor(seconds), unit = times(view.unit, f);
+    if (ordinary(unit) > 16 / W) return;
+    if (ALTITUDES[$('opt-altitude').value].pixels) camera.base /= f;
+    setView(anchored(unit));
+    return;
+  }
+  const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (g.sx - W / 2) * right[i] + (H / 2 - g.sy) * up[i]), length = Math.hypot(...d);
+  g.anchor = null;
+  const k = 2 * W * (g.out ? 1 - 2 ** ($('opt-speed').value * seconds) : 1 - 2 ** (-$('opt-speed').value * seconds)) / length;
+  fly(...d.map(x => x * k));
+}
+function steer(seconds) {
+  const on = k => held.has(k) ? 1 : 0, wasMoving = camera.moving;
+  if (held.size && view && !gesture) {
+    const way = Math.LN2 * $('opt-speed').value * seconds, ahead = way * W * (on('ArrowUp') - on('ArrowDown')), aside = way * W * (on('right') - on('left')), rise = way * (on('PageUp') - on('PageDown'));
+    const { forward: [a, b] } = axes();
+    if (ahead || aside || rise) fly(ahead * a - aside * b, ahead * b + aside * a, W * cosTilt() * rise);
+    const turn = on('ArrowRight') - on('ArrowLeft');
+    if (turn) aim(0, 60 * seconds * turn, true);
+  }
+  const tilt = +$('opt-tilt').value - camera.tilt, turn = around($('opt-turn').value - camera.turn + 180) - 180;
+  camera.moving = held.size > 0 || !!swing || shifting() || tilt !== 0 || turn !== 0;
+  camera.waiting = !aloft() && tilt !== 0 && !landReady();   // (the map stays until there is land to look at)
+  if (camera.waiting) { trail.length = 0; wakeUp(); return; }   // (what was before a jump says nothing about where the camera will be)
+  if (tilt !== 0 || turn !== 0) {
+    if (!aloft() && tilt !== 0) Object.assign(camera, { low: front.low, high: here('high'), base: 0, under: 0 });
+    const part = Math.max(Math.abs(tilt), Math.abs(turn)) < 0.02 ? 1 : 1 - Math.exp(-seconds / GLIDE), before = axes().ahead;
+    camera.tilt = part === 1 ? +$('opt-tilt').value : camera.tilt + part * tilt; camera.turn = part === 1 ? around($('opt-turn').value) : around(camera.turn + part * turn);
+    if (camera.aroundEye && aloft()) { const after = axes().ahead; const v = makeView(view.x, view.y, view.p, view.unit); v.x += lengthOf(after[0] - before[0], v.unit, v.p); v.y -= lengthOf(after[1] - before[1], v.unit, v.p); setView(v); }
+    if (view.turn !== camera.turn) {
+      const now = views[at] === view, target = gesture && gesture.target;   // (a turn does not make another view to go back to)
+      setView(view);
+      if (now) views[at] = view;
+      if (target) gesture.target = { ...target, turn: camera.turn };
+    }
+    dirty = true;
+  }
+  if (aloft()) {
+    const height = W * cosTilt(), part = 1 - Math.exp(-seconds / FOLLOW);
+    const follow = (name, to, unit) => {
+      const gap = to - camera[name];
+      if (gap === 0) return;
+      camera[name] = Math.abs(gap) < 0.01 * unit ? to : camera[name] + part * gap; camera.moving = true; dirty = true;
+    };
+    follow('base', Math.max(0, camera.under - height / 2), height);   // (at least half as high above the land as above altitude 0)
+    land.rings.forEach(r => { if (r && r.ready < 1) { r.ready = Math.min(1, r.ready + seconds / FOLLOW); dirty = true; } });
+    if (here('low') !== undefined) { follow('low', here('low'), 1); follow('high', here('high'), here('high')); }
+    if (!picking && (camera.moving || gesture || dirty)) { const g = gesture && gesture.sx !== undefined ? gesture : null; pick(g ? g.sx : W / 2, g ? g.sy : H / 2, g ? (x, y, t) => {   // (distances are not as high in every view, so the point under the cursor changes, as it does while we fly toward the horizon)
+      if (g.far > 2 * W || ALTITUDES[$('opt-altitude').value].pixels) Object.assign(g, { x, y });
+      g.far = t;
+    } : null); }
+    if (dirty && shifting()) shiftTo(gesture.last);   // (the eye may have risen or turned)
+    if (dirty) wakeUp();
+  }
+  const now = performance.now();
+  trail.push([now, view]); while (trail.length > 2 && now - trail[1][0] > 250) trail.shift();
+  if (wasMoving && !camera.moving) { wakeUp(); if (!gesture) remember(); }
+}
+
+/* ---- the rings ----
+   Ring l has points 2^l apart, whatever the magnification, and its center is a multiple of 64 such steps; so when it is moved, the points it keeps are the same, and nothing flickers.
+   It has a fixed place in the atlas, l modulo RINGS. */
+const ringAt = l => land.rings[((l % RINGS) + RINGS) % RINGS];
+const ringOf = l => { const r = ringAt(l); return r && r.l === l && r.measured === measuring() ? r : null; };
+function here(what) {   // the lowest or highest level in a square about as wide as the field, where one looks: between those of two rings
+  const x = Math.log2(W / land.S) + log2Of(view.unit), l = Math.floor(x), [a, b] = [ringOf(l), ringOf(l + 1)].map(r => r ? r[what] : undefined);
+  if (a === undefined && b === undefined) { const r = land.rings.filter(r => r && r.l > x && ringOf(r.l)).sort((p, q) => p.l - q.l)[0]; return r && r[what]; }
+  return a === undefined ? b : b === undefined ? a : a + (x - l) * (b - a);
+}
+const coarsest = () => Math.floor(Math.log2(32 / land.S));   // (beyond a width of 32 there is nothing to see)
+const step = l => ({ m: 1, e: l });   // the distance of the points in ring l
+/* Which rings the camera needs, from the finest on: { l, the box they must cover (left, top, right, bottom in pixels of the view), reach in pixels } */
+function neededRings(v = view) {
+  const { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], rays = [];
+  for (const sx of [-0.5, 0, 0.5]) for (const sy of [-0.5, -0.25, 0, 0.25, 0.5]) {
+    const d = [0, 1, 2].map(i => ahead[i] + sx * W * right[i] + sy * H * up[i]), length = Math.hypot(...d), [a, b, c] = d.map(x => x / length);
+    for (const z of [0, camera.base, eye[2] / 2]) rays.push([a, b, c < 0 ? Math.min((eye[2] - z) / -c, FAR * W) : FAR * W]);
+  }
+  const near = Math.min(...rays.map(q => q[2])), far = Math.max(...rays.map(q => q[2])), reach = l => REACH * land.S * ratio(step(l), v.unit);
+  const last = coarsest(), list = [];
+  for (let l = Math.min(last, Math.ceil(Math.log2(near / (REACH * land.S)) + log2Of(v.unit))); list.length < RINGS && l <= last; l++) {
+    const R = reach(l), xs = rays.map(([a, , t]) => eye[0] + a * Math.min(t, R)), ys = rays.map(([, b, t]) => eye[1] + b * Math.min(t, R));
+    if (R >= eye[2]) { xs.push(eye[0]); ys.push(eye[1]); }   // (the land below the eye)
+    list.push({ l, reach: R, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    if (R >= far) break;
+  }
+  if (measuring() === 2 && list.length) {   // wider ones for the distances: a ring's nearest points of the set are no farther away than its `far`, or than its diagonal, if there are any in it
+    const { l, box } = list[list.length - 1], ring = ringOf(l), extra = Math.ceil(Math.log2(1 + 2 * (ring ? ring.far / land.S : Math.SQRT2)));
+    for (let k = 1; k <= extra && list.length < RINGS && l + k <= last; k++) list.push({ l: l + k, reach: reach(l + k), box });
+  }
+  return list;
+}
+function covers(ring, [a, b, c, d]) {
+  const [dx, dy] = offset(ring.view, view), half = (land.S / 2 - 1) * ratio(ring.view.unit, view.unit);
+  return a >= dx - half && c <= dx + half && b >= dy - half && d <= dy + half;
+}
+const isCovered = n => { const r = ringOf(n.l); return !!r && covers(r, n.box); };
+/* The rings to be looked at, from the finest on: those that are needed, the next coarser one, with which the last of them is blended, and, as long as not all of them are there, all the coarser ones */
+function visibleRings(needed) {
+  const last = needed.every(isCovered) ? needed[needed.length - 1].l + 1 : Infinity;
+  return land.rings.filter(r => r && r.measured === measuring() && r.l >= needed[0].l && r.l <= last).sort((a, b) => a.l - b.l);
+}
+const landReady = () => land.S > 0 && neededRings().every(isCovered);
+/* The view in `seconds`, if it changes as it did in the last moments: moved and magnified in the same proportions */
+function foreseen(seconds) {
+  const [t, before] = trail[0] || [], span = (performance.now() - t) / 1000;
+  if (!before || before === view || span < 0.02) return view;
+  const k = seconds / span, [dx, dy] = offset(before, view), f = ratio(view.unit, before.unit) ** k, unit = times(view.unit, f);
+  if (!(f > 0 && ordinary(unit) < 16 / W)) return view;
+  const v = makeView(view.x, view.y, view.p, unit);
+  v.x -= lengthOf(dx * k, view.unit, v.p); v.y += lengthOf(dy * k, view.unit, v.p);
+  return v;
+}
+/* Where ring l is to be: around what the camera will need when the ring is ready, and if possible also what it needs now */
+function ringView({ l, box }) {
+  const later = neededRings(land.soon).find(n => n.l === l), spacing = step(l);
+  if (later) {
+    const [ox, oy] = offset(land.soon, view), k = ratio(land.soon.unit, view.unit), [p, q, r, s] = later.box.map((x, i) => (i % 2 ? oy : ox) + x * k);
+    const both = [Math.min(box[0], p), Math.min(box[1], q), Math.max(box[2], r), Math.max(box[3], s)];
+    box = Math.max(both[2] - both[0], both[3] - both[1]) < (land.S - 2) * ratio(spacing, view.unit) ? both : [p, q, r, s];
+  }
+  const [a, b, c, d] = box, x = (a + c) / 2, y = (b + d) / 2;
+  const v = makeView(view.x, view.y, view.p, spacing), places = BigInt(v.p + l + 6), round = q => (q + (1n << places - 1n)) >> places << places;
+  v.x = round(v.x + lengthOf(x, view.unit, v.p)); v.y = round(v.y - lengthOf(y, view.unit, v.p));
+  return { ...v, W: land.S, H: land.S, turn: 0 };
+}
+/* The buffers, for the present size of the field */
+function makeLand() {
+  let S = 1024 * Math.max(1, Math.round(0.8 * W / 1024));
+  while (S > 1024 && 8 * S * S * RINGS > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) S -= 1024;
+  const texture = () => device.createTexture({ size: [W, H], format: 'rgba16float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+  const buffer = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  if (S !== land.S) {
+    if (land.atlas) { land.atlas.destroy(); land.peaks.destroy(); land.best.destroy(); }
+    Object.assign(land, { S, rings: [], atlas: buffer(8 * S * S * RINGS), best: buffer(4 * S * S * RINGS), peaks: buffer(4 * (S * S / 4 * 4 / 3 | 0) * RINGS + 4 * RINGS) });
+  }
+  if (!land.light || land.light.width !== W || land.light.height !== H) {
+    if (land.light) { land.light.destroy(); land.sharp.destroy(); land.hits.destroy(); }
+    Object.assign(land, { light: texture(), sharp: texture(), hits: buffer(16 * W * H) }); dirty = true;
+  }
+}
+const peaksOf = ring => ring.place * Math.floor(land.S * land.S / 3);
+function findPeaks(ring) {
+  const S = land.S, start = l => peaksOf(ring) + (S * S - (S >> l - 1) ** 2) / 3, passes = new Uint32Array(64 * TOP);
+  for (let l = 1; l <= TOP; l++) passes.set([l, l > 1 ? start(l - 1) : 0, start(l), ring.place * S * S, S, ring.measured], 64 * (l - 1));
+  device.queue.writeBuffer(levelBuffer, 0, passes);
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass(), group = bind(pipes.peakLayout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: levelBuffer, size: 24 });
+  cp.setPipeline(pipes.peak);
+  for (let l = 1; l <= TOP; l++) { cp.setBindGroup(0, group, [256 * (l - 1)]); cp.dispatchWorkgroups(Math.ceil((S >> l) / 8), Math.ceil((S >> l) / 8)); }
+  cp.end();
+  device.queue.submit([enc.finish()]);
+}
+const bind = (layout, ...resources) => device.createBindGroup({ layout, entries: resources.map((resource, binding) => ({ binding, resource })) });
+/* A finished ring takes its place */
+function install(j) {
+  const S = land.S, ring = { l: j.l, view: j.view, low: j.slot.low, high: j.reached + 1, measured: j.measured, far: j.slot.far, place: ((j.l % RINGS) + RINGS) % RINGS, ready: ringOf(j.l) ? ringOf(j.l).ready : 0 }, enc = device.createCommandEncoder();
+  enc.copyBufferToBuffer(j.slot.levels, 0, land.atlas, 8 * S * S * ring.place, 8 * S * S);
+  if (j.measured === 2) enc.copyBufferToBuffer(seeds.best, 0, land.best, 4 * S * S * ring.place, 4 * S * S);
+  device.queue.submit([enc.finish()]);
+  land.rings[ring.place] = ring; land.ringTime = performance.now() - j.started; land.needed = j.deep ? j.reference.length : 0;
+  useScreen(); findPeaks(ring);
+  dirty = true;
+}
+/* The numbers about colors and light, and, when the kind of altitude has changed, new peaks */
+function useScreen() {
+  const screen = screenNumbers();
+  device.queue.writeBuffer(screenBuffer, 0, screen);
+  if (land.kind !== screen[78]) { land.kind = screen[78]; land.rings.forEach(findPeaks); }
+}
+const cut = () => $('opt-cut').value === $('opt-cut').max ? Infinity : $('opt-cut').value / 100;   // of the field's width
+function landNumbers(target, shift, deep = false) {
+  const u = new Float32Array(LAND_NUMBERS), ints = new Uint32Array(u.buffer), { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base];
+  const kind = $('opt-altitude').value, { unit, pixels, plateau } = ALTITUDES[kind], height = 2 ** $('opt-height').value, rise = height * (pixels ? 1 : (unit || 0) * W);
+  const above = Math.max(0, camera.high - camera.low), raised = { iterations: a => a, root: a => Math.sqrt(1 + a) - 1, logarithm: a => Math.log2(1 + a) }[kind];
+  const needed = neededRings(), reach = l => REACH * land.S * ratio(step(l), view.unit), covering = new Set(needed.filter(isCovered).map(n => n.l));
+  const rings = visibleRings(needed);
+  u.set([...right, rings.length, ...up, plateau ? Math.min(1e30, cut() * W, raised(above) * rise) : 1e30, ...ahead, 0, ...eye, Math.min(FAR * W, reach(coarsest()))], 0);
+  if (gesture && gesture.kind === 'rect') {
+    const [x, y, a, b] = rectangle();
+    u.set([x - W / 2, y - H / 2, x + a - W / 2, y + b - H / 2], 16); u[11] = 2.5 / W;   // (2.5 pixels at the center)
+  }
+  const place = deep ? placeOf(view, reference.point) : null;
+  u.set([...shift, land.S, rise, ...(deep ? [place.ox * view.unit.m, -place.oy * view.unit.m, view.unit.m] : [toNumber(view.x, view.p), toNumber(view.y, view.p), ordinary(view.unit)]), W * cosTilt()], 20);
+  rings.forEach((r, i) => {
+    const k = ratio(view.unit, r.view.unit), [dx, dy] = offset(r.view, view), n = 28 + 12 * i, middle = (land.S - 1) / 2;
+    u.set([(eye[0] - dx) * k + middle, (eye[1] - dy) * k + middle, eye[2] * k, pixels ? height : rise * k], n);
+    ints[n + 4] = r.place * land.S * land.S; u.set([k, reach(r.l), covering.has(r.l) ? 1 : 0, r.measured], n + 5); ints[n + 9] = peaksOf(r); u[n + 10] = plateau ? -raised(camera.low) * rise * k : 0; u[n + 11] = r.ready;   // (no level is below 0)
+  });
+  device.queue.writeBuffer(target, 0, u);
+}
+function drawOnto(texture, count, pipeline, group, enc) {   // as one of `count` frames that are averaged
+  const rp = enc.beginRenderPass({ colorAttachments: [{ view: texture.createView(), loadOp: count > 1 ? 'load' : 'clear', storeOp: 'store' }] });
+  rp.setPipeline(pipeline); rp.setBindGroup(0, group); rp.setBlendConstant([1, 1, 1, 1].map(x => x / count)); rp.draw(3); rp.end();
+}
+/* While anything changes: a quick look, with the colors of the rings. At rest, more such frames for rays shifted by a part of a pixel, until the exact ones are there. */
+function paintLand() {
+  if (!land.atlas) return;
+  if (!visibleRings(neededRings()).some(r => covers(r, [0, 0, 0, 0]))) { wakeUp(); return; }   // (no land yet where one looks: the screen keeps what it shows)
+  makeLand(); useScreen();
+  if (dirty) { land.count = land.sharpCount = 0; land.scene++; }
+  const enc = device.createCommandEncoder();
+  if (!land.sharpCount && land.count < +$('opt-samples').value) {
+    landNumbers(landBuffer, partOfPixel(land.count++));
+    drawOnto(land.light, land.count, pipes.look, bind(pipes.landLayout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: landBuffer }), enc);
+  }
+  const rp = enc.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+  rp.setPipeline(pipes.showLight); rp.setBindGroup(0, bind(pipes.lightLayout, (land.sharpCount ? land.sharp : land.light).createView())); rp.draw(3); rp.end();
+  device.queue.submit([enc.finish()]);
+  if (dirty) wakeUp();
+}
+/* Is ring l still worth finishing? If it is needed; and also if it has become too coarse on the way, as long as nothing better is there. Otherwise, where a ring takes longer
+   than a doubling, none would ever be finished. */
+const worthwhile = (l, needed) => l >= needed[0].l && (l <= needed[needed.length - 1].l || !needed.some(isCovered));
+/* One step of the computations for the land: rings first; then, at rest, the exact
+   colors, as many times as there are points per pixel */
+async function landStep() {
+  if (job && !job.land) dropJob();
+  makeLand();
+  const needed = neededRings(), deepEnough = isDeepAt(Math.min(needed[0].l, view.unit.e) - 4);
+  const wide = times(view.unit, 1.5 * Math.min(FAR * W, needed[needed.length - 1].reach)), ready = !deepEnough || prepare(view, wide);
+  if (job) {
+    if (job.measured !== measuring() || (job.listed ? job.scene !== land.scene || dirty : !worthwhile(job.l, needed))) { dropJob(); return; }
+    if (stranded()) { if (replaced()) dropJob(); else await sleep(); return; }
+    if (job.undecided > job.waiting && !job.given && !settled(job)) await runBatch();
+    tend();
+    if (!settled(job)) { if (job.undecided === job.waiting) await awaitOrbit(); return; }
+    await measure(job);
+    if (job.listed) { if (job.scene === land.scene && !dirty && !camera.moving && !gesture) sharpen(job); } else install(job);
+    dropJob();
+    return;
+  }
+  // a ring that is not there at all, the coarsest first, so that there is always something to see; then one that has to be moved, the finest first, because it is nearest
+  land.soon = camera.moving ? foreseen(Math.min(1, 1.5 * land.ringTime / 1000)) : view;
+  const missing = needed.slice().reverse().find(n => !ringOf(n.l)) || needed.find(n => !isCovered(n));
+  if (missing) {
+    const v = ringView(missing);
+    if (isDeep(v) && !ready) { await sleep(); return; }
+    beginJob(v, null, 0, { slot: land.slot }); Object.assign(job, { land: true, l: missing.l });
+  } else if (aloft() && !camera.moving && !gesture && !dirty && land.sharpCount < +$('opt-samples').value) {
+    const deep = isDeepAt(view.unit.e - 2);   // (the nearest pixels are smaller than those at the center)
+    if (deep && !ready) { await sleep(); return; }
+    beginJob({ ...view }, null, 0, { slot: land.exact, deep, reach: wide, fill: () => traceRays(deep) });
+    Object.assign(job, { land: true, scene: land.scene });
+  } else await sleep();
+}
+/* A ring is good enough when few of its points still escape and it has been iterated twice as far as when many did: the rest counts as belonging to the set */
+const settled = j => finished(j) && (j.listed || !j.undecided || j.given) || !j.listed && j.quiet && j.loud && j.n >= 2 * j.slot.busy
+  || j.undecided === j.waiting && !!j.reference.end;
+function traceRays(deep) {
+  useScreen(); landNumbers(traceBuffer, partOfPixel(land.sharpCount), deep);
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+  cp.setPipeline(pipes.trace);
+  cp.setBindGroup(0, bind(pipes.traceLayout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: traceBuffer }, { buffer: land.hits }, { buffer: work.coords }));
+  cp.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); cp.end();
+  device.queue.submit([enc.finish()]);
+}
+function sharpen(j) {
+  useScreen();
+  const enc = device.createCommandEncoder();
+  drawOnto(land.sharp, ++land.sharpCount, pipes.shade, bind(pipes.landLayout, { buffer: screenBuffer }, { buffer: land.hits }, { buffer: j.slot.levels }, { buffer: traceBuffer }), enc);
+  device.queue.submit([enc.finish()]);
+  better = true;
+}
+/* Which point of the map does one see at the point (x, y) of the screen, and how far is it from the eye? Only the graphics card knows the land, so the answer comes a little
+   later, as a call of use(x, y, distance); if there is no land at that point, it does not come. Of several questions that wait, only the last one is asked.
+   Each time we also learn how high the land below the eye is. */
+let question = null, picking = false;
+async function pick(x, y, use) {
+  question = { x, y, use };
+  if (picking) return;
+  picking = true;
+  try { while (question && device && front && land.atlas && aloft()) {
+    const q = question;
+    question = null;
+    useScreen(); landNumbers(cursorBuffer, [q.x, q.y]);
+    const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+    cp.setPipeline(pipes.pick); cp.setBindGroup(0, bind(pipes.pickLayout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: cursorBuffer }, { buffer: foundBuffer }));
+    cp.dispatchWorkgroups(1); cp.end();
+    enc.copyBufferToBuffer(foundBuffer, 0, pickedBuffer, 0, 32);
+    device.queue.submit([enc.finish()]);
+    await pickedBuffer.mapAsync(GPUMapMode.READ);
+    const [a, b, t, ring, under] = new Float32Array(pickedBuffer.getMappedRange().slice(0));
+    pickedBuffer.unmap();
+    camera.under = under;
+    if (ring >= 0 && q.use) q.use(a + W / 2, b + H / 2, t);
+  } } finally { picking = false; }   // (an error must not stop all later questions)
+}
+/* The same if all the land were at the altitude z, or 0: good enough until the answer comes */
+function ground(x, y, z = 0) {
+  const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (x - W / 2) * right[i] + (H / 2 - y) * up[i]), length = Math.hypot(...d);
+  const above = camera.base - ahead[2] - z, far = d[2] < 0 && above > 0 ? Math.min(above / -d[2] * length, FAR * W) : FAR * W, t = far / length;
+  return [W / 2 - ahead[0] + t * d[0], H / 2 - ahead[1] + t * d[1], far];
+}
+
+/* ======================== MOUSE ========================
+   gesture: what the pressed button is doing. 'wait': pressed, the half second is not over; then 'zoom';
+   'rect' if a left button moved before that; 'shift' if the Shift key was down. */
+const HOLD = 500;       // milliseconds
+const TREMBLE = 4;      // a move of no more than this many pixels is a tremble (Windows' own rule for a drag)
+let view = null, gesture = null, halted = false;
+
+const zooming = () => !!gesture && gesture.kind === 'zoom' && !halted;
+const within = (x, y) => [Math.min(Math.max(x, 0), W), Math.min(Math.max(y, 0), H)];
+/* The point of the map at the mouse: use(x, y) is called at once and, over the land, again as soon as the land there is known */
+function locate(e, use) {
+  const r = $('field').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (!aloft()) { use(...within(x, y)); return; }
+  if (gesture) Object.assign(gesture, { sx: x, sy: y, far: ground(x, y)[2] });
+  use(...ground(x, y));
+  pick(x, y, use);
+}
+const stopping = () => $('opt-arithmetic').value === 'single' && $('opt-stop').checked;
+function setView(v) { view = v.turn === camera.turn ? v : { ...v, turn: camera.turn }; dirty = true; wakeUp(); }
+/* From the center of the screen to the point (x, y) of a gesture, in pixels of the view. (On the land, gestures have the map's own directions) */
+const fromCenter = (x, y) => aloft() ? [x - W / 2, y - H / 2] : turned(x - W / 2, y - H / 2, camera.turn);
+
+const factor = seconds => 2 ** ((gesture.out ? 1 : -1) * $('opt-speed').value * seconds);
+/* The point under the cursor, kept exactly as long as the mouse does not move: the rounding errors of many small zooms,
+   though far less than a pixel each time, would become large as the pixels become small */
+function anchored(unit) {
+  const g = gesture, u = makeView(view.x, view.y, view.p, unit), [dx, dy] = g.about || fromCenter(g.x, g.y);
+  if (!g.anchor || g.anchor.px !== g.x || g.anchor.py !== g.y) {
+    g.anchor = { x: u.x + lengthOf(dx, view.unit, u.p), y: u.y - lengthOf(dy, view.unit, u.p), p: u.p, px: g.x, py: g.y };
+  }
+  const a = g.anchor, up = b => b << BigInt(u.p - a.p);
+  u.x = up(a.x) - lengthOf(dx, unit, u.p); u.y = up(a.y) + lengthOf(dy, unit, u.p);
+  return u;
+}
+function zoomBy(seconds) {
+  const v = anchored(times(view.unit, factor(seconds)));
+  if (gesture.out && ordinary(v.unit) > 4) return;   // (the whole set would be less than a pixel)
+  if (!gesture.out && stopping() && !coordinates(v).resolved) { halted = true; dirty = true; return; }
+  setView(v);
+}
+/* The view to compute next: the present one; while zooming, the one that will be present when the picture is ready */
+function nextView() {
+  if (!zooming()) return view;
+  if (gesture.target && ratio(view.unit, gesture.target.unit) * factor(jobTime / 1000) <= 1) return gesture.target;
+  return anchored(times(view.unit, Math.min(factor(jobTime / 1000), ratio(scaled(4), view.unit))));
+}
+
+/* Zooming in from the whole set to the present view, the target. This is magnifying about one point, as if the mouse were held still there: the point that has
+   the same place on the screen in both views. The gesture waits until the whole set is on the screen. */
+function approach() {
+  if (gesture || swing || !front || !device) return;
+  const target = view, from = homeView(), part = ratio(target.unit, from.unit);
+  if (part >= 1) { say('This view is not smaller than the whole set.'); return; }
+  const [dx, dy] = offset(target, from).map(d => d / (1 - part)), [right, down] = aloft() ? [dx, dy] : turned(dx, dy, -camera.turn), x = W / 2 + right, y = H / 2 + down;
+  gesture = { kind: 'wait', out: false, target, x, y, about: [dx, dy], outside: x < 0 || x > W || y < 0 || y > H,
+              anchor: { x: target.x + lengthOf(dx, target.unit, target.p), y: target.y - lengthOf(dy, target.unit, target.p), p: target.p, px: x, py: y } };
+  if (ALTITUDES[$('opt-altitude').value].pixels) camera.base *= part;
+  say(''); log('Zooming in to the view: ' + describe(target));
+  setView(from);
+}
+function approachBy(seconds) {
+  const { target } = gesture, f = Math.max(factor(seconds), ratio(target.unit, view.unit));
+  if (ALTITUDES[$('opt-altitude').value].pixels) camera.base /= f;
+  if (ratio(view.unit, target.unit) * f > 1) { setView(anchored(times(view.unit, f))); return; }
+  setView(target); endGesture(true);
+}
+
+/* Shifting the picture: the point that was under the cursor at the press stays under it. Over the land that is a point at some altitude z, known a moment later;
+   what is as far away as one can see, or sky, cannot be grasped. */
+const shifting = () => !!gesture && gesture.kind === 'shift';
+function placeAt(e, z) {   // the point of the map under the cursor, in pixels from the center of the view, or null
+  const r = $('field').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (!aloft()) return fromCenter(x, y);
+  const [a, b, far] = ground(x, y, z);
+  return far < FAR * W ? [a - W / 2, b - H / 2] : null;
+}
+function grasp(e) {
+  const from = view, eye = camera.base - axes().ahead[2], g = gesture = { kind: 'shift', button: 0, last: e, z: 0 };
+  const hold = (a, b) => { g.point = { x: from.x + lengthOf(a, from.unit, from.p), y: from.y - lengthOf(b, from.unit, from.p), p: from.p }; };
+  const at = placeAt(e, 0);
+  if (at) hold(...at);
+  field.style.cursor = 'grabbing';
+  if (!aloft()) return;
+  const r = field.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  pick(x, y, (a, b, t) => {
+    if (g !== gesture) return;
+    const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (x - W / 2) * right[i] + (H / 2 - y) * up[i]);
+    g.z = eye + t * d[2] / Math.hypot(...d);
+    hold(a - W / 2, b - H / 2); shiftTo(g.last);
+  });
+}
+function shiftTo(e) {
+  const g = gesture, at = g.point && placeAt(e, g.z);
+  g.last = e;
+  if (!at) return;
+  const v = makeView(view.x, view.y, view.p, view.unit), fit = b => b << BigInt(v.p - g.point.p);
+  v.x = fit(g.point.x) - lengthOf(at[0], v.unit, v.p); v.y = fit(g.point.y) + lengthOf(at[1], v.unit, v.p);
+  if (v.x !== view.x || v.y !== view.y) setView(v);
+}
+
+/* The rectangle from the point of the press to the cursor: [left, top, width, height] in pixels of the field */
+function rectangle() {
+  const { x0, y0, x, y } = gesture, left = x < x0, up = y < y0;
+  let w = Math.abs(x - x0), h = Math.abs(y - y0);
+  if ($('opt-shape').value === 'constant') {   // as large as the larger side says, but, on the map, inside the field
+    const s = Math.min(Math.max(w / W, h / H), ...(aloft() ? [] : [(left ? x0 : W - x0) / W, (up ? y0 : H - y0) / H]));
+    w = s * W; h = s * H;
+  }
+  return [left ? x0 - w : x0, up ? y0 - h : y0, w, h];
+}
+function drawRectangle() {
+  const el = $('rect');
+  el.hidden = !gesture || gesture.kind !== 'rect' || aloft();   // (on the land, the rectangle is drawn with it)
+  if (el.hidden) return;
+  const k = $('field').clientWidth / W, [x, y, w, h] = rectangle();
+  Object.assign(el.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' });
+}
+function enlarge([x, y, w, h]) {
+  const s = Math.max(w / W, h / H);
+  if (!(s > 0)) return;
+  const u = makeView(view.x, view.y, view.p, times(view.unit, s));
+  const [dx, dy] = fromCenter(x + w / 2, y + h / 2);
+  u.x += lengthOf(dx, view.unit, u.p); u.y -= lengthOf(dy, view.unit, u.p);
+  let v = u;
+  if (stopping())   // only as far as the precision allows
+    while (!coordinates(v).resolved && ratio(v.unit, view.unit) < 1) v = makeView(u.x, u.y, u.p, times(view.unit, Math.min(1, 1.1 * ratio(v.unit, view.unit))));
+  setView(v); remember();
+}
+function endGesture(finish) {
+  const g = gesture;
+  if (!g) return;
+  clearTimeout(g.timer);
+  const r = g.kind === 'rect' && finish ? rectangle() : null;
+  gesture = null; halted = false; drawRectangle(); field.style.cursor = '';
+  if (r) enlarge(r);
+  if (g.kind === 'zoom' || g.kind === 'shift') { setView(view); remember(); } else if (g.target) setView(g.target);   // (stopped before it began)
+  dirty = true;
+}
+const field = $('field');
+field.addEventListener('pointerdown', e => {
+  if (gesture && gesture.target) { endGesture(true); return; }
+  if (gesture || swing || !view || e.button > 2) return;
+  field.setPointerCapture(e.pointerId);
+  if (e.button === 1) { swing = [e.clientX, e.clientY]; return; }
+  if (e.button === 0 && e.shiftKey) { grasp(e); return; }
+  const g = gesture = { kind: 'wait', button: e.button, out: e.button === 2, clientX: e.clientX, clientY: e.clientY, timer: setTimeout(() => {
+    if (gesture && gesture.kind === 'wait') { gesture.kind = 'zoom'; dirty = true; wakeUp(); }
+  }, HOLD) };
+  locate(e, (x, y, far) => { Object.assign(g, { x0: x, y0: y, far }); if (g.kind !== 'rect') Object.assign(g, { x, y }); });
+});
+field.addEventListener('pointermove', e => {
+  if (swing) {   // half a turn for the width of the field, a quarter for its height
+    aim(-90 * (e.clientY - swing[1]) / field.clientHeight, -180 * (e.clientX - swing[0]) / field.clientWidth);
+    swing = [e.clientX, e.clientY];
+  }
+  const g = gesture;
+  if (!g || g.target) return;
+  if (g.kind === 'shift') { shiftTo(e); return; }
+  if (g.kind === 'wait' && !g.out && Math.max(Math.abs(e.clientX - g.clientX), Math.abs(e.clientY - g.clientY)) > TREMBLE) g.kind = 'rect';
+  locate(e, (x, y, far) => {
+    if (g !== gesture) return;
+    Object.assign(g, { x, y, far });
+    if (g.kind === 'rect') { drawRectangle(); dirty = true; }
+  });
+});
+field.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // (no automatic scrolling)
+field.addEventListener('wheel', e => { e.preventDefault(); aim(-e.deltaY / 20, 0); }, { passive: false });   // (a notch is 100)
+window.addEventListener('pointerup', e => { if (e.button === 1) swing = null; if (gesture && e.button === gesture.button) endGesture(true); });
+const letGo = () => { endGesture(false); swing = null; held.clear(); };
+field.addEventListener('pointercancel', letGo);
+window.addEventListener('blur', () => { if (!(gesture && gesture.target)) letGo(); });
+field.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ======================== EARLIER VIEWS ======================== */
+let views = [], at = -1;
+function remember() {
+  if (views[at] === view) return;
+  log('View: ' + describe(view));
+  views.length = at + 1; views.push(view); at++; showButtons();
+}
+function go(i) {
+  if (gesture || i < 0 || i >= views.length) return;
+  at = i; setView(refit(views[i])); views[i] = view; showButtons();
+  log('Back to the view: ' + describe(view));
+}
+function goHome() { if (!gesture && view && !view.home) { setView(homeView()); remember(); } }
+function showButtons() { $('cmd-back').disabled = at <= 0; $('cmd-forward').disabled = at >= views.length - 1; }
+
+/* ======================== FILES ========================
+   The log is a list of lines. A scene is all that is needed to show a picture again: the function, the rectangle and the settings. */
+function log(text) { logLines.push(new Date().toTimeString().slice(0, 8) + '  ' + text); }
+const digitsOf = v => Math.max(2, Math.ceil(-log2Of(v.unit) * Math.LOG10E * Math.LN2) + 1);
+const plain = (b, p, digits) => toDecimal(b, p, digits).replace('\u2212', '-');
+const describe = v => `center ${plain(v.x, v.p, digitsOf(v))}, ${plain(v.y, v.p, digitsOf(v))}; size ${exponential(times(v.unit, v.W), 3)} by ${exponential(times(v.unit, v.H), 3)}`;
+
+const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+function download(name, blob) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob); link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  log(`Saved ${name} (${Math.ceil(blob.size / 1024)} KB)`);
+}
+function savePicture(name) {
+  paint();   // (the canvas can be read only right after it has been painted)
+  $('field').toBlob(b => { if (b) download(name, b); else say('The browser could not make an image of the picture.'); }, 'image/png');
+}
+/* The iterations per pixel in the picture on the screen */
+async function iterations(slot) {
+  const n = slot.view.W * slot.view.H, size = 8 * n;
+  const copy = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), enc = device.createCommandEncoder();
+  enc.copyBufferToBuffer(slot.levels, 0, copy, 0, size);
+  device.queue.submit([enc.finish()]);
+  await copy.mapAsync(GPUMapMode.READ);
+  const levels = new Float32Array(copy.getMappedRange());
+  let smallest = Infinity, largest = 0, outside = 0, inside = 0;
+  for (let i = 0; i < levels.length; i += 2) {
+    const l = levels[i];
+    if (l > 0) { outside++; if (l < smallest) smallest = l; if (l > largest) largest = l; }
+    else if (l < 0) inside++;
+  }
+  copy.destroy();
+  return { smallest: outside ? Math.floor(smallest) : null, largest: outside ? Math.floor(largest) : null,
+           pixelsOutside: outside, pixelsInside: inside, pixelsUndecided: n - outside - inside };
+}
+const SETTINGS = { arithmetic: 'opt-arithmetic', stopAtPrecisionLimit: 'opt-stop', rectangle: 'opt-shape', doublingsPerSecond: 'opt-speed', coloring: 'opt-coloring',
+                   adaptToView: 'opt-adapt', factor: 'opt-factor', palette: 'opt-palette', spread: 'opt-spread', smoothColors: 'opt-smooth', evenBrightness: 'opt-even',
+                   pointsPerPixel: 'opt-samples', altitude: 'opt-altitude', heightDoublings: 'opt-height', lightDirection: 'opt-light', lightElevation: 'opt-elevation', cutOff: 'opt-cut', tilt: 'opt-tilt', turn: 'opt-turn' };
+const COLORS = { setColor: 'set', closeColor: 'close', farColor: 'far', plainColor: 'plain' };
+async function saveScene(name) {
+  const v = view, slot = front, digits = digitsOf(v) + 6, half = [lengthOf(v.W / 2, v.unit, v.p), lengthOf(v.H / 2, v.unit, v.p)];
+  const number = b => plain(b, v.p, digits), length = a => exponential(a, 16), deep = aloft() ? isDeep(v) : slot.deep, now = new Date().toString();
+  const settings = {};
+  for (const name in SETTINGS) {
+    const c = $(SETTINGS[name]);
+    settings[name] = c.type === 'checkbox' ? c.checked : c.type === 'range' || c.type === 'number' ? +c.value : c.value;
+  }
+  for (const name in COLORS) settings[name] = [...chosen[COLORS[name]]];
+  const counts = slot.view === v ? await iterations(slot) : null;   // (not known for the land)
+  // coordinates and lengths are strings, because a number in a JSON file would be read as a double, with 16 digits only and none below 10^-324
+  const d = { format: 'fractals-scene', program: $('app-version').textContent, date: now, function: 'z^2 + c',
+    rectangle: { xmin: number(v.x - half[0]), xmax: number(v.x + half[0]), ymin: number(v.y - half[1]), ymax: number(v.y + half[1]) },
+    center: { x: number(v.x), y: number(v.y) }, width: length(times(v.unit, v.W)), height: length(times(v.unit, v.H)), magnification: length(quotient(homeView().unit, v.unit)),
+    pixels: { width: v.W, height: v.H, size: length(v.unit) }, iterations: counts, averagedPointsPerPixel: aloft() ? land.sharpCount : averaged() ? fine.count : 1, method: deep ? 'perturbation' : '32-bit', graphicsCard: card, settings };
+  download(name, new Blob([JSON.stringify(d, null, 2) + '\n'], { type: 'application/json' }));
+}
+function saveLog(name) { download(name, new Blob([logLines.join('\n') + '\n'], { type: 'text/plain' })); }
+function loadScene(name, text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { throw new Error('it is not a JSON file'); }
+  if (d.format !== 'fractals-scene' && d.format !== 'fractals-picture') throw new Error('it is not a scene of this program');   // (-picture: version 6)
+  if (d.function !== 'z^2 + c') throw new Error('its function is unknown to this version');
+  const { width, height } = d.pixels || {}, unit = d.pixels ? fromExponential(String(d.pixels.size)) : scaled(0), center = d.center || {};
+  if (![width, height, unit.m].every(x => x > 0) || ordinary(unit) > 4) throw new Error('its rectangle has no size that can be shown');
+  const p = Math.ceil((64 - log2Of(unit)) / 64) * 64, v = { x: fromDecimal(center.x, p), y: fromDecimal(center.y, p), p, unit, W: width, H: height };
+  // only what the file has and this version knows is set
+  const given = d.settings ? { altitude: 'none', evenBrightness: false, tilt: 0, turn: 0, ...d.settings } : {};   // (scenes of older versions do not mention these)
+  for (const name in SETTINGS) {
+    const c = $(SETTINGS[name]), x = given[name];
+    if (x === undefined || c.tagName === 'SELECT' && ![...c.options].some(o => o.value === String(x))) continue;
+    if (c.type === 'checkbox') c.checked = x === true; else c.value = x;
+  }
+  for (const name in COLORS) if (Array.isArray(given[name]) && given[name].length === 3) {
+    chosen[COLORS[name]] = given[name].map(byte);
+    $('color-' + COLORS[name]).refresh();
+  }
+  showValues(); showRows();
+  setView(refit(v)); remember();
+  log('Loaded ' + name);
+}
+const chooser = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
+chooser.addEventListener('change', async () => {
+  const f = chooser.files[0];
+  if (!f) return;
+  try { loadScene(f.name, await f.text()); } catch (e) { const why = `${f.name} could not be loaded: ${e.message}`; log(why); say(why); }
+  chooser.value = '';   // (so that the same file can be chosen again)
+});
+function chooseScene() { if (view && !gesture) chooser.click(); }
+/* what: which of the three files. A snapshot works at any time, also during a zoom */
+function save(...what) {
+  if (!front || !device) { if (what.includes('log')) saveLog(`fractals-log-${stamp()}.txt`); else say('There is no picture to save.'); return; }
+  const name = `fractals-${what.length > 1 ? 'snap-' : ''}${stamp()}`;
+  if (what.includes('picture')) savePicture(name + '.png');
+  const saved = what.includes('scene') ? saveScene(name + '.json') : Promise.resolve();
+  saved.catch(e => { log(e.message); say('The scene could not be saved: ' + e.message); })
+    .then(() => { if (what.includes('log')) saveLog(what.length > 1 ? name + '-log.txt' : `fractals-log-${stamp()}.txt`); });
+}
+
+/* ======================== STATUS LINE ======================== */
+/* A message stays until the next click or key; otherwise its place shows what there is to say about the view */
+let message = '';
+function say(text) { message = text; $('note').textContent = text; }
+function remark(text) { $('note').textContent = message || text; }
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (message) { message = ''; dirty = true; } }, true));
+const SUPERSCRIPT = { '-': '\u207b', 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074', 5: '\u2075', 6: '\u2076', 7: '\u2077', 8: '\u2078', 9: '\u2079' };
+function scientific(x) {
+  const [m, e] = exponential(x, 2).split('e');
+  return m + '\u00d710' + [...e.replace('+', '')].map(c => SUPERSCRIPT[c]).join('');
+}
+const size = (w, h) => [w, h].map(x => ordinary(x) < 0.001 ? scientific(x) : ordinary(x).toPrecision(3)).join(' by ');
+function showStatus() {
+  const digits = digitsOf(view), magnification = quotient(homeView().unit, view.unit), m = ordinary(magnification);
+  const y = toDecimal(view.y < 0n ? -view.y : view.y, view.p, digits);
+  const mag = m < 1e6 ? m.toLocaleString('en-US', { maximumSignificantDigits: 4 }) : scientific(magnification);
+  let s = (gesture && gesture.kind === 'rect' ? 'Rectangle ' + size(...rectangle().slice(2).map(x => times(view.unit, x))) : 'Size ' + size(times(view.unit, W), times(view.unit, H))) +
+    `  \u00b7  Magnification ${mag}`;   // (the center comes last: it can have hundreds of digits)
+  const j = job && (job.main || job.base || job);
+  if (aloft()) s += `  \u00b7  Tilt ${Math.round(camera.tilt)}\u00b0, turn ${Math.round(camera.turn)}\u00b0` + (land.sharpCount ? `  \u00b7  ${land.sharpCount} points per pixel` : '');
+  else if (j) s += `  \u00b7  ${j.reached.toLocaleString('en-US')} iterations` +
+    (zooming() || averaged() ? '' : j.undecided ? `, ${j.undecided.toLocaleString('en-US')} points undecided` : ', all points decided');
+  if (!aloft() && camera.turn) s += `  \u00b7  Turn ${Math.round(camera.turn)}\u00b0`;
+  if (averaged() && !zooming() && !aloft()) s += `  \u00b7  ${fine.count} points per pixel`;
+  $('status').textContent = s + `  \u00b7  Center ${toDecimal(view.x, view.p, digits)} ${view.y < 0n ? '\u2212' : '+'} ${y}i`;
+  if (gesture && gesture.target) {
+    const left = Math.ceil(log2Of(quotient(view.unit, gesture.target.unit)) / $('opt-speed').value);
+    remark(`Zooming in, ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} to go; a click or Esc stops it`);
+    return;
+  }
+  if ($('opt-arithmetic').value === 'deep') {
+    const full = j && !zooming() && j.deep && j.waiting > 0 && j.reference.end === 'longest';
+    remark(full ? 'Some points need a longer reference orbit than there is memory for; they stay undecided.' : '');
+    return;
+  }
+  const c = coordinates(view);
+  remark(halted ? 'Stopped: the 32-bit precision runs out here.' : c.resolved ? '' :
+    `32-bit precision exhausted: ${W} \u00d7 ${H} pixels, but only ${c.columns} \u00d7 ${c.rows} different points`);
+}
+
+/* ======================== MENUS AND KEYS ======================== */
+function closeMenus() { hideTip(); document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); }
+function placePanel(menu) {
+  const panel = menu.querySelector('.menu-panel'), r = menu.querySelector('.menu-title').getBoundingClientRect();
+  panel.style.top = r.bottom + 'px';
+  panel.style.left = Math.max(0, Math.min(r.left, innerWidth - panel.offsetWidth)) + 'px';
+}
+document.querySelectorAll('.menu-title').forEach(b => b.addEventListener('click', () => {
+  const menu = b.parentNode, open = menu.classList.contains('open');
+  closeMenus();
+  if (!open) { menu.classList.add('open'); placePanel(menu); }
+}));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu')) closeMenus(); });
+$('menubar').addEventListener('wheel', e => { $('menubar').scrollLeft += e.deltaY || e.deltaX; closeMenus(); }, { passive: true });
+$('statusbar').addEventListener('wheel', e => { $('statusbar').scrollLeft += e.deltaY || e.deltaX; }, { passive: true });
+
+/* When the browser itself is in full screen (F11), the page cannot end that */
+function toggleFullScreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (innerWidth === screen.width && innerHeight === screen.height) say('The browser is in full screen: press F11 to leave it.');
+  else document.documentElement.requestFullscreen().catch(e => say('Full screen: ' + e.message));
+}
+function toggleKeys() { $('keys-overlay').hidden = !$('keys-overlay').hidden; }
+const commands = { 'cmd-keys': toggleKeys, 'cmd-default': () => location.reload(), 'cmd-home': goHome, 'cmd-back': () => go(at - 1), 'cmd-forward': () => go(at + 1),
+  'cmd-approach': approach, 'cmd-full': toggleFullScreen, 'cmd-down': () => aim(-90, -$('opt-turn').value), 'cmd-load': chooseScene, 'cmd-png': () => save('picture'), 'cmd-json': () => save('scene'), 'cmd-log': () => save('log'),
+  'cmd-snap': () => save('picture', 'scene', 'log') };
+for (const id in commands) $(id).addEventListener('click', () => { closeMenus(); commands[id](); });
+const keys = { h: goHome, z: approach, k: toggleKeys, f: toggleFullScreen, d: commands['cmd-down'], p: commands['cmd-png'], b: commands['cmd-snap'], '<': commands['cmd-back'], ',': commands['cmd-back'], '>': commands['cmd-forward'], '.': commands['cmd-forward'] };
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'Escape') { if (gesture && (gesture.kind === 'rect' || gesture.target)) endGesture(!!gesture.target); closeMenus(); $('keys-overlay').hidden = true; return; }
+  if (e.key === ' ' && !$('keys-overlay').hidden) { e.preventDefault(); toggleKeys(); return; }
+  if (e.target.type === 'number') { if (e.key === 'Enter') e.target.blur(); return; }   // (typing a number)
+  const flight = e.shiftKey && { ArrowLeft: 'left', ArrowRight: 'right' }[e.key] || e.key;
+  if (/^(Arrow|Page|left|right)/.test(flight) && !e.target.closest('.menu')) { e.preventDefault(); held.add(flight); return; }
+  const f = keys[e.key.toLowerCase()];
+  if (f && !e.repeat) { e.preventDefault(); closeMenus(); f(); }
+});
+
+document.addEventListener('keyup', e => { held.delete(e.key); if (e.key === 'ArrowLeft' || e.key === 'Shift') held.delete('left'); if (e.key === 'ArrowRight' || e.key === 'Shift') held.delete('right'); });
+
+PALETTES.forEach(p => $('opt-palette').add(new Option(p[0])));
+$('opt-palette').value = 'Ocean';
+function showValues() {
+  $('val-speed').textContent = $('opt-speed').value; $('val-spread').textContent = $('opt-spread').value;
+  $('val-height').textContent = '\u00d7' + +(2 ** $('opt-height').value).toPrecision(2); $('val-light').textContent = $('opt-light').value + '\u00b0';
+  $('val-elevation').textContent = $('opt-elevation').value + '\u00b0'; showCamera(); recolor();
+}
+function showCamera() {   // what concerns only how the land is looked at, not its colors
+  ['tilt', 'turn'].forEach(x => { $('val-' + x).textContent = Math.round($('opt-' + x).value) + '\u00b0'; });
+  $('val-cut').textContent = cut() === Infinity ? 'no cut' : $('opt-cut').value + ' %'; dirty = true; camera.aroundEye = false;
+}
+function showRows() {   // only the settings that apply
+  document.querySelectorAll('.row.single').forEach(r => { r.hidden = $('opt-arithmetic').value !== 'single'; });
+  for (const { value } of $('opt-coloring').options)
+    document.querySelectorAll('.row.' + value).forEach(r => { r.hidden = $('opt-coloring').value !== value; });
+  document.querySelectorAll('.row.relief').forEach(r => { r.hidden = $('opt-altitude').value === 'none'; });
+  document.querySelectorAll('.row.plateau').forEach(r => { r.hidden = !ALTITUDES[$('opt-altitude').value].plateau; });
+  recolor();
+}
+['set', 'close', 'far', 'plain'].forEach(colorRow);
+$('opt-coloring').addEventListener('input', showRows);
+$('opt-samples').addEventListener('input', recolor);
+const computeAgain = () => { vicinity.view = null; forgetPast(); if (view) { setView({ ...view }); if (!gesture) views[at] = view; } };   // (a zoom to a target can be under way)
+$('opt-arithmetic').addEventListener('input', () => { showRows(); computeAgain(); });
+$('opt-altitude').addEventListener('input', () => { showRows(); if (front && front.measured !== measuring()) computeAgain(); });
+['opt-speed', 'opt-spread', 'opt-palette', 'opt-smooth', 'opt-even', 'opt-factor', 'opt-adapt', 'opt-height', 'opt-light', 'opt-elevation'].forEach(id => $(id).addEventListener('input', showValues));
+['opt-tilt', 'opt-turn', 'opt-cut'].forEach(id => $(id).addEventListener('input', showCamera));
+// (a control that has been used gives the keyboard back to the page; a number field does so at Enter)
+document.querySelectorAll('.menu-panel input:not([type=number]), .menu-panel select').forEach(c => c.addEventListener('change', () => c.blur()));
+document.querySelectorAll('.menu-panel [id^=opt-]').forEach(c => c.addEventListener('change', () => log(`Setting ${c.id.slice(4)}: ${c.type === 'checkbox' ? c.checked : c.value}`)));
+
+/* The hover texts: shown when the pointer has rested on a control for two seconds */
+const tip = document.createElement('div');
+let tipFor = null, tipTimer = 0;
+tip.id = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+function hideTip() { clearTimeout(tipTimer); tipFor = null; tip.hidden = true; }
+function showTip(el) {
+  tip.innerHTML = el.dataset.tip; tip.style.left = tip.style.top = '0px'; tip.hidden = false;
+  const r = el.getBoundingClientRect(), panel = el.closest('.menu-panel'), gap = 6, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left, y = r.bottom + gap;
+  if (panel) {
+    const q = panel.getBoundingClientRect();
+    x = q.right + gap; y = r.top;
+    if (x + w > innerWidth) { x = q.left - gap - w; if (x < 0) { x = r.left; y = q.bottom + gap; } }
+  }
+  tip.style.left = Math.max(0, Math.min(x, innerWidth - w)) + 'px'; tip.style.top = Math.max(0, Math.min(y, innerHeight - h)) + 'px';
+}
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest('[data-tip]');
+  if (el === tipFor) return;
+  hideTip();
+  if (!el || e.pointerType === 'touch') return;
+  tipFor = el; tipTimer = setTimeout(() => showTip(el), 2000);
+});
+['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, hideTip, true));
+
+/* ======================== START ======================== */
+function resized(w, h) {   // the size of the drawing field in the screen's own pixels
+  if (w < 1 || h < 1 || w === W && h === H) return;
+  endGesture(false);
+  W = w; H = h;
+  if (!view) { view = homeView(); remember(); } else { setView(refit(view)); views[at] = view; }
+  closeMenus();
+}
+(async () => {
+  showValues(); showRows(); showButtons();
+  log(`${$('app-version').textContent}, ${new Date().toDateString()}, ${navigator.userAgent}`);
+  try { await startCard(); } catch (e) { say(e.message); return; }
+  new ResizeObserver(([e]) => {
+    const b = e.devicePixelContentBoxSize;
+    const first = !view;
+    if (b) resized(b[0].inlineSize, b[0].blockSize);
+    else resized(Math.round(e.contentRect.width * devicePixelRatio), Math.round(e.contentRect.height * devicePixelRatio));
+    if (first && view) { requestAnimationFrame(frame); compute().catch(x => { console.error(x); say(x.message); }); }
+  }).observe(field);
+})();
+</script>
+</body>
+</html>
