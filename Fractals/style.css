@@ -21,17 +21,20 @@ body {
 }
 .menu-title:hover, .menu.open .menu-title { filter: brightness(1.2); }
 .menu-panel {
-  display: none; position: fixed; z-index: 10; white-space: normal;
+  display: none; position: fixed; z-index: 10; white-space: normal; overflow-y: auto;
   min-width: 300px; padding: 6px; border-radius: 0 0 6px 6px;
   background: #24365f; box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
 }
 .menu.open .menu-panel { display: block; }
 .menu-panel .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 6px; }
 .menu-panel select, .menu-panel input[type=range] { font: inherit; width: 150px; box-sizing: border-box; }
+.menu-panel .row.formula { justify-content: center; font-size: 120%; }
 .menu-panel .row[hidden] { display: none; }
 .menu-panel .row.color { gap: 6px; }
 .menu-panel .row.color select { width: 110px; }
 .menu-panel input[type=number] { font: inherit; width: 58px; box-sizing: border-box; }
+.menu-panel .both { display: flex; align-items: center; gap: 8px; }
+.menu-panel input.long { font: inherit; width: 230px; box-sizing: border-box; }
 .menu-panel .swatch { margin-left: auto; width: 22px; height: 18px; border: 1px solid #e8ecf5; border-radius: 3px; }
 .menu-panel .val { margin-left: auto; opacity: .8; font-variant-numeric: tabular-nums; }
 .menu-panel .item {
@@ -54,6 +57,8 @@ kbd { opacity: .7; font: inherit; }
 
 #stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#axes, #scale { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#axes[hidden], #scale[hidden] { display: none; }
 #rect {
   position: absolute; box-sizing: border-box; pointer-events: none;
   border: 1px solid #fff; outline: 1px solid #000;
@@ -81,3 +86,36 @@ kbd { opacity: .7; font: inherit; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35); font-size: 14px; line-height: 1.35; pointer-events: none;
 }
 #tip[hidden] { display: none; }
+
+/* The Julia set (see JULIA SETS in the script): the ring around c, and the panel, which holds this page once more */
+#marker {
+  position: absolute; z-index: 3; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid #fff; outline: 1px solid #000; box-shadow: inset 0 0 0 1px #000; cursor: grab; touch-action: none;
+}
+#marker[hidden], #julia[hidden] { display: none; }
+#julia { position: absolute; z-index: 4; display: flex; flex-direction: column; border: 1px solid #e8ecf5; background: #222; box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
+#julia iframe { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; display: block; }
+#julia-bar { flex: 0 0 auto; display: flex; align-items: center; background: #b0357a; color: #fff; cursor: move; user-select: none; touch-action: none; padding-left: 14px; }
+#julia-title { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.7em; font-variant-numeric: tabular-nums; }
+#julia-bar button { background: none; border: 0; color: inherit; font: inherit; padding: 0 10px; line-height: 1.7em; cursor: pointer; }
+#julia-bar button:hover { background: rgba(255, 255, 255, .25); }
+#julia .grip { position: absolute; width: 14px; height: 14px; touch-action: none; }
+#julia .grip[data-side=nw] { left: -3px; top: -3px; cursor: nwse-resize; }
+#julia .grip[data-side=se] { right: -3px; bottom: -3px; cursor: nwse-resize; }
+.julia .main-only, .julia #app-version { display: none; }
+.julia #marker { pointer-events: none; }
+
+/* The form for a video, which shows the progress while one is made. The picture then has the video's shape */
+#video { position: absolute; z-index: 6; left: 12px; top: 12px; width: 400px; background: #26345c; color: #e8ecf5; padding: 12px 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
+#video[hidden], #video [hidden] { display: none; }
+#video h2 { margin: 0 0 8px; font-size: 1.15em; }
+#video label { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; }
+#video select, #video input[type=number] { font: inherit; width: 175px; box-sizing: border-box; }
+#video p { margin: 10px 0; font-variant-numeric: tabular-nums; }
+#video progress { width: 100%; }
+#video .buttons { display: flex; gap: 10px; margin-top: 10px; }
+#video button { font: inherit; padding: 4px 14px; cursor: pointer; }
+.filming { background: #000; }
+.filming #field { object-fit: contain; pointer-events: none; }
+.filming:not(.preview) #axes, .filming:not(.preview) #scale, .filming #marker { display: none; }
+.preview #axes, .preview #scale { object-fit: contain; }
