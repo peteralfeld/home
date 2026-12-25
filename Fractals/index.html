@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 61</span>
+  <span id="app-version">FRACTALS v. 63</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -157,6 +157,17 @@
         <span class="val" id="val-light"></span><input id="opt-light" type="range" min="0" max="345" step="15" value="315"></label>
       <label class="row relief" data-tip="How high the light stands above the horizon. The lower it is, the more the gentle slopes show.">Light above horizon
         <span class="val" id="val-elevation"></span><input id="opt-elevation" type="range" min="5" max="85" step="5" value="45"></label>
+    </div>
+  </div>
+  <!-- One row for each example. Its scene is in the folder Examples (published by `make home`), its video on YouTube -->
+  <div class="menu main-only">
+    <button class="menu-title" style="--menu-bg: #8a6d1b" data-tip="Scenes to start from, each with a video.">Examples</button>
+    <div class="menu-panel">
+      <div class="row example">SLC
+        <span class="both">
+          <button data-scene="SLC" data-tip="Shows the scene, with its settings. You can go on from there: move, zoom in and out, or change the settings.">Load scene</button>
+          <a href="https://www.youtube.com/watch?v=faOEpeUXeiw" target="_blank" rel="noopener" data-tip="Plays the video on YouTube, in a new tab.">Play video</a>
+        </span></div>
     </div>
   </div>
   <div class="menu">
@@ -2971,13 +2982,26 @@ function applyScene(d) {
   }
 }
 const chooser = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
+async function readScene(name, read) {
+  try { loadScene(name, await read()); } catch (e) { const why = `${name} could not be loaded: ${e.message}`; log(why); say(why); }
+}
 chooser.addEventListener('change', async () => {
   const f = chooser.files[0];
   if (!f) return;
-  try { loadScene(f.name, await f.text()); } catch (e) { const why = `${f.name} could not be loaded: ${e.message}`; log(why); say(why); }
+  await readScene(f.name, () => f.text());
   chooser.value = '';   // (so that the same file can be chosen again)
 });
 function chooseScene() { if (view && !gesture) chooser.click(); }
+function showExample(name) {
+  if (!view) return;   // (the page is still starting)
+  readScene(name + '.json', async () => {
+    const answer = await fetch(`Examples/${name}.json`, { cache: 'no-cache' });   // (asks whether the file has changed)
+    if (!answer.ok) throw new Error('the server answered ' + answer.status);
+    const text = await answer.text();
+    if (gesture) endGesture(byItself());   // (Z or C may be under way)
+    return text;
+  });
+}
 /* what: which of the three files. A snapshot works at any time, also during a zoom */
 function save(...what) {
   if (!front || !device) { if (what.includes('log')) saveLog(`fractals-log-${stamp()}.txt`); else say('There is no picture to save.'); return; }
@@ -3225,6 +3249,7 @@ function toggleKeys() { $('keys-overlay').hidden = !$('keys-overlay').hidden; }
 const commands = { 'cmd-keys': toggleKeys, 'cmd-default': () => location.reload(), 'cmd-home': goHome, 'cmd-back': () => go(at - 1), 'cmd-forward': () => go(at + 1),
   'cmd-approach': approachOrStop, 'cmd-circle': () => circle(1), 'cmd-circle-back': () => circle(-1), 'cmd-full': toggleFullScreen, 'cmd-down': () => aim(-90, -$('opt-turn').value), 'cmd-load': chooseScene, 'cmd-png': () => save('picture'), 'cmd-json': () => save('scene'), 'cmd-log': () => save('log'),
   'cmd-video': toggleVideo, 'cmd-snap': () => save('picture', 'scene', 'log') };
+document.querySelectorAll('.example a, .example button').forEach(b => b.addEventListener('click', () => { closeMenus(); if (b.dataset.scene) showExample(b.dataset.scene); }));
 for (const id in commands) $(id).addEventListener('click', () => { closeMenus(); commands[id](); });
 const keys = { h: goHome, z: approachOrStop, c: commands['cmd-circle'], C: commands['cmd-circle-back'], k: toggleKeys, f: toggleFullScreen, d: commands['cmd-down'], a: () => $('opt-axes').click(), s: () => $('opt-scale').click(), p: commands['cmd-png'], r: toggleVideo, b: commands['cmd-snap'], '<': commands['cmd-back'], ',': commands['cmd-back'], '>': commands['cmd-forward'], '.': commands['cmd-forward'],
   ...Object.fromEntries(['j', 'w', 'l'].map(k => [k, () => { const main = JULIA ? host : window; if (main && main.juliaKey) main.juliaKey(k); }])) };
