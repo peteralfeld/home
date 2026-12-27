@@ -113,6 +113,7 @@ kbd { opacity: .7; font: inherit; }
 #video h2 { margin: 0 0 8px; font-size: 1.15em; }
 #video label { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; }
 #video select, #video input[type=number] { font: inherit; width: 175px; box-sizing: border-box; }
+#video #video-own input { width: 78px; }
 #video p { margin: 10px 0; font-variant-numeric: tabular-nums; }
 #video progress { width: 100%; }
 #video .buttons { display: flex; gap: 10px; margin-top: 10px; }

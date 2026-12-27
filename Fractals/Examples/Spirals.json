@@ -1,0 +1,77 @@
+{
+  "format": "fractals-scene",
+  "program": "FRACTALS v. 65",
+  "date": "Fri Dec 25 2026 13:01:51 GMT-0700 (Mountain Standard Time)",
+  "function": "z^2 + c",
+  "rectangle": {
+    "xmin": "-0.796594751784494532179415686102551935281453363211727986",
+    "xmax": "-0.796594751784494532179415686102551935281453300496488363",
+    "ymin": "-0.167420878751795850319684079243480758998529050902002723",
+    "ymax": "-0.167420878751795850319684079243480758998529021161260183"
+  },
+  "center": {
+    "x": "-0.796594751784494532179415686102551935281453331854108174",
+    "y": "-0.167420878751795850319684079243480758998529036031631453"
+  },
+  "width": "6.2715239623496695e-44",
+  "height": "2.9740742540205069e-44",
+  "magnification": "8.3056433330832616e+43",
+  "pixels": {
+    "width": 3840,
+    "height": 1821,
+    "size": "1.6332093651952263e-47"
+  },
+  "iterations": null,
+  "averagedPointsPerPixel": 0,
+  "method": "perturbation",
+  "graphicsCard": "nvidia lovelace",
+  "settings": {
+    "arithmetic": "deep",
+    "stopAtPrecisionLimit": false,
+    "rectangle": "constant",
+    "doublingsPerSecond": 1,
+    "secondsPerRound": 60,
+    "secondsToRest": 10,
+    "coloring": "mixed",
+    "adaptToView": false,
+    "periodDoublings": 6,
+    "turnAround": true,
+    "factor": 7,
+    "palette": "Ocean",
+    "spread": 5,
+    "smoothColors": true,
+    "evenBrightness": false,
+    "pointsPerPixel": "64",
+    "altitude": "nearest",
+    "heightDoublings": 0,
+    "lightDirection": 315,
+    "lightElevation": 45,
+    "cutOff": 10,
+    "tilt": 59.9166658401517,
+    "turn": 0,
+    "zoomFromAbove": true,
+    "colorScale": false,
+    "axes": false,
+    "axesColor": "red",
+    "setColor": [
+      0,
+      40,
+      90
+    ],
+    "closeColor": [
+      255,
+      220,
+      20
+    ],
+    "farColor": [
+      20,
+      180,
+      255
+    ],
+    "plainColor": [
+      235,
+      220,
+      190
+    ]
+  }
+}

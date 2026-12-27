@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=69">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 64</span>
+  <span id="app-version">FRACTALS v. 69</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -165,9 +165,15 @@
     <div class="menu-panel">
       <div class="row example">SLC
         <span class="both">
-          <a href="Examples/SLC.png" download data-tip="Downloads the picture of the scene, as a PNG file.">Download picture</a>
+          <a href="Examples/SLC.png" download data-tip="Downloads the last picture of the video, as a PNG file.">Download picture</a>
           <button data-scene="SLC" data-tip="Shows the scene, with its settings. You can go on from there: move, zoom in and out, or change the settings.">Load scene</button>
           <a href="https://www.youtube.com/watch?v=faOEpeUXeiw" target="_blank" rel="noopener" data-tip="Plays the video on YouTube, in a new tab.">Play video</a>
+        </span></div>
+      <div class="row example">Spirals
+        <span class="both">
+          <a href="Examples/Spirals.png" download data-tip="Downloads the last picture of the video, as a PNG file.">Download picture</a>
+          <button data-scene="Spirals" data-tip="Shows the scene, with its settings. You can go on from there: move, zoom in and out, or change the settings.">Load scene</button>
+          <a href="https://www.youtube.com/watch?v=93GU83e4zuQ" target="_blank" rel="noopener" data-tip="Plays the video on YouTube, in a new tab.">Play video</a>
         </span></div>
     </div>
   </div>
@@ -200,6 +206,8 @@
       <h2>Video</h2>
       <label>What it shows <select id="video-kind"><option value="zoom">Zoom in to this view</option><option value="circle">Fly around this view</option><option value="both">Zoom in, then fly around</option></select></label>
       <label>Size <select id="video-size"></select></label>
+      <label id="video-own" hidden data-tip="In pixels. Both must be even numbers, because the video stores its colors for blocks of 2 by 2 pixels; an odd number is lowered by 1. Which sizes are possible depends on the browser and the graphics card. If yours is not, the text below says so.">Width and height
+        <span><input id="video-width" type="number" min="2" step="2" value="1920"> &times; <input id="video-height" type="number" min="2" step="2" value="1080"></span></label>
       <label>Frames per second <select id="video-fps"><option>24</option><option>25</option><option>30</option><option selected>60</option></select></label>
       <label class="zooms"><span><input type="radio" name="video-by" value="speed" checked> Doublings per second</span> <input id="video-speed" type="number" min="0.01" step="any"></label>
       <label class="zooms"><span><input type="radio" name="video-by" value="time"> Seconds for the zoom</span> <input id="video-time" type="number" min="0.1" step="any"></label>
@@ -2172,6 +2180,10 @@ function frame(t) {
 const GLIDE = 0.1, FOLLOW = 0.2;   // seconds
 const FAR = 64;        // one sees so many times as far as the field is wide
 const REACH = 0.75;    // a ring serves up to this part of its side from the eye; the rest is room for moving
+/* In a field that is taller than wide, the rays to the corners are flatter, and what a ring has to cover for the same reach is wider: up to twice the reach times the sine of the angle between these rays and the middle one.
+   So there the reach is smaller, such that a ring has to cover no more than for a square field */
+const cornerSine = (w, h) => { const d = Math.hypot(w, h) / (2 * w); return d / Math.hypot(1, d); };
+const narrowed = () => Math.min(1, cornerSine(1, 1) / cornerSine(W, H));
 const RINGS = 10;
 const LAND_NUMBERS = 28 + 12 * RINGS;
 const camera = { tilt: 0, turn: 0, extra: 0, base: 0, lag: [0, 0], settling: null, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false };
@@ -2356,9 +2368,9 @@ function neededRings(v = view) {
     const d = [0, 1, 2].map(i => ahead[i] + sx * W * right[i] + sy * H * up[i]), length = Math.hypot(...d), [a, b, c] = d.map(x => x / length);
     for (const z of [0, camera.base, eye[2] / 2]) rays.push([a, b, c < 0 ? Math.min((eye[2] - z) / -c, FAR * W) : FAR * W]);
   }
-  const near = Math.min(...rays.map(q => q[2])), far = Math.max(...rays.map(q => q[2])), reach = l => REACH * land.S * ratio(step(l), v.unit);
+  const near = Math.min(...rays.map(q => q[2])), far = Math.max(...rays.map(q => q[2])), part = REACH * narrowed(), reach = l => part * land.S * ratio(step(l), v.unit);
   const last = coarsest(), list = [];
-  for (let l = Math.min(last, Math.ceil(Math.log2(near / (REACH * land.S)) + log2Of(v.unit))); list.length < RINGS && l <= last; l++) {
+  for (let l = Math.min(last, Math.ceil(Math.log2(near / (part * land.S)) + log2Of(v.unit))); list.length < RINGS && l <= last; l++) {
     const R = reach(l), xs = rays.map(([a, , t]) => eye[0] + a * Math.min(t, R)), ys = rays.map(([, b, t]) => eye[1] + b * Math.min(t, R));
     if (R >= eye[2]) { xs.push(eye[0]); ys.push(eye[1]); }   // (the land below the eye)
     list.push({ l, reach: R, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
@@ -2406,7 +2418,7 @@ function ringView({ l, box }) {
 }
 /* The buffers, for the present size of the field */
 function makeLand() {
-  let S = 1024 * Math.max(1, Math.round(0.8 * W / 1024));
+  let S = 1024 * Math.max(1, Math.round(0.8 * W / narrowed() / 1024));
   while (S > 1024 && 8 * S * S * RINGS > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) S -= 1024;
   const texture = () => device.createTexture({ size: [W, H], format: 'rgba16float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
   const buffer = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
@@ -2452,7 +2464,7 @@ function landNumbers(target, shift, deep = false) {
   const u = new Float32Array(LAND_NUMBERS), ints = new Uint32Array(u.buffer), { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base];
   const kind = $('opt-altitude').value, { unit, pixels, plateau } = ALTITUDES[kind], height = 2 ** $('opt-height').value, rise = height * (pixels ? 1 : (unit || 0) * W);
   const above = Math.max(0, camera.high - camera.low), raised = { iterations: a => a, root: a => Math.sqrt(1 + a) - 1, logarithm: a => Math.log2(1 + a) }[kind];
-  const needed = neededRings(), reach = l => REACH * land.S * ratio(step(l), view.unit), covering = new Set(needed.filter(isCovered).map(n => n.l));
+  const needed = neededRings(), reach = l => REACH * narrowed() * land.S * ratio(step(l), view.unit), covering = new Set(needed.filter(isCovered).map(n => n.l));
   const rings = visibleRings(needed);
   u.set([...right, rings.length, ...up, plateau ? Math.min(1e30, cut() * W, raised(above) * rise) : 1e30, ...ahead, 0, ...eye, Math.min(FAR * W, reach(coarsest()))], 0);
   if (gesture && gesture.kind === 'rect') {
@@ -3568,7 +3580,16 @@ if (!JULIA) {
    The browser encodes (WebCodecs); the file around it, an MP4, is made here. */
 let film = null, toHost = null;   // toHost: a Julia window's functions for the main page
 const VIDEO_SIZES = [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]];
-const videoSize = () => $('video-size').value === 'window' ? [W, H].map(x => 2 * Math.floor(x / 2)) : $('video-size').value.split('x').map(Number);
+function videoSize() {   // (H.264 wants even numbers)
+  const { value } = $('video-size'), size = value === 'window' ? [W, H] : value === 'own' ? [+$('video-width').value, +$('video-height').value] : value.split('x').map(Number);
+  return size.map(x => 2 * Math.floor(x / 2));
+}
+/* What is wrong with a size, or nothing. The averages take 16 bytes for each pixel, in one buffer */
+function sizeTrouble([w, h]) {
+  if (!(w > 0 && h > 0)) return 'The video needs a width and a height of at least 2 pixels.';
+  const { maxTextureDimension2D: side, maxStorageBufferBindingSize: room } = device.limits;
+  return Math.max(w, h) > side ? `The graphics card allows at most ${side.toLocaleString('en-US')} pixels for the width and for the height.` : 16 * w * h > room ? 'The graphics card has no room for a picture of this size.' : '';
+}
 /* With another field in place of the window's: use(the view as it is there) */
 function inField([w, h], use) { const [a, b] = [W, H]; W = w; H = h; try { return use(refit(view)); } finally { W = a; H = b; } }
 /* The path: magnifying about the point that has the same place in the first view and in the last, `depth` doublings altogether. at(d): the view after d of them */
@@ -3607,7 +3628,9 @@ function spiral(speed, round) {
    position(p): the doublings left and the turn after p seconds at full speed. A zoom begins with the whole set in its usual position. A zoom to a circle makes the number of turns nearest to that asked for with which it ends at the
    present view, or a part of a turn beyond it if a part of one was asked for. */
 function videoPlan() {
-  const [w, h] = videoSize(), depth = inField([w, h], v => log2Of(quotient(homeView().unit, v.unit))), number = id => Math.max(0, +$(id).value || 0), fps = +$('video-fps').value;
+  const [w, h] = videoSize();
+  if (sizeTrouble([w, h])) return { valid: false };
+  const depth = inField([w, h], v => log2Of(quotient(homeView().unit, v.unit))), number = id => Math.max(0, +$(id).value || 0), fps = +$('video-fps').value;
   const kind = $('video-kind').value, zooms = kind !== 'circle', circles = kind !== 'zoom', asked = circles ? number('video-turns') : 0, round = secondsPerRound(), way = +$('video-way').value, turn = +$('opt-turn').value;
   const bySpeed = document.querySelector('[name=video-by]:checked').value === 'speed', slow = (t, T) => T ? (t - T / Math.PI * Math.sin(Math.PI * t / T)) / 2 : 0;   // slow: the way in the last t of the T seconds of the stop
   let speed = number('video-speed'), time = number('video-time'), stop = secondsToRest(), turns = asked, length = 0, position;   // length: the seconds which all of it would take at full speed; position: after p of them
@@ -3650,7 +3673,11 @@ function showKinds() {
   if (document.activeElement !== $('video-stop')) $('video-stop').value = secondsToRest();
 }
 const minutes = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+let plans = 0;   // (how many have been shown: the encoder's answer may come when there is another one)
 function showPlan() {
+  const trouble = sizeTrouble(videoSize()), number = ++plans;
+  $('video-own').hidden = $('video-size').value !== 'own';
+  if (trouble) { $('video-sum').textContent = trouble; return; }
   const p = videoPlan(), other = p.bySpeed ? 'video-time' : 'video-speed', n = p.bySpeed ? p.time : p.speed;
   $(other).value = Number.isFinite(n) ? +n.toPrecision(4) : '';
   const what = [p.zooms ? `${+p.depth.toFixed(1)} doublings` : '', p.turns ? `${+p.turns.toFixed(2)} ${p.turns === 1 ? 'turn' : 'turns'}${p.kind === 'both' && Math.abs(p.turns - p.asked) > 0.005 ? Number.isInteger(p.asked) ? ' around it (so that it ends at this view)' : ' around it' : ''}` : ''].filter(Boolean).join(' and ');
@@ -3658,25 +3685,27 @@ function showPlan() {
     `The zoom ends with a quarter of a turn, so it takes more than ${+(secondsPerRound() / 4).toPrecision(3)} seconds.` : 'These numbers make no video.' :
     `${what}, ${p.frames.toLocaleString('en-US')} frames, ${minutes(p.frames / p.fps)} minutes, about ${Math.ceil(p.rate * p.frames / p.fps / 8e6).toLocaleString('en-US')} MB` +
     (p.work < Infinity ? `. Work ${p.work}: made in about ${minutes(p.work * p.frames / p.fps)} minutes or less, unless even one point per pixel takes longer` : '. Perfect: each frame takes as long as it needs');
+  if (p.valid) findEncoder(p).then(found => { if (!found && number === plans) $('video-sum').textContent = `This browser cannot encode a video of ${p.w} \u00d7 ${p.h} pixels with ${p.fps} frames per second.`; });
 }
 /* 30 megabits per second for 1920 x 1080 and 60 frames; larger pictures and more frames resemble each other more, and need less than in proportion */
-function proposeRate() { const [w, h] = videoSize(); $('video-rate').value = Math.round(30 * (w * h / 1920 / 1080) ** 0.75 * (+$('video-fps').value / 60) ** 0.5); }
+function proposeRate() { const [w, h] = videoSize(); $('video-rate').value = Math.round(30 * (w * h / 1920 / 1080) ** 0.75 * (+$('video-fps').value / 60) ** 0.5) || 1; }
 function toggleVideo() {
   if (film || !view || gesture) return;
   if (!$('video').hidden) { $('video').hidden = true; return; }
   if (typeof VideoEncoder === 'undefined') { say('This browser cannot encode videos.'); return; }
-  const list = $('video-size'), old = list.value || '1920x1080';
-  list.replaceChildren(...VIDEO_SIZES.map(([w, h]) => new Option(`${w} \u00d7 ${h}`, `${w}x${h}`)), new Option(`This window, ${W} \u00d7 ${H}`, 'window')); list.value = old;
+  const list = $('video-size'), old = list.value || '3840x2160';
+  list.replaceChildren(...VIDEO_SIZES.map(([w, h]) => new Option(`${w} \u00d7 ${h}`, `${w}x${h}`)), new Option(`This window, ${W} \u00d7 ${H}`, 'window'), new Option('Other', 'own')); list.value = old;
   if (!$('video-speed').value) { $('video-speed').value = $('opt-speed').value; proposeRate(); }
   $('video').hidden = false; showKinds(); showPlan();
 }
 $('video').addEventListener('input', e => {
   if (e.target.id === 'video-speed' || e.target.id === 'video-time') document.querySelector(`[name=video-by][value=${e.target.id.slice(6)}]`).checked = true;
-  if (e.target.id === 'video-size' || e.target.id === 'video-fps') proposeRate();
+  if (['video-size', 'video-width', 'video-height', 'video-fps'].includes(e.target.id) && !sizeTrouble(videoSize())) proposeRate();
   if (e.target.id === 'video-round' && +e.target.value >= 1) { $('opt-circle').value = e.target.value; showCamera(); }
   if (e.target.id === 'video-stop') $('opt-rest').value = Math.max(0, +e.target.value || 0);
   showKinds(); showPlan();
 });
+['video-width', 'video-height'].forEach((id, i) => $(id).addEventListener('change', () => { const x = videoSize()[i]; if (x > 0) $(id).value = x; }));   // (the even number)
 $('video-descent').addEventListener('input', () => { $('opt-descent').checked = $('video-descent').checked; });
 $('video-close').addEventListener('click', toggleVideo);
 $('video').addEventListener('submit', e => { e.preventDefault(); showPlan(); const p = videoPlan(); if (p.valid && !film) record(p).catch(x => { console.error(x); log('Video: ' + x.message); say('The video could not be made: ' + x.message); }); });
@@ -3709,7 +3738,7 @@ function setUp(plan, [w, h], more) {
 }
 /* The preview: the motion of the video in the time that it will take, with pictures as good as they get in that time, like those of Z. The clock starts when the first one is there */
 async function preview(plan) {
-  const k = Math.min(1, W / plan.w, H / plan.h), { go, restore } = setUp(plan, [plan.w, plan.h].map(x => 2 * Math.floor(x * k / 2)), { preview: true }), whole = (plan.frames - 1) / plan.fps;
+  const k = Math.min(1, W / plan.w, H / plan.h), { go, restore } = setUp(plan, [plan.w, plan.h].map(x => 2 * Math.max(1, Math.floor(x * k / 2))), { preview: true }), whole = (plan.frames - 1) / plan.fps;
   stage.classList.add('preview'); $('video').hidden = true;
   gesture = { kind: 'zoom', led: true, out: false, speed: 1e-9, x: W / 2, y: H / 2, outside: true };
   if (plan.zooms) { const a = go(0).view, b = go(plan.length).view, part = ratio(b.unit, a.unit); gesture.about = offset(b, a).map(d => d / (1 - part)); }
@@ -3732,7 +3761,10 @@ async function preview(plan) {
 }
 async function record(plan) {
   const { w, h, fps, moving, frames, samples, work } = plan, base = `fractals-${{ zoom: 'zoom', circle: 'round', both: 'zoom-round' }[plan.kind]}-${stamp()}`;
-  const config = await encoding(plan), file = await openFile(base + '.mp4');
+  const config = await findEncoder(plan);
+  if (!config) throw new Error('this browser has no encoder for a video of this size');
+  log(`Video: ${w} x ${h}, ${fps} frames per second, ${config.codec}, ${config.hardwareAcceleration}`);
+  const file = await openFile(base + '.mp4');
   if (!file) return;
   let waiting = null;
   const { go, restore } = setUp(plan, [w, h], { hurry: work < Infinity, look() { if (waiting && (film.stop || waiting.ready())) { const { go } = waiting; waiting = null; go(); } } });
@@ -3808,13 +3840,13 @@ async function completeFrame(v, seconds, samples, until, end) {
   }
 }
 /* The encoder's settings: H.264, which every player knows, by the graphics card if it can */
-async function encoding({ w, h, fps, rate }) {
+async function findEncoder({ w, h, fps, rate }) {
   const base = { codec: w * h * fps > 1920 * 1088 * 60 ? 'avc1.640034' : 'avc1.64002a', width: w, height: h, framerate: fps, bitrate: rate, latencyMode: 'quality', avc: { format: 'avc' } };
   for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) for (const codec of [base.codec, 'avc1.640034', 'avc1.64003e']) {
     const c = { ...base, codec, hardwareAcceleration };
-    if ((await VideoEncoder.isConfigSupported(c)).supported) { log(`Video: ${w} x ${h}, ${fps} frames per second, ${codec}, ${hardwareAcceleration}`); return c; }
+    if ((await VideoEncoder.isConfigSupported(c)).supported) return c;
   }
-  throw new Error('this browser has no encoder for a video of this size');
+  return null;
 }
 /* The file: written to the disk as it grows, if the browser can do that, otherwise kept in memory and downloaded at the end. null: no file was chosen */
 async function openFile(name) {
