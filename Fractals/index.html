@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=81">
+<link rel="stylesheet" href="style.css?v=83">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 81</span>
+  <span id="app-version">FRACTALS v. 83</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -1949,7 +1949,8 @@ function surroundings(v, far, rest) {
   const part = 2 ** (rest ? 0 : Math.max(0, Math.round(Math.log2(a.time / jobTime) / 2) || 0)), later = rest ? v : foreseen(10 * a.time / part ** 2 / 1000), next = later !== v && nearestPoints(later, far * ratio(v.unit, later.unit));
   if (next) {
     const [ox, oy] = offset(later, v), k = ratio(later.unit, v.unit), [p, q, r, s] = next.map((x, i) => (i % 2 ? oy : ox) + x * k);
-    all = [Math.min(box[0], p), Math.min(box[1], q), Math.max(box[2], r), Math.max(box[3], s)];
+    const both = [Math.min(box[0], p), Math.min(box[1], q), Math.max(box[2], r), Math.max(box[3], s)];
+    if (both.every(Number.isFinite)) all = both;   // (a fast zoom, foreseen for a long time, can lead anywhere)
   }
   const l = level(all) + Math.log2(part), u = makeView(v.x, v.y, v.p, step(l)), places = BigInt(u.p + l), round = q => (q + (1n << places - 1n)) >> places << places;
   u.x = round(u.x + lengthOf((all[0] + all[2]) / 2, v.unit, u.p)); u.y = round(u.y - lengthOf((all[1] + all[3]) / 2, v.unit, u.p));
@@ -2061,7 +2062,7 @@ async function compute() {
         if (JULIA && reference && reference.fn !== fn && !(front && front.fn === reference.fn) && serves(reference, v)) beginJob(v, null, 0, { fn: reference.fn }); else await sleep();
         continue;
       }
-      if (!again && !looked && (gesture || camera.moving) && front && front.measured === 2) {
+      if (!again && !looked && (gesture || camera.moving) && front && front.measured === 2 && !apart(front.view, view)) {
         const u = surroundings(view, front.far * ratio(front.view.unit, view.unit), false);
         if (u) { looked = true; await lookAround(u); continue; }
       }
@@ -2225,7 +2226,7 @@ const camera = { tilt: 0, turn: 0, extra: 0, base: 0, lag: [0, 0], settling: nul
 const trail = [];   // [time, view] of the last moments, to foresee where the camera will be
 const held = new Set();   // the keys for flying that are down
 let swing = null;         // the last position of the mouse while the wheel is pressed
-const land = { S: 0, rings: [], atlas: null, peaks: null, kind: -1, slot: {}, exact: {}, hits: null, light: null, sharp: null, count: 0, sharpCount: 0, scene: 0, needed: 0, ringTime: 100, soon: null, fn };   // needed: how long the reference orbit had to be for the last ring
+const land = { S: 0, rings: [], atlas: null, peaks: null, kind: -1, slot: {}, exact: {}, hits: null, light: null, sharp: null, count: 0, sharpCount: 0, scene: 0, needed: 0, ringTime: 100, soon: null, anew: false, fn };   // needed: how long the reference orbit had to be for the last ring
 const aloft = () => camera.tilt > 0 || !!(gesture && gesture.course && gesture.course.land) || !!(film && film.descent);   // (a map that is only turned is still a map; but a descent is the land from its beginning, so that nothing changes when the tilt begins to grow)
 const around = a => ((a % 360) + 360) % 360;
 function aim(tilt, turn, aroundEye = false) {
@@ -2417,6 +2418,16 @@ function neededRings(v = view) {
   }
   return list;
 }
+/* Are the views u and v so far apart, or of such different magnification, that a picture of one says nothing about the other? As on the land one sees FAR times as far as the field is wide. (Between the examples the
+   numbers of pixels can be larger than any double; so whatever is older than the present view must be asked this before it is used) */
+function apart(u, v) {
+  const k = ratio(u.unit, v.unit);
+  return !(k <= FAR && k >= 1 / FAR && Math.hypot(...offset(u, v)) <= FAR * W * Math.max(1, k));
+}
+/* After a jump the land says nothing about the new one: in the new pixels the old mountains can be higher than any number. `anew`: a ring that is being computed is no longer wanted */
+function forgetLand() {
+  land.rings = []; land.anew = true; Object.assign(camera, { base: 0, lag: [0, 0], under: 0, settling: null }); picks++;
+}
 function covers(ring, [a, b, c, d]) {
   const [dx, dy] = offset(ring.view, view), half = (land.S / 2 - 1) * ratio(ring.view.unit, view.unit);
   return a >= dx - half && c <= dx + half && b >= dy - half && d <= dy + half;
@@ -2431,9 +2442,9 @@ const landReady = () => land.S > 0 && neededRings().every(isCovered);
 /* The view in `seconds`, if it changes as it did in the last moments: moved and magnified in the same proportions */
 function foreseen(seconds) {
   const [t, before] = trail[0] || [], span = (performance.now() - t) / 1000;
-  if (!before || before === view || span < 0.02) return view;
+  if (!before || before === view || span < 0.02 || apart(before, view)) return view;
   const k = seconds / span, [dx, dy] = offset(before, view), f = ratio(view.unit, before.unit) ** k, unit = times(view.unit, f);
-  if (!(f > 0 && ordinary(unit) < 16 / W && [dx * k, dy * k].every(Number.isFinite))) return view;   // (after a jump to a much deeper view the way can be longer than any double)
+  if (!(f > 0 && ordinary(unit) < 16 / W)) return view;
   const v = makeView(view.x, view.y, view.p, unit);
   v.x -= lengthOf(dx * k, view.unit, v.p); v.y += lengthOf(dy * k, view.unit, v.p);
   return v;
@@ -2541,7 +2552,8 @@ const worthwhile = (l, needed) => l >= needed[0].l && (l <= needed[needed.length
 /* One step of the computations for the land: rings first; then, at rest, the exact
    colors, as many times as there are points per pixel */
 async function landStep() {
-  if (job && !job.land) dropJob();
+  if (job && (!job.land || land.anew)) dropJob();
+  land.anew = false;
   makeLand();
   // while p or c is being changed, all rings for one of them are finished before those for the next are begun
   if (land.fn !== fn && (!powering || !JULIA && (Number.isInteger(land.fn.power) || Number.isInteger(power)) || landReady())) { land.fn = fn; land.rings = []; if (job) dropJob(); }
@@ -2554,6 +2566,7 @@ async function landStep() {
     tend();
     if (!settled(job)) { if (job.undecided === job.waiting) await awaitOrbit(); return; }
     await measure(job);
+    if (land.anew) return;
     if (job.listed) { if (job.scene === land.scene && !dirty && !camera.moving && !gesture) sharpen(job); } else install(job);
     dropJob();
     return;
@@ -2594,13 +2607,13 @@ function sharpen(j) {
 /* Which point of the map does one see at the point (x, y) of the screen, and how far is it from the eye? Only the graphics card knows the land, so the answer comes a little
    later, as a call of use(x, y, distance); if there is no land at that point, it does not come. Of several questions that wait, only the last one is asked.
    Each time we also learn how high the land below the eye is. */
-let question = null, picking = false;
+let question = null, picking = false, picks = 0;   // picks: how often the land has been forgotten; an answer from before that does not count
 async function pick(x, y, use) {
   question = { x, y, use };
   if (picking) return;
   picking = true;
   try { while (question && device && front && land.atlas && aloft()) {
-    const q = question;
+    const q = question, number = picks;
     question = null;
     useScreen(); landNumbers(cursorBuffer, [q.x, q.y]);
     const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
@@ -2611,6 +2624,7 @@ async function pick(x, y, use) {
     await pickedBuffer.mapAsync(GPUMapMode.READ);
     const [a, b, t, ring, under] = new Float32Array(pickedBuffer.getMappedRange().slice(0));
     pickedBuffer.unmap();
+    if (number !== picks) continue;
     camera.under = under;
     if (ring >= 0 && q.use) q.use(a + W / 2, b + H / 2, t);
   } } finally { picking = false; }   // (an error must not stop all later questions)
@@ -2640,7 +2654,10 @@ function locate(e, use) {
   pick(x, y, use);
 }
 const stopping = () => mode() !== 'deep' && $('opt-stop').checked;
-function setView(v) { view = v.turn === camera.turn ? v : { ...v, turn: camera.turn }; dirty = true; wakeUp(); }
+function setView(v) {
+  if (view && aloft() && apart(view, v)) forgetLand();
+  view = v.turn === camera.turn ? v : { ...v, turn: camera.turn }; dirty = true; wakeUp();
+}
 /* From the center of the screen to the point (x, y) of a gesture, in pixels of the view. (On the land, gestures have the map's own directions) */
 const fromCenter = (x, y) => aloft() ? [x - W / 2, y - H / 2] : turned(x - W / 2, y - H / 2, camera.turn);
 
