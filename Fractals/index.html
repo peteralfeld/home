@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=81">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 69</span>
+  <span id="app-version">FRACTALS v. 81</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -47,7 +47,7 @@
           <option value="256">256</option>
         </select>
       </label>
-      <label class="row" data-tip="A horizontal and a vertical axis with a scale. They cross at the origin if it is in the picture, otherwise in the lower left corner; in a picture that is turned, which has no such corner, they cross in the middle then. Far down in the set one mark has the full number (shortened, if it is very long), and the others say how far they are from it.<br>A tilted view has no axes.">Axes <kbd>A</kbd> <input id="opt-axes" type="checkbox"></label>
+      <label class="row" data-tip="A horizontal and a vertical axis with a scale. They cross at the origin if it is in the picture, otherwise in the lower left corner; in a picture that is turned, which has no such corner, they cross in the middle then. Far down in the set one mark has the full number (shortened, if it is very long), and the others say how far they are from it.<br>In a tilted view they lie on the land, and where a mountain hides them they are faint.">Axes <kbd>A</kbd> <input id="opt-axes" type="checkbox"></label>
       <label class="row" id="axes-row" hidden>Color of the axes
         <select id="opt-axes-color">
           <option value="black">Black</option>
@@ -76,11 +76,11 @@
   <div class="menu main-only">
     <button class="menu-title" style="--menu-bg: #b0357a" data-tip="The Julia set of a point c: the points z whose orbits stay bounded when c is fixed. It has a window of its own, with its own menus.">Julia</button>
     <div class="menu-panel">
-      <label class="row" data-tip="<b>Panel:</b> in a corner of this window; it can be moved by its title and resized at its corners.<br><b>Own window:</b> for example on a second screen. The key <kbd>W</kbd> changes between the two.<br><kbd>J</kbd> shows the panel, too.">Julia set
-        <select id="opt-julia"><option value="panel">Panel</option><option value="window">Own window (W)</option><option value="off" selected>Not shown</option></select></label>
-      <label class="row point" data-tip="<b>Follows the cursor:</b> c is the point under the cursor.<br><b>Fixed:</b> c stays where it is, marked by a ring that can be dragged. A short click on the picture fixes c there. The key <kbd>J</kbd> changes between the two.">Point c
+      <label class="row" data-tip="<b>Panel:</b> in a corner of this window; it can be moved by its title and resized at its corners.<br><b>Own window:</b> for example on a second screen. If there is one already, choosing it again brings it to the front. Closing it hides the Julia set. The key <kbd>W</kbd> changes between the two.<br><kbd>J</kbd> shows the panel, too.">Julia set
+        <select id="opt-julia"><option value="panel">Panel</option><option value="window">Own window (W)</option><option value="present" hidden>Own window (W)</option><option value="off" selected>Not shown</option></select></label>
+      <label class="row point" data-tip="<b>Follows the cursor:</b> c is the point under the cursor.<br><b>Fixed:</b> c stays where it is, marked by a white diamond that can be dragged. A short click on the picture fixes c there, unless the calculator is open; then it begins an orbit. An orbit in the Julia set fixes c, too, because it belongs to that c. The key <kbd>J</kbd> changes between the two.">Point c
         <select id="opt-follow"><option value="follow" selected>Follows the cursor (J)</option><option value="fixed">Fixed</option></select></label>
-      <label class="row point" data-tip="<b>Its own:</b> each window is moved and zoomed by itself.<br><b>Same rectangle:</b> both show the same rectangle, tilt and turn, whichever of them is moved. A ring marks z = c in the Julia window.<br><b>Turned and scaled to match:</b> the same, but turned and scaled about c. When c is a point of the boundary where the orbit of 0 lands on a repelling cycle, such as the tip of a branch, both pictures become the same the more they are magnified (Tan Lei's theorem). The key <kbd>L</kbd> goes from each of these to the next.">View
+      <label class="row point" data-tip="<b>Its own:</b> each window is moved and zoomed by itself.<br><b>Same rectangle:</b> both show the same rectangle, tilt and turn, whichever of them is moved. A diamond marks z = c in the Julia window.<br><b>Turned and scaled to match:</b> the same, but turned and scaled about c. When c is a point of the boundary where the orbit of 0 lands on a repelling cycle, such as the tip of a branch, both pictures become the same the more they are magnified (Tan Lei's theorem). The key <kbd>L</kbd> goes from each of these to the next.">View
         <select id="opt-link"><option value="own" selected>Its own</option><option value="same">Same rectangle as the main window (L)</option><option value="match">Turned and scaled to match (L)</option></select></label>
       <label class="row point" data-tip="The real part of c. Typing a number fixes c.">Re c <input id="julia-x" type="text" class="long" spellcheck="false"></label>
       <label class="row point" data-tip="The imaginary part of c. Typing a number fixes c.">Im c <input id="julia-y" type="text" class="long" spellcheck="false"></label>
@@ -175,6 +175,35 @@
           <button data-scene="Spirals" data-tip="Shows the scene, with its settings. You can go on from there: move, zoom in and out, or change the settings.">Load scene</button>
           <a href="https://www.youtube.com/watch?v=93GU83e4zuQ" target="_blank" rel="noopener" data-tip="Plays the video on YouTube, in a new tab.">Play video</a>
         </span></div>
+      <div class="row example">Deep Dive
+        <span class="both">
+          <a href="Examples/Deep%20Dive.png" download data-tip="Downloads the last picture of the video, as a PNG file.">Download picture</a>
+          <button data-scene="Deep Dive" data-tip="Shows the scene, with its settings. You can go on from there: move, zoom in and out, or change the settings.">Load scene</button>
+          <a href="https://www.youtube.com/watch?v=GL0ENLNG-ak" target="_blank" rel="noopener" data-tip="Plays the video on YouTube, in a new tab.">Play video</a>
+        </span></div>
+    </div>
+  </div>
+  <div class="menu" id="calc-menu">
+    <button class="menu-title" style="--menu-bg: #a34a1b" data-tip="Shows single orbits: the numbers y<sub>0</sub>, y<sub>1</sub>, y<sub>2</sub>, &hellip; that the iteration gives for one point, as numbers and in the picture. The panel stays open until you click here again.">Calculator</button>
+    <div class="menu-panel">
+      <div class="calc-row">
+        <button id="calc-back" class="calc-step" data-tip="One step back in the fields. The drawing stays (<kbd>U</kbd>).">&lt;</button><span id="calc-n" data-tip="The number n of the term in the first field. The count begins with y<sub>0</sub> = 0, as for the numbers of iterations in the picture. The drawing begins with y<sub>1</sub> = c. In a Julia set y<sub>0</sub> is the point that you choose, and the drawing begins there."></span><button id="calc-ahead" class="calc-step" data-tip="One step ahead: computes the next term if necessary, and draws it (<kbd>N</kbd>).">&gt;</button>
+        <input type="text" id="calc-a" spellcheck="false" autocomplete="off" data-tip="The term y<sub>n</sub>. You can also type a point here or in the other field, and press Enter: that begins a new orbit, as a click on that point does. Examples: <b>-1 + 0.5i</b>, <b>i</b>, <b>1e-3 - 2i</b>."><input type="text" id="calc-b" spellcheck="false" autocomplete="off" data-tip="The next term, y<sub>n+1</sub>. For n = 0 in the main window this is c itself. While the cursor is over the picture and <b>Hover</b> is on: the point under the cursor.">
+      </div>
+      <div class="calc-row">
+        <button id="calc-play" style="--on: #fff; --off: #10207a" data-tip="Goes ahead by itself, term by term, until the orbit leaves the circle or has come to a cycle. Another click stops it.">play</button><label data-tip="How many terms per second are added while it plays.">per second <input id="calc-rate" type="number" min="0.01" max="60" step="any" value="3"></label>
+        <button id="calc-orbit" style="--on: #fff; --off: #7a107a" data-tip="Draws the whole orbit, from its beginning, marked by a circle, to its end, marked by a triangle: until it leaves the circle outside of which everything goes to infinity, or has come to a cycle or a fixed point. <kbd>Esc</kbd> stops it (<kbd>O</kbd>).">orbit</button>
+        <button id="calc-clear" style="--on: #c00000; --off: #ffe000" data-tip="Removes all orbits, and sets lines and colors back to what they were at first. The scene stays as it is.">clear</button>
+        <button id="calc-line" style="--on: #0000c0; --off: #40c040" data-tip="Lines between the terms, on or off.">line</button>
+        <button id="calc-arrows" style="--on: #0000c0; --off: #40c040" data-tip="Arrowheads in the middle of the lines, which show the direction of the orbit, on or off. Lines that are too short for them have none.">arrows</button>
+        <label data-tip="<b>Auto:</b> every orbit has a color of its own, which is chosen such that it differs from the others and from the picture.<br><b>A color:</b> all orbits are drawn in it.">Color <select id="calc-color"><option value="auto">Auto</option></select></label>
+      </div>
+      <div class="calc-row">
+        <button id="calc-local" class="plain-button" data-tip="Shows the scene in which the current orbit was begun.">Local</button><button id="calc-global" class="plain-button" data-tip="Shows the whole set.">Global</button><button id="calc-vicinity" class="plain-button" data-tip="Shows the circle outside of which the orbit goes to infinity for certain: if |y| is larger than 2<sup>1/(p-1)</sup> and than |c|, the next terms are larger and larger. For p = 2 its radius is 2.">Vicinity</button>
+        <button id="calc-axes" class="plain-button" data-tip="Axes on or off, as in the View menu (<kbd>A</kbd>).">Axes</button><button id="calc-scale" class="plain-button" data-tip="The color scale on or off, as in the View menu (<kbd>S</kbd>).">Color Scale</button>
+        <button id="calc-hover" class="plain-button on" data-tip="<b>On:</b> while the cursor is over the picture, the second field shows the point under it. When you leave the picture, begin an orbit or go a step, the field shows its term again, until the mouse moves.<br><b>Off:</b> it always shows its term.">Hover</button>
+      </div>
+      <div id="calc-grip" data-tip="What is known about the orbit. Drag this line to move the panel."><span id="calc-verdict"></span></div>
     </div>
   </div>
   <div class="menu">
@@ -184,7 +213,7 @@
       <button class="item" id="cmd-png" data-tip="Saves the drawing field as it is now, as a PNG file.">Save picture as PNG <kbd>P</kbd></button>
       <button class="item" id="cmd-snap" data-tip="Saves the picture, the scene and the log at once, as three files with the same time in their names.">Snapshot: picture, scene and log <kbd>B</kbd></button>
       <button class="item" id="cmd-video" data-tip="Makes a film, as an MP4 file: of the zoom from the whole set to the present view, of a flight around it, or of both. Every frame is computed completely, however long it takes.">Record a video <kbd>R</kbd></button>
-      <button class="item" id="cmd-json" data-tip="Saves all that is needed to show this picture again: its rectangle with all digits, and the settings of the program; also the size and the range of the numbers of iterations.">Save scene as JSON</button>
+      <button class="item" id="cmd-json" data-tip="Saves all that is needed to show this picture again: its rectangle with all digits, and the settings of the program, also those of the form for a video if it has been opened; also the size and the range of the numbers of iterations.">Save scene as JSON</button>
       <button class="item" id="cmd-log" data-tip="Saves what has happened since the page was loaded: the views, the reference orbits and any trouble. Useful for reporting a problem.">Save log as text</button>
     </div>
   </div>
@@ -193,6 +222,7 @@
 
 <div id="stage">
   <canvas id="field"></canvas>
+  <canvas id="orbits" hidden></canvas>
   <canvas id="axes" hidden></canvas>
   <canvas id="scale" hidden></canvas>
   <div id="rect" hidden></div>
@@ -242,6 +272,9 @@
       <tr><td><kbd>D</kbd></td><td>Look straight down</td></tr>
       <tr><td><kbd>A</kbd></td><td>Axes on / off</td></tr>
       <tr><td><kbd>S</kbd></td><td>Color scale on / off</td></tr>
+      <tr><th colspan="2">Calculator</th></tr>
+      <tr><td><kbd>N</kbd>, <kbd>U</kbd></td><td>One step ahead, one step back in the orbit; hold the key for more</td></tr>
+      <tr><td><kbd>O</kbd></td><td>The whole orbit</td></tr>
       <tr><th colspan="2">Julia set</th></tr>
       <tr><td><kbd>J</kbd></td><td>Shows the Julia set; then: the point c follows the cursor / is fixed</td></tr>
       <tr><td><kbd>W</kbd></td><td>The Julia set in its own window / in the panel</td></tr>
@@ -256,9 +289,10 @@
       <tr><td><kbd>B</kbd></td><td>Snapshot: picture, scene and log</td></tr>
       <tr><td><kbd>R</kbd></td><td>Record a video: a zoom in to the present view, a flight around it, or both</td></tr>
       <tr><td><kbd>K</kbd></td><td>This list</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Cancel a rectangle, stop <kbd>Z</kbd> or <kbd>C</kbd>, close a menu</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Close the browser tab, or the Julia set's own window if the key is pressed there</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Cancel a rectangle, stop <kbd>Z</kbd>, <kbd>C</kbd> or an orbit, close a menu</td></tr>
       <tr><th colspan="2">Mouse</th></tr>
-      <tr><td>Left button, short click</td><td>Fix the point c of the Julia set there; stop <kbd>Z</kbd> or <kbd>C</kbd></td></tr>
+      <tr><td>Left button, short click</td><td>While the calculator is open, begin an orbit; otherwise fix the point c of the Julia set there; stop <kbd>Z</kbd> or <kbd>C</kbd></td></tr>
       <tr><td>Left button, then move</td><td>Drag out a rectangle, which is enlarged to the whole drawing field</td></tr>
       <tr><td>Left button, held still</td><td>After half a second, zoom in on the cursor, or, in a tilted view, fly toward it; move the mouse to steer</td></tr>
       <tr><td><kbd>Shift</kbd> and left button, then move</td><td>Shift the picture: the point under the cursor goes with the mouse</td></tr>
@@ -2166,7 +2200,8 @@ function frame(t) {
   glideTone(Math.min(dt, 100) / 1000);
   if (JULIA) placeMarker(fn.c, !together); else juliaStep();
   const news = dirty || better;
-  if (dirty) { drawAxes(); drawScale(); }
+  if (dirty) { drawAxes(); drawScale(); drawOrbits(); }
+  calculate(Math.min(dt, 100) / 1000); drawOnLand(news);
   if (news || aloft() && !land.sharpCount && land.count < +$('opt-samples').value) { paint(); dirty = better = false; }
   if (news) showStatus();
   watchExtent(); glideExtent(Math.min(dt, 100) / 1000);
@@ -2398,7 +2433,7 @@ function foreseen(seconds) {
   const [t, before] = trail[0] || [], span = (performance.now() - t) / 1000;
   if (!before || before === view || span < 0.02) return view;
   const k = seconds / span, [dx, dy] = offset(before, view), f = ratio(view.unit, before.unit) ** k, unit = times(view.unit, f);
-  if (!(f > 0 && ordinary(unit) < 16 / W)) return view;
+  if (!(f > 0 && ordinary(unit) < 16 / W && [dx * k, dy * k].every(Number.isFinite))) return view;   // (after a jump to a much deeper view the way can be longer than any double)
   const v = makeView(view.x, view.y, view.p, unit);
   v.x -= lengthOf(dx * k, view.unit, v.p); v.y += lengthOf(dy * k, view.unit, v.p);
   return v;
@@ -2821,7 +2856,13 @@ function endGesture(finish) {
   const r = g.kind === 'rect' && finish ? rectangle() : null;
   gesture = null; halted = false; drawRectangle(); field.style.cursor = '';
   if (r) enlarge(r);
-  if (g.kind === 'wait' && finish && !g.out && !g.target && !JULIA) fixJulia(pointFrom(...fromCenter(g.x, g.y)));   // (a short click)
+  if (g.kind === 'wait' && finish && !g.out && !g.target) {   // (a short click; on the land it can be over before the answer to the question which point that is)
+    const use = (x, y) => {
+      const point = pointFrom(...fromCenter(x, y));
+      if (calc.open) beginOrbit(asFraction(point)); else if (!JULIA) fixJulia(point);   // (one or the other, so that the main window's orbits do not change those of the Julia window)
+    };
+    if (aloft()) pick(g.sx, g.sy, use); else use(g.x, g.y);
+  }
   stopped = g.kind === 'zoom' && g.target && ratio(view.unit, g.target.unit) > 1 ? { gesture: g, view, power } : stopped;
   if (g.kind === 'zoom' || g.kind === 'shift') { setView(view); remember(); } else if (g.target) { if (g.course.land) setTilt(g.course.to.tilt); setTurn(g.course.to.turn); setView(g.target); }   // (stopped before it began)
   if (g.lookout) camera.settling = { view, tilt: camera.tilt, from: camera.base, time: 0, length: secondsToRest() };
@@ -2895,10 +2936,10 @@ function download(name, blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   log(`Saved ${name} (${Math.ceil(blob.size / 1024)} KB)`);
 }
-/* The picture that has just been painted, with the axes and the color scale if they are on */
+/* The picture that has just been painted, with the orbits, the axes and the color scale if there are any */
 function wholePicture() {
-  drawAxes(); drawScale();
-  const more = [$('axes'), $('scale')].filter(x => !x.hidden);
+  drawAxes(); drawScale(); drawOrbits();
+  const more = [$('orbits'), $('axes'), $('scale')].filter(x => !x.hidden);
   if (!more.length) return $('field');
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d');
   for (const layer of [$('field'), ...more]) x.drawImage(layer, 0, 0);
@@ -2946,6 +2987,7 @@ function describeScene(counts = null) {
     rectangle: { xmin: number(v.x - half[0]), xmax: number(v.x + half[0]), ymin: number(v.y - half[1]), ymax: number(v.y + half[1]) },
     center: { x: number(v.x), y: number(v.y) }, width: length(times(v.unit, v.W)), height: length(times(v.unit, v.H)), magnification: length(quotient(homeView().unit, v.unit)),
     pixels: { width: v.W, height: v.H, size: length(v.unit) }, iterations: counts, averagedPointsPerPixel: aloft() ? land.sharpCount : averaged() ? fine.count : 1, method: !deep ? '32-bit' : mode() === 'double' ? 'double precision' : 'perturbation', graphicsCard: card, settings };
+  d.video = describeVideo(); d.calculator = describeCalculator();   // (what is undefined does not get into the file)
   if (JULIA) Object.assign(d, { plane: 'z', c: describePoint(fn.c) });   // (without it: the plane of c)
   else if (julia.shown !== 'off') d.julia = { shown: julia.shown, follows: julia.follows, sameView: { own: false, same: true, match: 'matched' }[julia.linked], c: describePoint(julia.c), scene: julia.window ? julia.window.describe() : julia.kept };
   return d;
@@ -2988,7 +3030,7 @@ function applyScene(d) {
   showValues();
   if (JULIA) { const c = asPoint(d.c); setFunction(+exponent, { ...c, re: toNumber(c.x, c.p), im: toNumber(c.y, c.p) }); if (host && host.juliaChose) host.juliaChose(+exponent, c); } else setPower(+exponent);
   showRows();
-  setView(refit(v)); remember();
+  setView(refit(v)); remember(); restoreVideo(d.video); restoreCalculator(d.calculator);
   if (d.julia && !JULIA) {
     link(d.julia.sameView === 'matched' ? 'match' : d.julia.sameView ? 'same' : 'own'); julia.follows = !!d.julia.follows; julia.c = asPoint(d.julia.c); julia.kept = d.julia.scene || null; julia.told = null;
     if (julia.window) juliaReady(julia.window); else showJulia('panel');   // (a window of its own can only be opened by a click or a key)
@@ -3008,7 +3050,7 @@ function chooseScene() { if (view && !gesture) chooser.click(); }
 function showExample(name) {
   if (!view) return;   // (the page is still starting)
   readScene(name + '.json', async () => {
-    const answer = await fetch(`Examples/${name}.json`, { cache: 'no-cache' });   // (asks whether the file has changed)
+    const answer = await fetch(`Examples/${encodeURIComponent(name)}.json`, { cache: 'no-cache' });   // (asks whether the file has changed)
     if (!answer.ok) throw new Error('the server answered ' + answer.status);
     const text = await answer.text();
     if (gesture) endGesture(byItself());   // (Z or C may be under way)
@@ -3029,8 +3071,18 @@ function save(...what) {
    They are drawn on a canvas of their own over the picture. The marks are at multiples of a step, which is 1, 2 or 5 times 10^k; all of them are computed as whole numbers of 10^k, so that they are exact at
    any magnification. Where the numbers would have more decimal places than PLACES, one mark, the one that ends with the most zeros, has its number, and the others have their distance from it. */
 const PLACES = 9;
-function drawAxes() {
-  const el = $('axes'), on = $('opt-axes').checked && !aloft() && !!view;
+const AXIS_COLORS = { black: '#000000', white: '#ffffff', red: '#ff0000', lime: '#00ff00', blue: '#0000ff', yellow: '#ffff00', magenta: '#ff00ff', cyan: '#00ffff' };
+/* The marks at whole multiples of n 10^k on an axis, up to `far` pixels from the center of the view; none if they are less than `least` pixels apart. distance: from the center, in pixels */
+function marksAlong(center, k, n, far, least) {
+  const ten = 10n ** BigInt(Math.abs(k)), [top, bottom] = k <= 0 ? [center * ten, 1n] : [center, ten], den = bottom << BigInt(view.p), long = ratio(fromExponential('1e' + k), view.unit), step = n * long;   // long: 10^k in pixels
+  if (step < least) return {};
+  const first = BigInt(Math.floor(-far / step)), base = top / (den * BigInt(n)) + first, marks = [];
+  for (let i = 0n; i <= BigInt(Math.ceil(2 * far / step) + 1); i++) { const j = (base + i) * BigInt(n); marks.push({ j, distance: toNumber(j * den - top, view.p) / Number(bottom) * long }); }
+  return { step, marks };
+}
+function drawAxes() {   // on the map; in a tilted view see DRAWING ON THE LAND
+  if (aloft()) { drawOver(); return; }
+  const el = $('axes'), on = $('opt-axes').checked && !!view;
   el.hidden = !on;
   if (!on) return;
   if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
@@ -3049,12 +3101,11 @@ function drawAxes() {
     // the smallest step for which there is room for the numbers
     let k = Math.floor((log2Of(view.unit) + Math.log2(size)) * Math.log10(2)), n = 1, list = [];
     for (; ; n === 5 ? (n = 1, k++) : n = n === 1 ? 2 : 5) {
-      const ten = 10n ** BigInt(Math.abs(k)), [top, bottom] = k <= 0 ? [center * ten, 1n] : [center, ten], den = bottom << BigInt(view.p), long = ratio(fromExponential('1e' + k), view.unit), step = n * long;   // long: 10^k in pixels
-      if (step < 5 * size) continue;
+      const { step, marks: along } = marksAlong(center, k, n, far / 2, 5 * size);
+      if (!along) continue;
       list = [];
-      const first = BigInt(Math.floor(-far / 2 / step)), base = top / (den * BigInt(n)) + first;
-      for (let i = 0n; i <= BigInt(Math.ceil(far / step) + 1); i++) {
-        const j = (base + i) * BigInt(n), distance = toNumber(j * den - top, view.p) / Number(bottom) * long, p = onScreen(vertical ? cross[0] : distance, vertical ? -distance : cross[1]);
+      for (const { j, distance } of along) {
+        const p = onScreen(vertical ? cross[0] : distance, vertical ? -distance : cross[1]);
         const near = Math.hypot(p[0] - at[0], p[1] - at[1]), g = 6 * size;
         if (inside(p)) list.push({ j, p, near, free: near > g && inside([p[0] + g * ux, p[1] + g * uy]) && inside([p[0] - g * ux, p[1] - g * uy]) });   // free: is there room for a long number?
       }
@@ -3237,14 +3288,16 @@ function showStatus() {
 }
 
 /* ======================== MENUS AND KEYS ======================== */
-function closeMenus() { hideTip(); document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); }
+function closeMenus() { hideTip(); document.querySelectorAll('.menu.open:not(#calc-menu)').forEach(m => m.classList.remove('open')); }
 function placePanel(menu) {
   const panel = menu.querySelector('.menu-panel'), r = menu.querySelector('.menu-title').getBoundingClientRect();
   panel.style.top = r.bottom + 'px'; panel.style.maxHeight = innerHeight - r.bottom - 12 + 'px';   // (12: its padding)
   panel.style.left = Math.max(0, Math.min(r.left, innerWidth - panel.offsetWidth)) + 'px';
 }
 document.querySelectorAll('.menu-title').forEach(b => b.addEventListener('click', () => {
-  const menu = b.parentNode, open = menu.classList.contains('open');
+  const menu = b.parentNode;
+  if (menu.id === 'calc-menu') { toggleCalculator(); return; }   // (it stays open)
+  const open = menu.classList.contains('open');
   closeMenus();
   if (!open) { menu.classList.add('open'); placePanel(menu); }
 }));
@@ -3259,19 +3312,25 @@ function toggleFullScreen() {
   else document.documentElement.requestFullscreen().catch(e => say('Full screen: ' + e.message));
 }
 function toggleKeys() { $('keys-overlay').hidden = !$('keys-overlay').hidden; }
+/* A browser lets a page close itself only if a page opened it, or if the tab has shown nothing else before; otherwise nothing happens, and the status line says what to do. In the panel X means the whole tab */
+function closePage() {
+  if (JULIA && parent !== window) { host.closePage(); return; }
+  window.close();
+  setTimeout(() => say('The browser does not let the page close itself here: Ctrl+W closes the tab.'), 300);
+}
 const commands = { 'cmd-keys': toggleKeys, 'cmd-default': () => location.reload(), 'cmd-home': goHome, 'cmd-back': () => go(at - 1), 'cmd-forward': () => go(at + 1),
   'cmd-approach': approachOrStop, 'cmd-circle': () => circle(1), 'cmd-circle-back': () => circle(-1), 'cmd-full': toggleFullScreen, 'cmd-down': () => aim(-90, -$('opt-turn').value), 'cmd-load': chooseScene, 'cmd-png': () => save('picture'), 'cmd-json': () => save('scene'), 'cmd-log': () => save('log'),
   'cmd-video': toggleVideo, 'cmd-snap': () => save('picture', 'scene', 'log') };
 document.querySelectorAll('.example a, .example button').forEach(b => b.addEventListener('click', () => { closeMenus(); if (b.dataset.scene) showExample(b.dataset.scene); }));
 for (const id in commands) $(id).addEventListener('click', () => { closeMenus(); commands[id](); });
-const keys = { h: goHome, z: approachOrStop, c: commands['cmd-circle'], C: commands['cmd-circle-back'], k: toggleKeys, f: toggleFullScreen, d: commands['cmd-down'], a: () => $('opt-axes').click(), s: () => $('opt-scale').click(), p: commands['cmd-png'], r: toggleVideo, b: commands['cmd-snap'], '<': commands['cmd-back'], ',': commands['cmd-back'], '>': commands['cmd-forward'], '.': commands['cmd-forward'],
+const keys = { h: goHome, z: approachOrStop, c: commands['cmd-circle'], C: commands['cmd-circle-back'], k: toggleKeys, f: toggleFullScreen, d: commands['cmd-down'], a: () => $('opt-axes').click(), s: () => $('opt-scale').click(), p: commands['cmd-png'], r: toggleVideo, b: commands['cmd-snap'], n: () => moveTo(calc.at + 1), u: () => moveTo(calc.at - 1), o: wholeOrbit, x: closePage, '<': commands['cmd-back'], ',': commands['cmd-back'], '>': commands['cmd-forward'], '.': commands['cmd-forward'],
   ...Object.fromEntries(['j', 'w', 'l'].map(k => [k, () => { const main = JULIA ? host : window; if (main && main.juliaKey) main.juliaKey(k); }])) };
 document.addEventListener('keydown', e => {
   if (film) { if (film.preview && e.key === 'Escape') endFilm('drop'); return; }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === 'Escape') {
     if (byItself()) endGesture(true); else if (gesture && gesture.kind === 'rect') endGesture(false);
-    closeMenus(); $('keys-overlay').hidden = true;
+    stopOrbit(); closeMenus(); $('keys-overlay').hidden = true;
     return;
   }
   if (e.key === ' ' && !$('keys-overlay').hidden) { e.preventDefault(); toggleKeys(); return; }
@@ -3279,7 +3338,7 @@ document.addEventListener('keydown', e => {
   const flight = e.shiftKey && { ArrowLeft: 'left', ArrowRight: 'right' }[e.key] || e.key;
   if (/^(Arrow|Page|left|right)/.test(flight) && !e.target.closest('.menu')) { e.preventDefault(); held.add(flight); return; }
   const f = keys[e.key] || keys[e.key.toLowerCase()];
-  if (f && !e.repeat) { e.preventDefault(); closeMenus(); f(); }
+  if (f && (!e.repeat || /^[nu]$/i.test(e.key))) { e.preventDefault(); closeMenus(); f(); }
 });
 
 document.addEventListener('keyup', e => { held.delete(e.key); if (e.key === 'ArrowLeft' || e.key === 'Shift') held.delete('left'); if (e.key === 'ArrowRight' || e.key === 'Shift') held.delete('right'); });
@@ -3293,7 +3352,7 @@ function showValues() {
 }
 function showCamera() {   // what concerns only how the land is looked at, not its colors
   ['tilt', 'turn'].forEach(x => { $('val-' + x).textContent = Math.round($('opt-' + x).value) + '\u00b0'; });
-  $('axes-row').hidden = !$('opt-axes').checked; $('cmd-circle').disabled = $('cmd-circle-back').disabled = !(+$('opt-tilt').value > 0); $('circle-row').hidden = $('cmd-circle').disabled; $('opt-circle-slider').value = secondsPerRound();
+  $('axes-row').hidden = !$('opt-axes').checked; $('calc-axes').classList.toggle('on', $('opt-axes').checked); $('calc-scale').classList.toggle('on', $('opt-scale').checked); $('cmd-circle').disabled = $('cmd-circle-back').disabled = !(+$('opt-tilt').value > 0); $('circle-row').hidden = $('cmd-circle').disabled; $('opt-circle-slider').value = secondsPerRound();
   $('video-descent').checked = $('opt-descent').checked; showKinds();   // (the same setting in the form for a video)
   $('val-cut').textContent = cut() === Infinity ? 'no cut' : $('opt-cut').value + ' %'; dirty = true; camera.aroundEye = false;
 }
@@ -3326,6 +3385,7 @@ function setFunction(p, c) {
   const other = p !== power;
   power = p; fn = { power: p, c };
   whole.view = vicinity.view = null; forgetPast(); trail.length = 0; if (other) showRows();
+  if (calc.orbits.length) renewOrbits();
   if (view) { const now = views[at] === view; setView(view.home ? homeView() : { ...view }); if (now) views[at] = view; }
 }
 $('opt-power').addEventListener('change', () => setPower(+$('opt-power').value));
@@ -3389,7 +3449,12 @@ function showJulia(how) {
     if (!panel.style.width) { const w = stage.clientWidth, h = stage.clientHeight; placeJulia(0.6 * w, 0.5 * h, 0.4 * w - 12, 0.5 * h - 12); }
     panel.append(Object.assign(document.createElement('iframe'), { src: location.pathname + '?julia', allow: 'fullscreen' }));
   }
-  julia.shown = how; $('opt-julia').value = how; showPointRows(); log('Julia set: ' + how);
+  julia.shown = how; showChoice(); showPointRows(); log('Julia set: ' + how);
+}
+/* A menu says nothing when the entry is chosen that it shows already. So while there is a window it shows another one with the same text, which is not in the list */
+function showChoice() { $('opt-julia').value = julia.shown === 'window' ? 'present' : julia.shown; }
+function chooseJulia(how) {
+  if (how === 'window' && julia.popup && !julia.popup.closed) { showChoice(); closeMenus(); julia.popup.focus(); } else showJulia(how);
 }
 /* The panel stays inside the field, and large enough for its menus */
 const stage = $('stage');
@@ -3425,6 +3490,8 @@ window.juliaReady = functions => {
   julia.kept = null;
 };
 window.juliaChose = (p, c) => { if (julia.kept) return; setPower(p); fixJulia(c); };
+/* An orbit has been begun in the Julia window: it belongs to the present c, which therefore stays */
+window.juliaHold = () => { if (julia.follows) { log('c is fixed'); julia.follows = false; showPoint(); } };
 window.juliaKey = key => {
   if (key === 'w') showJulia(julia.shown === 'window' ? 'panel' : 'window');
   else if (julia.shown === 'off') { showJulia('panel'); if (key === 'l') link('same'); }
@@ -3434,7 +3501,7 @@ window.juliaKey = key => {
 /* In every frame of the main page */
 function juliaStep() {
   if (julia.shown === 'off') { $('marker').hidden = true; return; }
-  if (julia.popup && julia.popup.closed) { julia.popup = null; showJulia('panel'); }
+  if (julia.popup && julia.popup.closed) { julia.popup = null; showJulia('off'); return; }   // (by its own x)
   const g = gesture, e = julia.cursor;
   if (julia.follows && e && !swing && (!g || !g.target && (g.kind === 'zoom' || g.kind === 'wait'))) {
     if (g && g.anchor && !aloft()) near(g.anchor);   // (while we zoom, that is the point which stays)
@@ -3559,7 +3626,7 @@ function kindOf(re, im) {
 }
 if (!JULIA) {
   showPointRows();
-  $('opt-julia').addEventListener('input', () => showJulia($('opt-julia').value));
+  $('opt-julia').addEventListener('input', () => chooseJulia($('opt-julia').value));
   $('opt-link').addEventListener('input', () => link($('opt-link').value));
   $('opt-follow').addEventListener('input', () => follow($('opt-follow').value === 'follow'));
   $('julia-out').addEventListener('click', () => showJulia('window')); $('julia-close').addEventListener('click', () => showJulia('off'));
@@ -3570,6 +3637,656 @@ if (!JULIA) {
   }));
   new ResizeObserver(() => { if (!$('julia').hidden) placeJulia(...box()); }).observe(stage);
   window.addEventListener('pagehide', () => { if (julia.popup) julia.popup.close(); });
+}
+
+/* ======================== CALCULATOR ========================
+   Shows single orbits: y_0 = 0, y_(n+1) = y_n^p + c in the main window, where a click chooses c; in a Julia window c is the same for all, and a click chooses y_0. The orbits lie in the plane of z,
+   and are drawn over the picture, at the same coordinates.
+   The panel shows y_i and y_(i+1) of the current orbit, the one begun last, for i = calc.at. */
+/* ---- the orbit ----
+   A number of an orbit is { x, y, e }, standing for (x + iy) 2^e with BigInts: so its size has no limit. As long as c matters, that is, unless y is larger than 2^P, all numbers have P binary places, e = -P.
+   To know that all six digits shown are right, the orbit is computed twice at the same time, with P places and with 64 more. As soon as the two differ in a digit that is shown, or by a part of a pixel of the
+   scene where the orbit was started, P is doubled and everything is computed again.
+   For a p that is not whole the numbers are doubles; then an estimate of the error says from where on the digits are not certain. Far outside they are kept as { r, a }: the logarithm of the size, and the angle. */
+const SHOWN = 5e-7;   // the relative error that six digits allow
+const magnitude = b => b < 0n ? -b : b, most = (a, b) => { a = magnitude(a); b = magnitude(b); return a > b ? a : b; };
+const moved = (b, s) => s >= 0n ? b << s : b >> -s;
+const placed = ({ x, y, d }, P) => [x, y].map(b => (b << BigInt(P)) / d);   // the point (x + iy) / d with P places
+function short(x, y, e) {   // as doubles; what is too large for them keeps its direction only
+  const n = most(x, y);
+  if (!n) return [0, 0];
+  const cut = Math.max(0, bitsOf(n) - 64), k = Number(e) + cut, s = BigInt(cut);
+  return [x, y].map(b => k < -1000 ? Number(b >> s) * 2 ** -500 * 2 ** Math.max(-1000, k + 500) : Number(b >> s) * 2 ** Math.min(k, 236));
+}
+class Orbit {
+  /* start: the first number, c: what is added, both { x, y, d }; places: those of the scene; goal: the last n that is wanted */
+  constructor(start, c, p, places, goal) {
+    Object.assign(this, { start, c, p, places, goal, whole: Number.isInteger(p), P: Math.max(128, places + 64), terms: [], X: [], Y: [], uncertain: Infinity, restarts: 0 });
+    const [re, im] = short(...placed(c, 1000), -1000n);
+    this.re = re; this.im = im; this.radius = Math.max(2 ** (1 / (p - 1)), Math.hypot(re, im));   // beyond it, and if |y| >= |c|, |y| grows without end
+    this.begin();
+  }
+  begin() {
+    this.n = -1; this.escaped = this.cycle = null; this.mark = 0; this.growth = 0; this.error = 0; this.ended = false;
+    this.runs = this.whole ? [this.P, this.P + 64].map(P => ({ P, e: BigInt(-P), z: null, c: placed(this.c, P) })) : null;
+  }
+  power(x, y) {   // of whole numbers
+    if (this.p === 2) return [x * x - y * y, 2n * x * y];
+    let a = 1n, b = 0n;
+    for (let k = this.p; k; k >>= 1) { if (k & 1) [a, b] = [a * x - b * y, a * y + b * x]; if (k > 1) [x, y] = [x * x - y * y, 2n * x * y]; }
+    return [a, b];
+  }
+  step(run) {
+    if (!run.z) { const [x, y] = placed(this.start, run.P); run.z = { x, y, e: run.e }; return; }
+    const { z, P } = run, far = z.e !== run.e || Math.max(Math.abs(this.X[this.n]), Math.abs(this.Y[this.n])) >= 2;
+    let [x, y] = this.power(z.x, z.y);
+    const e = BigInt(this.p) * z.e, size = far ? bitsOf(most(x, y) || 1n) : 0;
+    if (far && BigInt(size) + e > BigInt(P)) { const cut = BigInt(Math.max(0, size - P)); run.z = { x: x >> cut, y: y >> cut, e: e + cut }; }
+    else run.z = { x: moved(x, e - run.e) + run.c[0], y: moved(y, e - run.e) + run.c[1], e: run.e };
+  }
+  /* Do both agree in what is shown? A part that is nothing but rounding errors is 0 */
+  agree() {
+    const [a, b] = this.runs.map(r => r.z), e = a.e < b.e ? a.e : b.e, up = z => [z.x, z.y].map(v => v << (z.e - e)), A = up(a), B = up(b), size = most(...B), within = b.e === this.runs[1].e;
+    const finest = within ? moved(1n, -e - BigInt(this.places - 56)) : null, z = { ...b };
+    for (let i = 0; i < 2; i++) {
+      const d = magnitude(A[i] - B[i]);
+      if (within && !this.escaped && d > finest) return null;
+      if (d * 2000000n <= magnitude(B[i])) continue;
+      if (magnitude(B[i]) << BigInt(this.P / 2) > size) return null;
+      z[i ? 'y' : 'x'] = 0n;
+    }
+    return z;
+  }
+  inDoubles() {
+    const p = this.p, i = this.n, z = this.now;
+    if (i < 0) { [this.re0, this.im0] = short(...placed(this.start, 1000), -1000n); this.error = 2 ** -53 * Math.hypot(this.re0, this.im0); return this.now = { x: this.re0, y: this.im0 }; }
+    if (z.r === undefined) {
+      const r = Math.hypot(z.x, z.y), l = p * Math.log2(r), a = p * Math.atan2(z.y || 0, z.x);
+      if (l < 500) {
+        const s = r ** p, x = s * Math.cos(a) + this.re, y = s * Math.sin(a) + this.im;
+        this.error = z.x < 0 && Math.abs(z.y) <= this.error && z.y ? Infinity : p * r ** (p - 1) * this.error + 2 ** -52 * (p * s + Math.hypot(this.re, this.im));
+        return this.now = { x, y };
+      }
+      this.error = p * this.error / r + 2 ** -52 * l; return this.now = { r: l, a: Math.atan2(Math.sin(a), Math.cos(a)) };
+    }
+    const r = p * z.r, a = p * z.a;
+    this.error = p * this.error + 2 ** -52 * r;   // (relative from here on)
+    return this.now = { r, a: Math.atan2(Math.sin(a), Math.cos(a)) };
+  }
+  next() {   // computes y_(n+1); false if it has to begin again
+    let z;
+    if (this.whole) {
+      this.runs.forEach(r => this.step(r));
+      z = this.agree();
+      if (!z) { this.P *= 2; this.restarts++; this.begin(); return false; }
+    } else {
+      const w = this.inDoubles(), polar = w.r !== undefined;
+      if (polar && !(w.r < 2 ** 900)) { this.ended = true; return true; }
+      const k = polar ? Math.floor(w.r) : 0, s = polar ? 2 ** (w.r - k) : 1, [x, y] = polar ? [s * Math.cos(w.a), s * Math.sin(w.a)] : [w.x, w.y];
+      z = { x: toFixedPoint(x, 128), y: toFixedPoint(y, 128), e: BigInt(k) - 128n };
+      if (this.error > SHOWN * (polar ? 1 : Math.hypot(x, y))) this.uncertain = Math.min(this.uncertain, this.n + 1);
+    }
+    const n = ++this.n, [X, Y] = short(z.x, z.y, z.e);
+    this.terms[n] = z; this.X[n] = X; this.Y[n] = Y;
+    if (!this.escaped) this.watch(n, z, X, Y);
+    return true;
+  }
+  /* Has it left the circle, or has it come to a cycle? Then the orbit is complete. An attracting cycle has been reached when what is left of the way to it is less than the digits shown.
+     That alone would not do: an orbit that passes very close to 0 seems to contract, and may leave later on. So the two last periods must agree in all their numbers, relative to the size of each */
+  repeats(n, period, last = period) {   // do the numbers y_(n - last + 1), ..., y_n agree with those one period before?
+    if (n - last - period < -1) return false;
+    for (let k = n; k > n - last; k--) {
+      const a = this.terms[k], b = this.terms[k - period], [dx, dy] = short(a.x - b.x, a.y - b.y, a.e), [x, y] = short(a.x, a.y, a.e);
+      if (Math.hypot(dx, dy) > SHOWN * Math.hypot(x, y)) return false;
+    }
+    return true;
+  }
+  watch(n, z, X, Y) {
+    const r = Math.hypot(X, Y), near = Math.abs(r - this.radius) < 1e-12 && this.p === 2 && this.radius === 2;
+    if (near ? z.x * z.x + z.y * z.y > 4n << BigInt(-2n * z.e) : r > this.radius) { this.escaped = n; this.cycle = null; return; }
+    if (this.cycle) return;
+    if (n) {
+      this.growth += Math.log2(this.p) + (this.p - 1) * Math.log2(Math.hypot(this.X[n - 1], this.Y[n - 1]));
+      const m = this.mark;
+      if (Math.hypot(X - this.X[m], Y - this.Y[m]) <= 1e-5 * r) {
+        const o = this.terms[m], [dx, dy] = short(z.x - o.x, z.y - o.y, z.e), d = Math.hypot(dx, dy), exact = z.x === o.x && z.y === o.y;
+        if (exact || this.growth < 0 && d <= SHOWN * r * (1 - 2 ** this.growth) && this.repeats(n, n - m)) {
+          let period = n - m;
+          if (!exact) for (let q = 1; q < period; q++) if (period % q === 0 && this.repeats(n, q, period)) period = q;
+          this.cycle = { n, period, attracts: this.growth < 0 }; return;
+        }
+      }
+    }
+    if ((n & (n - 1)) === 0) { this.mark = n; this.growth = 0; }
+  }
+  get complete() { return this.escaped !== null || !!this.cycle || this.ended; }
+  /* Goes on for at most so many milliseconds; true if there is something new */
+  advance(ms) {
+    const end = performance.now() + ms, before = this.terms.length;
+    while (!this.ended && (this.n < this.terms.length - 1 || this.n < this.goal && !(this.goal === Infinity && this.complete))) { this.next(); if (performance.now() > end) break; }
+    return this.terms.length > before;
+  }
+  get busy() { return !this.ended && (this.n < this.terms.length - 1 || this.n < this.goal && !(this.goal === Infinity && this.complete)); }
+}
+/* ---- numbers as text: six digits, and the exponent, however long it is ---- */
+let tenth = null;   // log10(2), with B places
+function logOfTwo(B) {
+  if (tenth && tenth.B >= B) return tenth;
+  const p = BigInt(B + 32), atanh = k => { let sum = 0n; for (let t = (1n << p) / k, i = 1n; t; t /= k * k, i += 2n) sum += t / i; return sum; }, ln2 = 2n * atanh(3n), ln10 = 3n * ln2 + 2n * atanh(9n);
+  return tenth = { B, L: (ln2 << BigInt(B)) / ln10 };
+}
+function sixDigits(b, e) {
+  if (!b) return '0.00000e+0';
+  const n = magnitude(b), bits = bitsOf(n), cut = BigInt(Math.max(0, bits - 60)), m = Number(n >> cut), k = Math.floor(Math.log2(m)), E = e + cut + BigInt(k), sign = b < 0n ? '\u2212' : '';
+  if (magnitude(E) < 1000n) return sign + exponential(scaled(m / 2 ** k, Number(E)), 5).replace('-', '\u2212');
+  const { B, L } = logOfTwo(bitsOf(magnitude(E)) + 64), t = E * L + toFixedPoint(Math.log10(m / 2 ** k), B);
+  let whole = t >> BigInt(B), text = (10 ** (Number(t - (whole << BigInt(B)) >> BigInt(B - 60)) / 2 ** 60)).toFixed(5);
+  if (text === '10.00000') { text = '1.00000'; whole++; }
+  return sign + text + 'e' + (whole < 0n ? '\u2212' : '+') + magnitude(whole);
+}
+const complexDigits = ({ x, y, e }) => { const b = sixDigits(y, e); return `${sixDigits(x, e)} ${b[0] === '\u2212' ? '\u2212' : '+'} ${b.replace(/^\u2212/, '')}i`; };
+/* A point that is typed: "-1 + 0.5i", "i", "1e-3 - 2.5e-2i" or "-1, 0.5" */
+function parsePoint(text) {
+  const N = '(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?', t = text.replace(/\u2212/g, '-').replace(/\s+/g, '').toLowerCase(), is = s => new RegExp(`^${s}$`).exec(t);
+  let m, re = '0', im = '0';
+  if ((m = is(`([-+]?${N})`))) re = m[1]; else if ((m = is(`([-+]?)(${N})?i`))) im = m[1] + (m[2] || 1);
+  else if ((m = is(`([-+]?${N})([-+])(${N})?i`))) { re = m[1]; im = m[2] + (m[3] || 1); } else if ((m = is(`([-+]?${N}),([-+]?${N})`))) [, re, im] = m; else return null;
+  const parts = [re, im].map(s => { const [, sign, a, b = '', k = 0] = /^([-+]?)(\d*)\.?(\d*)(?:e([-+]?\d+))?$/.exec(s); return { n: BigInt((sign === '-' ? '-' : '') + (a + b || '0')), k: k - b.length }; });
+  if (parts.some(q => Math.abs(q.k) > 1e4)) return null;   // (nobody types a number of ten thousand digits)
+  const places = Math.max(0, ...parts.map(q => -q.k));
+  return { x: parts[0].n * 10n ** BigInt(parts[0].k + places), y: parts[1].n * 10n ** BigInt(parts[1].k + places), d: 10n ** BigInt(places) };
+}
+/* ---- the orbits that are drawn ---- */
+const calc = { open: false, orbits: [], at: 0, line: true, arrows: false, hover: true, color: 'auto', circle: false, place: null, playing: null, cost: 0, drawnAt: 0, news: false, background: '', cursor: null, shows: 0 };   // playing: the part of the time until the next term that is over; cost: how many milliseconds the last drawing took; place: { name, view }, the scene chosen with Local or Global, as long as it is on the screen; cursor: the last movement of the mouse that the second field has shown; shows: how often the fields have been filled with the terms
+const current = () => calc.orbits[calc.orbits.length - 1] || null;
+/* The colors for orbits. A new orbit gets the one that differs most from all colors that count: those of the picture, of the set and of the axes, and those of the orbits before. When all have been used, they come around again.
+   The numbers are written in it on the color of the set, so it must be legible there: the contrast that is usually asked for is 4.5 */
+const BRIGHT = Object.entries({ Yellow: '#ffff00', Orange: '#ffa500', Red: '#ff2020', Magenta: '#ff00ff', Green: '#00ff00', Cyan: '#00ffff', Pink: '#ffb6c1', White: '#ffffff', Violet: '#b080ff', 'Spring green': '#00ff90', Salmon: '#fa8072',
+  Khaki: '#e0d880', Tomato: '#ff6347', Orchid: '#da70d6', Turquoise: '#40e0d0', Chartreuse: '#a0ff00', 'Sky blue': '#80c8ff', Lavender: '#dcd0ff', Rose: '#ff4090', Tan: '#d2b48c', Mint: '#a8ffc8', Amber: '#ffc800' }).map(([name, value]) => ({ name, value }));
+const parts = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16));
+function perceived(rgb) {   // Oklab: distances there are about as large as the differences that one sees
+  const [r, g, b] = rgb.map(x => (x / 255) ** 2.2), l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0515 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.6300 * b);
+  return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.9780 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+}
+const pictureColors = () => ({ continuous: () => PALETTES[$('opt-palette').selectedIndex][1].map(parts), mixed: () => [chosen.far, chosen.close], plain: () => [chosen.plain] })[$('opt-coloring').value]();
+const distinct = (list, from) => { const others = from.map(perceived), away = c => Math.min(...others.map(o => Math.hypot(...perceived(parts(c.value)).map((x, i) => x - o[i])))); return list.reduce((a, b) => away(b) > away(a) ? b : a); };
+const light = rgb => rgb.reduce((sum, x, i) => sum + [0.2126, 0.7152, 0.0722][i] * (x / 255) ** 2.2, 0.05), contrast = (a, b) => { const q = light(a) / light(b); return Math.max(q, 1 / q); };
+function nextColor() {
+  const legible = BRIGHT.filter(c => contrast(parts(c.value), chosen.set) >= 4.5), from = legible.length ? legible : BRIGHT, uses = c => calc.orbits.filter(o => o.color === c).length, least = Math.min(...from.map(uses));
+  return distinct(from.filter(c => uses(c) === least), [chosen.set, parts(AXIS_COLORS[$('opt-axes-color').value]), ...pictureColors(), ...calc.orbits.map(o => parts(o.color.value))]);
+}
+const colorFor = o => calc.color === 'auto' ? o.color.value : calc.color;
+const asFraction = ({ x, y, p }) => ({ x, y, d: 1n << BigInt(p) }), ORIGIN = { x: 0n, y: 0n, d: 1n };
+/* what: the point that was clicked or typed. goal: how far to compute at once */
+function beginOrbit(what, more = {}) {
+  const o = { what, color: nextColor(), scene: { view, tilt: +$('opt-tilt').value, turn: +$('opt-turn').value, low: Math.floor(aloft() ? camera.low : front ? front.low : 0) || 0 }, ...more };   // low: the smallest number of iterations in the picture
+  o.run = runOf(o, DRAWN);   // (only the point itself is drawn; the next step waits for the user)
+  if (JULIA && host && host.juliaHold) host.juliaHold();
+  calc.orbits.push(o); calc.at = 0; calc.playing = null;
+  o.run.advance(100); showOrbits();
+  log(`Orbit of ${complexDigits(o.run.terms[JULIA ? 0 : 1] || o.run.terms[0])}`);
+}
+const runOf = (o, goal) => new Orbit(JULIA ? o.what : ORIGIN, JULIA ? asFraction(fn.c) : o.what, power, o.scene.view.p, goal);
+/* The function has changed: the same starting points, with as many steps as before */
+function renewOrbits() {
+  for (const o of calc.orbits) { const { goal, n } = o.run; o.run = runOf(o, goal === Infinity ? goal : Math.max(DRAWN, n)); o.run.advance(2); }
+  calc.playing = null; showOrbits();
+}
+function moveTo(i) {   // so that the fields show y_i and y_(i + 1)
+  const o = current();
+  if (!o) { say(JULIA ? 'Click on a point first: it is the beginning of an orbit.' : 'Click on a point c first.'); return; }
+  if (i < 0) return;
+  if (o.run.terms.length < 2) i = 0;   // (after a click in a Julia window the second field is still empty)
+  if (o.run.goal !== Infinity || o.run.complete) o.run.goal = Math.max(o.run.terms.length - 1, i + 1);
+  o.run.advance(20);
+  if (i + 1 >= o.run.terms.length) return;   // (the next key will find it)
+  calc.at = i; showOrbits();
+}
+function wholeOrbit() {
+  const o = current();
+  if (!o) { moveTo(0); return; }
+  calc.playing = null; o.run.goal = Infinity; o.fresh = { grid: null, last: Math.max(o.run.n, o.scene.low), from: 0 }; showOrbits();
+}
+function stopOrbit() {   // true if something was going on
+  const o = current(), going = calc.playing !== null || !!o && o.run.busy && o.run.goal === Infinity;
+  calc.playing = null;
+  if (going) { if (o.run.goal === Infinity) { o.run.goal = o.run.terms.length - 1; calc.at = Math.max(0, o.run.terms.length - 2); } showOrbits(); }
+  return going;
+}
+function playOrbit() {
+  if (calc.playing !== null) { calc.playing = null; showOrbits(); return; }
+  const o = current();
+  if (!o) { moveTo(0); return; }
+  if (o.run.complete && calc.at + 2 >= o.run.terms.length) calc.at = 0;   // (from the beginning, if it is at the end)
+  calc.playing = 0; showOrbits();
+}
+function clearCalculator() {
+  Object.assign(calc, { orbits: [], at: 0, line: true, arrows: false, hover: true, color: 'auto', circle: false, place: null, playing: null }); showOrbits();
+}
+/* An orbit that neither leaves nor settles, near the boundary, would go on for ever. When more than half of its steps, and more of them than the picture is wide, have brought no point to a new pixel of the whole set's picture,
+   it is stopped, but not before twice the smallest number of iterations in the scene where it began; the button goes on with it */
+function nothingNew(o) {
+  const { run, fresh } = o, h = homeView(), cx = toNumber(h.x, h.p), cy = toNumber(h.y, h.p), unit = ordinary(h.unit);
+  fresh.grid = fresh.grid || new Uint8Array(W * H);
+  for (let n = fresh.from; n <= run.n; n++) {
+    const x = Math.floor((run.X[n] - cx) / unit + W / 2), y = Math.floor((cy - run.Y[n]) / unit + H / 2), k = y * W + x;
+    if (x >= 0 && x < W && y >= 0 && y < H && !fresh.grid[k]) { fresh.grid[k] = 1; fresh.last = Math.max(fresh.last, n); }
+  }
+  fresh.from = run.n + 1;
+  return run.n - fresh.last > Math.max(W, run.n / 2);
+}
+/* In every frame: goes on with the orbits that are not complete, and plays */
+function calculate(seconds) {
+  hover();
+  let news = calc.news; const background = String(chosen.set);
+  if (calc.background !== background) { calc.background = background; news = true; }
+  for (const o of calc.orbits) if (o.run.busy) {
+    news = o.run.advance(8) || news;
+    if (o !== current() || o.run.goal !== Infinity) continue;
+    if (!o.run.busy || o.run.n === o.run.terms.length - 1 && nothingNew(o)) { if (o.run.busy) { o.stuck = o.run.n; o.run.goal = o.run.n; } calc.at = Math.max(0, o.run.terms.length - 2); news = true; }
+  }
+  if (calc.place && calc.place.view !== view) showPlace();
+  if (calc.playing !== null) {
+    calc.playing += seconds * Math.min(60, Math.max(0.01, +$('calc-rate').value || 0));
+    if (calc.playing >= 1) {
+      calc.playing %= 1;
+      const { run } = current(), end = run.complete && calc.at + 2 >= run.terms.length;
+      if (end) { calc.playing = null; news = true; } else moveTo(calc.at + 1);
+    }
+  }
+  // while a long orbit is computed, drawing it gets a tenth of the time
+  calc.news = news && calc.orbits.some(o => o.run.busy) && performance.now() - calc.drawnAt < 10 * calc.cost;
+  if (news && !calc.news) showOrbits();
+}
+const slow = () => calc.cost > Math.max(8, frameTime);   // then the orbits are not drawn while the view moves
+/* A line or a cross that would cover another one is left out: an orbit that approaches a cycle would be drawn thousands of times. The key: positions on the screen, in pixels */
+function newKeys() { const seen = new Set(), k = x => Math.round(x) & 8191; return (a, b, c = 0, d = 0) => { const q = ((k(a) * 8192 + k(b)) * 8192 + k(c)) * 8192 + k(d); if (seen.has(q)) return false; seen.add(q); return true; }; }
+/* The scenes: where the current orbit was begun; the whole set; and all of the circle, seen from straight above */
+function goLocal() {
+  const o = current();
+  if (!o) { moveTo(0); return; }
+  calc.circle = false; showScene('local', refit(o.scene.view), o.scene);
+}
+function goGlobal() { calc.circle = false; showScene('global', homeView()); }
+function goVicinity() {
+  const o = current(), h = 1.1 * 2 * (o ? o.run.radius : bound(power)) / Math.min(W, H);
+  calc.circle = true; showScene('vicinity', makeView(0n, 0n, 64, scaled(h)), { tilt: 0, turn: +$('opt-turn').value });
+}
+function showScene(name, v, angles) {
+  if (gesture) endGesture(byItself());
+  if (angles) { setTilt(angles.tilt); setTurn(angles.turn); camera.tilt = angles.tilt; }
+  setView(v); remember(); calc.place = { name, view }; showOrbits();
+}
+/* The button of the scene that has been chosen is lit; for Vicinity as long as the circle is shown. In a field of another size it is still the same scene */
+function showPlace() {
+  const p = calc.place;
+  if (p && p.view !== view) { if (p.view.W !== view.W || p.view.H !== view.H || sameRectangle(p.view, view)) p.view = view; else calc.place = null; }
+  for (const name of ['local', 'global']) $('calc-' + name).classList.toggle('on', !!calc.place && calc.place.name === name);
+  $('calc-vicinity').classList.toggle('on', calc.circle);
+}
+/* ---- the panel ---- */
+function toggleCalculator() {
+  const menu = $('calc-menu'); closeMenus();
+  calc.open = !calc.open; menu.classList.toggle('open', calc.open);
+  if (calc.open) { placePanel(menu); showOrbits(); }
+}
+const verdict = o => {
+  const { run } = o, name = JULIA ? 'y\u2080' : 'c', set = JULIA ? 'the filled Julia set' : 'the set', steps = n => n.toLocaleString('en-US'), n = run.terms.length - 1;
+  let s;
+  if (run.escaped !== null) s = `Leaves the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(run.escaped)} and goes to infinity: ${name} is outside ${set}.`;
+  else if (run.cycle) { const { period: q, attracts } = run.cycle, what = q === 1 ? 'a fixed point' : `a cycle of length ${steps(q)}`; s = attracts ? `Approaches ${what}: ${name} is inside ${set}.` : `Lands exactly on ${what} that repels: ${name} is on the boundary of ${set}.`; }
+  else if (run.busy && run.goal === Infinity) s = `${steps(n)} steps so far \u2026 Esc stops.`;
+  else if (o.stuck === n) s = `Still undecided after ${steps(n)} steps, and no longer reaching new pixels. \u201corbit\u201d goes on.`;
+  else s = `Still inside the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(n)}.`;
+  if (run.uncertain <= calc.at + 1) s += ` From n = ${steps(run.uncertain)} on, double precision does not give all six digits.`;
+  return s;
+};
+/* The point under the cursor in the second field, in the color for numbers that belong to no orbit. It comes only when the mouse or the view moves, so that after a step one sees the term */
+const neutral = () => perceived(chosen.set)[0] > 0.7 ? '#000' : '#fff';
+function hover() {
+  const e = calc.open && calc.hover && !film ? julia.cursor : null;
+  if (!e) { if (calc.cursor) { calc.cursor = null; showOrbits(); } return; }
+  if (e === calc.cursor && !gesture && !camera.moving) return;
+  calc.cursor = e;
+  const { shows } = calc, el = $('calc-b'), show = (a, b) => {
+    if (calc.cursor !== e || calc.shows !== shows || document.activeElement === el) return;   // (on the land the answer comes a little later)
+    const { x, y, p } = pointFrom(a, b);
+    el.style.color = neutral(); el.value = complexDigits({ x, y, e: BigInt(-p) });
+  };
+  if (aloft()) { const r = field.getBoundingClientRect(); pick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, (x, y) => show(x - W / 2, y - H / 2)); return; }
+  const at = placeAt(e, 0);
+  if (at) show(...at);
+}
+function showOrbits() {
+  calc.shows++;
+  const o = current(), t = o && o.run.terms, color = o ? colorFor(o) : neutral(), color2 = $('calc-color');
+  $('calc-n').textContent = o ? calc.at.toLocaleString('en-US') : '';
+  ['calc-a', 'calc-b'].forEach((id, i) => {
+    const el = $(id), z = o && t[calc.at + i];
+    Object.assign(el.style, { background: `rgb(${chosen.set})`, color });
+    if (document.activeElement !== el) el.value = z ? complexDigits(z) : '';
+  });
+  $('calc-back').disabled = !o || !calc.at; $('calc-ahead').disabled = $('calc-orbit').disabled = $('calc-play').disabled = $('calc-local').disabled = !o;
+  $('calc-play').textContent = calc.playing === null ? 'play' : 'pause';
+  $('calc-line').classList.toggle('off', !calc.line); $('calc-arrows').classList.toggle('off', !calc.arrows); $('calc-arrows').disabled = !calc.line; $('calc-hover').classList.toggle('on', calc.hover); showPlace();
+  const list = [...new Set(calc.orbits.map(q => q.color))], key = list.map(c => c.name).join();
+  if (color2.dataset.key !== key) {
+    color2.replaceChildren(new Option('Auto', 'auto'), ...list.map(c => { const q = new Option(c.name, c.value); Object.assign(q.style, { background: '#102040', color: c.value }); return q; })); color2.dataset.key = key;
+  }
+  color2.value = calc.color;
+  $('calc-verdict').textContent = o ? verdict(o) : JULIA ? 'Click on a point y\u2080 of the picture, or type it into a field.' : 'Click on a point c of the picture, or type it into a field.';
+  over.stale = true; if (!aloft()) drawOrbits();
+}
+/* ---- drawing ----
+   A point can be farther away than any number of pixels that a double can hold, and in a deep view the points near its center need all their digits. So: ordinary numbers as long as they are good for a part of a pixel,
+   the exact ones for points near by, and for points far away only the direction counts (their distance is limited to 2^30 pixels) */
+const HUGE = 2 ** 30;
+const DRAWN = JULIA ? 0 : 1;   // the first term that is drawn: in the main window all orbits begin at 0, and lines from there would only clutter the picture
+function plotter() {
+  const { x, y, p, unit } = view, cx = toNumber(x, p), cy = toNumber(y, p), h = log2Of(unit), enlarged = h > -40 ? 1 / ordinary(unit) : 2 ** Math.min(300, -h);
+  const spot = (r, i) => {
+    const X = r.X[i] - cx, Y = cy - r.Y[i], z = r.terms[i];
+    if (h > -40 || Math.hypot(X, Y) > 2 ** -30 || -z.e < 0n) return [X * enlarged, Y * enlarged];
+    const P = Math.max(p, Number(-z.e)), up = (b, q) => b << BigInt(P - q), a = up(z.x, Number(-z.e)) - up(x, p), b = up(y, p) - up(z.y, Number(-z.e));
+    if (!a && !b) return [0, 0];
+    const cut = Math.max(0, bitsOf(most(a, b)) - 64), k = Math.min(300, cut - P - unit.e);
+    return [a, b].map(v => Number(v >> BigInt(cut)) * 2 ** k / unit.m);
+  };
+  /* The part of the segment from term i to term i + 1 that lies within R pixels to the right, left, above and below, or null */
+  const piece = (r, i, R) => {
+    const a = spot(r, i), b = spot(r, i + 1), A = Math.hypot(...a), B = Math.hypot(...b);
+    if (A < HUGE || B < HUGE) return clipped(A < HUGE ? a : a.map(v => v / A * HUGE), B < HUGE ? b : b.map(v => v / B * HUGE), R);
+    const [ax, ay, bx, by] = [r.X[i] - cx, cy - r.Y[i], r.X[i + 1] - cx, cy - r.Y[i + 1]], dx = bx - ax, dy = by - ay, long = Math.hypot(dx, dy);
+    if (!long || Math.abs(ax * by - ay * bx) / long > 2 * R * ordinary(unit) + 2 ** -50 * (Math.hypot(ax, ay) + Math.hypot(bx, by))) return null;
+    let t = -(ax * dx + ay * dy) / long ** 2;
+    if (!(t > 0 && t < 1)) return null;
+    let f;   // the point of the segment that is nearest to the center, in pixels
+    if (h > -40) f = [(ax + t * dx) * enlarged, (ay + t * dy) * enlarged];
+    else {
+      const [u, v] = [r.terms[i], r.terms[i + 1]];
+      if (u.e !== v.e || u.e > 0n) return null;
+      const P = Math.max(p, Number(-u.e)), up = (q, k) => q << BigInt(P - k), k = Number(-u.e), X = up(u.x, k) - up(x, p), Y = up(y, p) - up(u.y, k), D = up(v.x - u.x, k), E = up(u.y - v.y, k), n = -(X * D + Y * E), d = D * D + E * E;
+      f = [X + D * n / d, Y + E * n / d].map(q => toNumber(q, P + unit.e) / unit.m);
+    }
+    return f.every(Number.isFinite) ? clipped([f[0] - dx / long * HUGE, f[1] - dy / long * HUGE], [f[0] + dx / long * HUGE, f[1] + dy / long * HUGE], R) : null;
+  };
+  return { spot, piece, center: [-cx * enlarged, cy * enlarged] };
+}
+function clipped(a, b, R, S = R) {   // the part of the line from a to b within R to the right and left, and S above and below (Liang and Barsky)
+  const d = [b[0] - a[0], b[1] - a[1]]; let from = 0, to = 1;
+  for (const i of [0, 1]) for (const s of [-1, 1]) {
+    const q = (i ? S : R) - s * a[i], v = s * d[i];
+    if (!v) { if (q < 0) return null; } else if (v > 0) to = Math.min(to, q / v); else from = Math.max(from, q / v);
+  }
+  return from <= to ? [a[0] + from * d[0], a[1] + from * d[1], a[0] + to * d[0], a[1] + to * d[1]] : null;
+}
+const pixelRatio = () => W / stage.clientWidth;   // the screen's own pixels in one of the page's
+/* The terms are marked by an X, the first one that is drawn by a circle, and the last one by a triangle, all of the same size; (x, y) is the center */
+const shapeOf = (i, n) => i === DRAWN ? 'circle' : i === n - 1 ? 'triangle' : 'x';
+function addMark(path, [x, y], s, shape) {
+  if (shape === 'circle') { path.moveTo(x + s, y); path.arc(x, y, s, 0, 2 * Math.PI); }
+  else if (shape === 'triangle') { path.moveTo(x, y - s); path.lineTo(x + s, y + s); path.lineTo(x - s, y + s); path.closePath(); }
+  else { path.moveTo(x - s, y - s); path.lineTo(x + s, y + s); path.moveTo(x - s, y + s); path.lineTo(x + s, y - s); }
+}
+/* An arrowhead with its tip a little beyond (x, y), in the direction (u, v). It belongs in the middle of what one sees of a line, if there is room for it between the marks */
+const arrowSize = () => 1.5 * markSize(false), roomForArrow = long => long > 2 * (markSize(true) + arrowSize());
+function addArrow(path, [x, y], u, v) {
+  const s = arrowSize() / Math.hypot(u, v), a = u * s, b = v * s;
+  path.moveTo(x - a / 2 - b / 2, y - b / 2 + a / 2); path.lineTo(x + a / 2, y + b / 2); path.lineTo(x - a / 2 + b / 2, y - b / 2 - a / 2);
+}
+/* The terms to be marked, the first and the last one before the others, so that those at the same place are left out: use(i, shape, big) */
+function eachMark(o, use) {
+  const n = o.run.terms.length, one = i => use(i, shapeOf(i, n), o === current() && (i === calc.at || i === calc.at + 1));
+  one(DRAWN); if (n - 1 > DRAWN) one(n - 1);
+  for (let i = DRAWN + 1; i < n - 1; i++) one(i);
+}
+const markSize = big => (big ? 9 : 4) * pixelRatio();
+const edgeFor = color => perceived(parts(color))[0] > 0.6 ? '#000' : '#fff';
+function strokeBoth(c, path, color, wide) {   // a line with an edge, so that it can be seen before any color
+  const px = pixelRatio();
+  c.globalAlpha = 0.55; c.strokeStyle = edgeFor(color); c.lineWidth = (wide + 2) * px; c.stroke(path); c.globalAlpha = 1; c.strokeStyle = color; c.lineWidth = wide * px; c.stroke(path);
+}
+function sized(el) { if (el.width !== W || el.height !== H) { el.width = W; el.height = H; } const c = el.getContext('2d'); c.lineJoin = c.lineCap = 'round'; return c; }
+/* On the map */
+function drawOrbits() {
+  const el = $('orbits'), on = !!view && (calc.orbits.length > 0 || calc.circle), start = performance.now();
+  el.hidden = !on;
+  if (!on || aloft()) return;
+  const c = sized(el), moving = !!gesture || camera.moving, px = pixelRatio();
+  c.clearRect(0, 0, W, H);
+  if (slow() && moving && !film) return;
+  const plot = plotter(), R = Math.hypot(W, H) / 2 + 20 * px, screen = (x, y) => { const [a, b] = turned(x, y, -view.turn); return [W / 2 + a, H / 2 + b]; };
+  if (calc.circle) drawCircle(c, screen(...plot.center));
+  const bigger = new Path2D();
+  const visible = (r, i) => { const [x, y] = plot.spot(r, i); return Math.hypot(x, y) < R ? screen(x, y) : null; };
+  for (const o of calc.orbits) {
+    const { run } = o, lines = new Path2D(), marks = new Path2D(), arrows = new Path2D(), color = colorFor(o), n = run.terms.length, fresh = newKeys(), first = newKeys();
+    for (let i = DRAWN; i < n; i++) {
+      if (!calc.line || i + 1 >= n) break;
+      const s = plot.piece(run, i, R);
+      if (s && fresh(...s)) {
+        const a = screen(s[0], s[1]), b = screen(s[2], s[3]), part = calc.arrows && clipped([a[0] - W / 2, a[1] - H / 2], [b[0] - W / 2, b[1] - H / 2], W / 2, H / 2);
+        lines.moveTo(...a); lines.lineTo(...b);
+        if (part && roomForArrow(Math.hypot(part[2] - part[0], part[3] - part[1]))) addArrow(arrows, [(part[0] + part[2] + W) / 2, (part[1] + part[3] + H) / 2], b[0] - a[0], b[1] - a[1]);
+      }
+    }
+    eachMark(o, (i, shape, big) => { const at = visible(run, i); if (at && (first(...at) || big || shape !== 'x')) addMark(big ? bigger : marks, at, markSize(big), shape); });
+    strokeBoth(c, lines, color, 1.5); strokeBoth(c, arrows, color, 2.5); strokeBoth(c, marks, color, 1.5);
+  }
+  if (current()) strokeBoth(c, bigger, colorFor(current()), 3);
+  calc.drawnAt = performance.now(); calc.cost = calc.drawnAt - start;
+}
+const circleRadius = () => { const o = current(); return ratio(scaled(o ? o.run.radius : bound(power)), view.unit); };   // in pixels
+function drawCircle(c, [x, y]) {   // what is outside is covered with a color that differs from those of the picture
+  const r = circleRadius(), all = new Path2D();
+  if (!(r < 2 ** 20)) return;   // (so far inside, the circle is far away)
+  all.rect(0, 0, W, H); all.arc(x, y, r, 0, 2 * Math.PI);
+  c.fillStyle = distinct(['#e8d9b8', '#4a2c5e', '#5a2a22', '#c9d6df', '#2f4a2f', '#d9a7b0'].map(value => ({ value })), [chosen.set, ...pictureColors()]).value; c.fill(all, 'evenodd');
+  c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.strokeStyle = '#fff'; c.lineWidth = 2 * pixelRatio(); c.stroke();
+}
+
+/* ======================== DRAWING ON THE LAND ========================
+   In a tilted view the axes and the orbits lie on the land. Only the graphics card knows how high that is, so they are cut into short pieces, and `drape` tells for each point its altitude and whether a mountain hides it. The answer
+   comes a little later; until then, and while the view moves, the last one is drawn as the camera sees it now. What is hidden is drawn faintly.
+   over.answer: { view, items, spots, found }: items = lines { layer, color, wide, from, to }, also for the ticks, and marks and numbers at one spot; spots: x, y in pixels of that view's map; found: the altitude, and 1 if it is seen */
+const DRAPE = `
+  ${LAND}
+  @group(0) @binding(4) var<storage, read> spots: array<vec2f>;
+  @group(0) @binding(5) var<storage, read_write> found: array<vec2f>;
+  @compute @workgroup_size(64) fn drape(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= arrayLength(&spots)) { return; }
+    let p = spots[g.x]; var z = 0.0; var grain = 1.0;
+    for (var r = 0u; r < u32(land.count); r++) {   // the ring that is seen there
+      let ring = land.rings[r]; let q = ring.eye.xy + (p - land.eye.xy) * ring.scale;
+      if (any(q < vec2f(0.0)) || any(q > vec2f(land.S - 1.0))) { continue; }
+      z = patchAt(r, q) / ring.scale; grain = 1.0 / ring.scale;
+      if (distance(vec3f(p, z), land.eye) <= ring.reach) { break; }
+    }
+    let d = vec3f(p, z) - land.eye; let t = length(d); let hit = meet(d / t);
+    found[g.x] = vec2f(z, select(0.0, 1.0, hit.ring < 0 || hit.t > t - 4.0 * grain - 0.01 * t));   // (it lies on the land itself, which is met somewhere near it)
+  }`;
+const over = { answer: null, stale: false, busy: null, pipeline: null };
+const wanted = () => $('opt-axes').checked || calc.orbits.length > 0 || calc.circle;
+/* What is to be drawn now, cut into pieces: as many as are needed for one in every six pixels of the page, if no more than FULL come together */
+function layOut() {
+  const start = performance.now(), items = [], spots = [], { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], px = pixelRatio(), R = 0.9 * FAR * W, segments = [];
+  const depth = (x, y) => ((x - eye[0]) * ahead[0] + (y - eye[1]) * ahead[1] - eye[2] * ahead[2]) / W, near = 0.05 * W;   // of a point at altitude 0
+  const onScreen = (x, y) => { const d = [x - eye[0], y - eye[1], -eye[2]], t = depth(x, y) / W; return [d.reduce((s, v, i) => s + v * right[i], 0) / t, d.reduce((s, v, i) => s + v * up[i], 0) / t]; };
+  const line = (s, more) => {   // only what is in front of the eye
+    if (!s) return;
+    let [x, y, u, v] = s, a = depth(x, y), b = depth(u, v);
+    if (a < near && b < near) return;
+    if (a < near) { const t = (near - a) / (b - a); x += t * (u - x); y += t * (v - y); a = near; } else if (b < near) { const t = (near - b) / (a - b); u += t * (x - u); v += t * (y - v); b = near; }
+    const p = onScreen(x, y), q = onScreen(u, v), side = clipped(p, q, 2 * (W + H)), whole = Math.hypot(p[0] - q[0], p[1] - q[1]);   // (beyond the screen, because the land can be high)
+    if (side && (!more.fresh || more.fresh(...p, ...q))) {
+      const [from, to] = whole ? [side.slice(0, 2), side.slice(2)].map(c => Math.hypot(c[0] - p[0], c[1] - p[1]) / whole) : [0, 1];
+      segments.push({ s: [x, y, u, v], a, b, from, to, long: whole * (to - from), more });
+      const part = more.arrows && clipped(p, q, W / 2, H / 2);
+      if (part && roomForArrow(Math.hypot(part[2] - part[0], part[3] - part[1]))) {   // two points: where the arrowhead is, and another one that shows its direction
+        const k = Math.hypot((part[0] + part[2]) / 2 - p[0], (part[1] + part[3]) / 2 - p[1]) / whole, first = spots.length / 2;
+        for (const i of [k, k + arrowSize() / whole]) { const t = i * a / ((1 - i) * b + i * a); spots.push(x + t * (u - x), y + t * (v - y)); }
+        items.push({ layer: more.layer, color: more.color, wide: 2.5, arrow: true, from: first, to: first + 2 });
+      }
+    }
+  };
+  const spot = (x, y, more) => { items.push({ from: spots.length / 2, to: spots.length / 2 + 1, ...more }); spots.push(x, y); };
+  if ($('opt-axes').checked) layOutAxes(line, spot, onScreen, depth);
+  const plot = plotter();
+  if (calc.circle) { const r = circleRadius(), [x, y] = plot.center, at = i => [x + r * Math.cos(i * Math.PI / 128), y + r * Math.sin(i * Math.PI / 128)]; if (r < HUGE) for (let i = 0; i < 256; i++) line(clipped(at(i), at(i + 1), R), { layer: 'orbits', color: '#ffffff', wide: 2 }); }
+  for (const o of calc.orbits) {
+    const { run } = o, color = colorFor(o), n = run.terms.length, first = newKeys(), more = { layer: 'orbits', color, wide: 1.5, fresh: newKeys(), arrows: calc.arrows };
+    for (let i = DRAWN; i < n; i++) {
+      if (!calc.line || i + 1 >= n) break;
+      line(plot.piece(run, i, R), more);
+    }
+    eachMark(o, (i, shape, big) => {
+      const [x, y] = plot.spot(run, i);
+      if (Math.max(Math.abs(x), Math.abs(y)) < R && depth(x, y) > near && (first(...onScreen(x, y)) || big || shape !== 'x')) spot(x, y, { layer: 'orbits', color, shape, size: markSize(big), wide: big ? 3 : 1.5, big });
+    });
+  }
+  const every = Math.max(6 * px, segments.reduce((s, q) => s + q.long, 0) / FULL);
+  for (const { s: [x, y, u, v], a, b, from: f, to: g, long, more } of segments) {
+    const n = Math.max(1, Math.ceil(long / every)), from = spots.length / 2;
+    for (let i = 0; i <= n; i++) { const k = f + (g - f) * i / n, t = k * a / ((1 - k) * b + k * a); spots.push(x + t * (u - x), y + t * (v - y)); }   // (equal steps on the screen)
+    items.push({ ...more, from, to: spots.length / 2 });
+  }
+  calc.cost = performance.now() - start;
+  return { view, items: items.sort((a, b) => !!a.big - !!b.big), spots: Float32Array.from(spots), found: null };
+}
+async function drapeNow() {
+  if (!land.atlas || !wanted()) { over.answer = null; drawOver(); return; }
+  over.stale = false;
+  const next = layOut(), size = next.spots.byteLength, room = device.limits.maxComputeWorkgroupsPerDimension * 64;
+  if (!size || next.spots.length / 2 > room) { over.answer = null; drawOver(); return; }
+  if (!over.pipeline) {
+    const S = GPUShaderStage.COMPUTE, entry = (binding, type) => ({ binding, visibility: S, buffer: { type } }), ro = 'read-only-storage';
+    over.layout = device.createBindGroupLayout({ entries: [entry(0, 'uniform'), entry(1, ro), entry(2, ro), entry(3, 'uniform'), entry(4, ro), entry(5, 'storage')] });
+    over.numbers = device.createBuffer({ size: 4 * LAND_NUMBERS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    over.pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [over.layout] }), compute: { module: device.createShaderModule({ code: DRAPE }), entryPoint: 'drape' } });
+    if (view !== next.view) { over.stale = true; return; }
+  }
+  const make = usage => device.createBuffer({ size, usage }), U = GPUBufferUsage, given = make(U.STORAGE | U.COPY_DST), found = make(U.STORAGE | U.COPY_SRC), copy = make(U.MAP_READ | U.COPY_DST);
+  useScreen(); landNumbers(over.numbers, [0, 0]); device.queue.writeBuffer(given, 0, next.spots);
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+  cp.setPipeline(over.pipeline); cp.setBindGroup(0, bind(over.layout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: over.numbers }, { buffer: given }, { buffer: found }));
+  cp.dispatchWorkgroups(Math.ceil(size / 8 / 64)); cp.end();
+  enc.copyBufferToBuffer(found, 0, copy, 0, size);
+  device.queue.submit([enc.finish()]);
+  await copy.mapAsync(GPUMapMode.READ);
+  next.found = new Float32Array(copy.getMappedRange().slice(0));
+  [given, found, copy].forEach(b => b.destroy());
+  over.answer = next; drawOver();
+}
+/* In every frame of a tilted view */
+function drawOnLand(news) {
+  if (!aloft()) { over.answer = null; return; }
+  if (news) { over.stale = true; if (over.answer) drawOver(); }
+  if (over.stale && !over.busy) over.busy = drapeNow().catch(e => { log('Drawing on the land: ' + e.message); over.answer = null; }).finally(() => { over.busy = null; });
+}
+function drawOver() {
+  const start = performance.now(), layers = { axes: $('axes'), orbits: $('orbits') }, { answer } = over, on = aloft() && !!answer && !!answer.found;
+  layers.axes.hidden = !on || !$('opt-axes').checked; layers.orbits.hidden = !on || !calc.orbits.length && !calc.circle || slow() && !film && (!!gesture || camera.moving);
+  if (!on) return;
+  const px = pixelRatio(), { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], k = ratio(answer.view.unit, view.unit), [ox, oy] = offset(answer.view, view), high = ALTITUDES[$('opt-altitude').value].pixels ? k : 1, near = 0.05 * W, { spots, found } = answer;
+  const at = i => {   // where the camera sees it now; null: behind it
+    const d = [spots[2 * i] * k + ox - eye[0], spots[2 * i + 1] * k + oy - eye[1], Math.min(found[2 * i], 1e9) * high - eye[2]], t = (d[0] * ahead[0] + d[1] * ahead[1] + d[2] * ahead[2]) / W;
+    return t < near ? null : [W / 2 + (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) * W / t, H / 2 - (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) * W / t];
+  };
+  const context = {}, texts = [];
+  for (const name in layers) if (!layers[name].hidden) { context[name] = sized(layers[name]); context[name].clearRect(0, 0, W, H); }
+  const groups = new Map(), pathFor = (q, seen) => { const key = [q.layer, q.color, q.wide, !!q.big, seen].join(); if (!groups.has(key)) groups.set(key, { path: new Path2D(), q, seen }); return groups.get(key).path; };
+  for (const q of answer.items) {
+    if (!context[q.layer]) continue;
+    if (q.text !== undefined) { texts.push(q); continue; }
+    if (q.shape) { const p = at(q.from); if (p) addMark(pathFor(q, found[2 * q.from + 1] > 0), p, q.size, q.shape); continue; }
+    if (q.arrow) { const p = at(q.from), r = at(q.from + 1); if (p && r && (p[0] !== r[0] || p[1] !== r[1])) addArrow(pathFor(q, found[2 * q.from + 1] > 0), p, r[0] - p[0], r[1] - p[1]); continue; }
+    let last = at(q.from), was = null;
+    for (let i = q.from + 1; i < q.to; i++) {
+      const now = at(i), seen = found[2 * i - 1] > 0 && found[2 * i + 1] > 0;
+      if (last && now) { const path = pathFor(q, seen); if (was !== seen) path.moveTo(...last); path.lineTo(...now); was = seen; } else was = null;
+      last = now;
+    }
+  }
+  for (const { path, q, seen } of [...groups.values()].sort((a, b) => a.seen - b.seen || !!a.q.big - !!b.q.big)) {
+    const c = context[q.layer];
+    if (seen) strokeBoth(c, path, q.color, q.wide); else { c.globalAlpha = 0.35; c.strokeStyle = q.color; c.lineWidth = q.wide * px; c.stroke(path); c.globalAlpha = 1; }
+  }
+  if (context.orbits) { calc.drawnAt = performance.now(); calc.cost = Math.max(calc.cost, calc.drawnAt - start); }
+  // the numbers, the nearest first, where there is room for them
+  const c = context.axes, size = 16 * px, taken = [];
+  if (!c) return;
+  c.font = `600 ${size}px Calibri, "Segoe UI", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 2.5 * px;
+  for (const q of texts.sort((a, b) => a.depth - b.depth)) {
+    const p = at(q.from);
+    if (!p || !(found[2 * q.from + 1] > 0)) continue;
+    const w = c.measureText(q.text).width / 2 + 0.3 * size, x = p[0] + (q.vertical ? -w - 0.5 * size : 0), y = p[1] + (q.vertical ? 0 : 1.1 * size), b = [x - w, y - 0.6 * size, x + w, y + 0.6 * size];
+    if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3])) continue;
+    taken.push(b); c.strokeStyle = edgeFor(q.color); c.fillStyle = q.color; c.strokeText(q.text, x, y); c.fillText(q.text, x, y);
+  }
+}
+/* The axes of a tilted view: through the origin if one can see it, otherwise through the center of the view. Marks and numbers as on the map */
+function layOutAxes(line, spot, onScreen, depth) {
+  const px = pixelRatio(), size = 16 * px, color = AXIS_COLORS[$('opt-axes-color').value], R = 0.9 * FAR * W, origin = offset({ x: 0n, y: 0n, p: view.p }, view), more = { layer: 'axes', color };
+  const seen = origin.every(Number.isFinite) && Math.max(...origin.map(Math.abs)) < R && depth(...origin) > 0.05 * W && onScreen(...origin).every((x, i) => Math.abs(x) < (i ? H : W) / 2), cross = seen ? origin : [0, 0];
+  for (const vertical of [false, true]) {
+    const center = vertical ? view.y : view.x, far = 8 * W;
+    line(vertical ? [cross[0], -R, cross[0], R] : [-R, cross[1], R, cross[1]], { ...more, wide: 1.5 });
+    let k = Math.floor((log2Of(view.unit) + Math.log2(size)) * Math.log10(2)), n = 1;
+    for (; ; n === 5 ? (n = 1, k++) : n = n === 1 ? 2 : 5) {
+      const { step, marks } = marksAlong(center, k, n, far, 5 * size);
+      if (!marks) continue;
+      const list = marks.map(({ j, distance }) => ({ j, at: vertical ? [cross[0], -distance] : [distance, cross[1]] })).filter(m => depth(...m.at) > 0.05 * W && onScreen(...m.at).every((x, i) => Math.abs(x) < (i ? H : W) / 2));
+      list.forEach(m => { m.free = true; m.near = Math.hypot(m.at[0] - cross[0], m.at[1] - cross[1]); });
+      nameMarks(list, k);
+      for (const m of list) {
+        const d = depth(...m.at), t = 5 * px * d / W, [x, y] = m.at;
+        if (step * W / d < size / 2 || seen && m.near < 1) continue;
+        line(vertical ? [x - t, y, x + t, y] : [x, y - t, x, y + t], { ...more, wide: 1.5 });
+        const [[p, q], [u, v]] = [vertical ? [x - t, y] : [x, y - t], [x, y]].map(a => onScreen(...a));   // (does the mark lie flat on the screen? Then the axis goes up, and the number is to its left)
+        spot(x, y, { ...more, text: m.text, vertical: Math.abs(u - p) > Math.abs(v - q), depth: d });
+      }
+      break;
+    }
+  }
+  if (seen) spot(...origin, { ...more, text: '0', vertical: false, depth: depth(...origin) });
+}
+/* ---- in scenes ---- */
+function describeCalculator() {
+  if (!calc.orbits.length && !calc.circle) return undefined;
+  const decimal = ({ x, y, d }) => { const text = d.toString(2), p = text.length - 1; return /^10*$/.test(text) ? { x: plain(x, p, Math.max(1, p)), y: plain(y, p, Math.max(1, p)) } : { x: String(x), y: String(y), over: String(d) }; };
+  return { open: calc.open, line: calc.line, arrows: calc.arrows, hover: calc.hover, color: calc.color, circle: calc.circle, n: calc.at, orbits: calc.orbits.map(o => {
+    const { view: v, tilt, turn } = o.scene;
+    return { start: decimal(o.what), color: o.color.name, steps: o.run.goal === Infinity ? 'all' : o.run.terms.length - 1, scene: { center: describePoint(v), size: exponential(v.unit, 16), width: v.W, height: v.H, tilt, turn, low: o.scene.low, whole: !!v.home } };
+  }) };
+}
+function restoreCalculator(d) {
+  clearCalculator();
+  if (!d || !Array.isArray(d.orbits)) return;
+  const fraction = ({ x, y, over: d }) => { if (d) return { x: BigInt(x), y: BigInt(y), d: BigInt(d) }; const { x: a, y: b, p } = asPoint({ x, y }); return { x: a, y: b, d: 1n << BigInt(p) }; };
+  for (const q of d.orbits) {
+    const unit = fromExponential(q.scene.size), c = asPoint(q.scene.center), v = q.scene.whole ? homeView() : { ...makeView(c.x, c.y, c.p, unit), W: q.scene.width, H: q.scene.height, turn: 0 };
+    const o = { what: fraction(q.start), color: BRIGHT.find(b => b.name === q.color) || nextColor(), scene: { view: v, tilt: q.scene.tilt, turn: q.scene.turn, low: q.scene.low || 0 } };
+    o.run = runOf(o, q.steps === 'all' ? Infinity : q.steps); o.fresh = { grid: null, last: o.scene.low, from: 0 }; o.run.advance(50); calc.orbits.push(o);
+  }
+  Object.assign(calc, { line: d.line !== false, arrows: d.arrows === true, hover: d.hover !== false, color: d.color === 'auto' || calc.orbits.some(o => o.color.value === d.color) ? d.color : 'auto', circle: !!d.circle, at: Math.max(0, Math.min(d.n || 0, current() ? current().run.terms.length - 2 : 0)) });
+  if (d.open && !calc.open) toggleCalculator();
+  showOrbits();
+}
+{
+  const on = (id, f) => $(id).addEventListener('click', () => { $(id).blur(); f(); });
+  on('calc-back', () => { calc.playing = null; moveTo(calc.at - 1); }); on('calc-ahead', () => { calc.playing = null; moveTo(calc.at + 1); });
+  on('calc-play', playOrbit); on('calc-orbit', wholeOrbit); on('calc-clear', clearCalculator); on('calc-line', () => { calc.line = !calc.line; showOrbits(); }); on('calc-arrows', () => { calc.arrows = !calc.arrows; showOrbits(); });
+  on('calc-local', goLocal); on('calc-global', goGlobal); on('calc-vicinity', goVicinity); on('calc-axes', () => $('opt-axes').click()); on('calc-scale', () => $('opt-scale').click()); on('calc-hover', () => { calc.hover = !calc.hover; showOrbits(); });
+  $('calc-color').addEventListener('input', () => { calc.color = $('calc-color').value; showOrbits(); });
+  ['calc-a', 'calc-b'].forEach(id => $(id).addEventListener('change', () => {
+    const z = parsePoint($(id).value); $(id).blur();
+    if (z) beginOrbit(z); else { if ($(id).value.trim()) say('This is not a number. Examples: -1 + 0.5i, i, 1e-3 - 2i'); showOrbits(); }
+  }));
+  $('calc-grip').addEventListener('pointerdown', e => {   // the panel can be moved
+    const p = $('calc-menu').querySelector('.menu-panel'), r = p.getBoundingClientRect(), el = e.currentTarget; e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const go = q => { p.style.left = Math.min(Math.max(0, r.left + q.clientX - e.clientX), innerWidth - r.width) + 'px'; p.style.top = Math.min(Math.max(0, r.top + q.clientY - e.clientY), innerHeight - 40) + 'px'; };
+    el.addEventListener('pointermove', go); ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, () => el.removeEventListener('pointermove', go), { once: true }));
+  });
 }
 
 /* ======================== VIDEO ========================
@@ -3689,12 +4406,47 @@ function showPlan() {
 }
 /* 30 megabits per second for 1920 x 1080 and 60 frames; larger pictures and more frames resemble each other more, and need less than in proportion */
 function proposeRate() { const [w, h] = videoSize(); $('video-rate').value = Math.round(30 * (w * h / 1920 / 1080) ** 0.75 * (+$('video-fps').value / 60) ** 0.5) || 1; }
+function listSizes(value = $('video-size').value || '3840x2160') {
+  const list = $('video-size');
+  list.replaceChildren(...VIDEO_SIZES.map(([w, h]) => new Option(`${w} \u00d7 ${h}`, `${w}x${h}`)), new Option(`This window, ${W} \u00d7 ${H}`, 'window'), new Option('Other', 'own')); list.value = value;
+}
+/* The settings of the form in a scene, once it has been opened. The seconds for one turn and those to come to rest are there only to be read: they are the settings of the View menu, too, which has them already */
+const VIDEO = { shows: 'video-kind', size: 'video-size', width: 'video-width', height: 'video-height', framesPerSecond: 'video-fps', doublingsPerSecond: 'video-speed', secondsForZoom: 'video-time', turns: 'video-turns', secondsPerTurn: 'video-round', direction: 'video-way',
+                secondsToRest: 'video-stop', secondsToHold: 'video-hold', work: 'video-work-limit', pointsPerPixel: 'video-samples', megabitsPerSecond: 'video-rate' };
+const WAYS = { 1: 'clockwise', '-1': 'counterclockwise' };
+const zoomGivenBy = () => document.querySelector('[name=video-by]:checked').value;
+function describeVideo() {
+  if (!$('video-speed').value) return undefined;
+  const d = { zoomGivenBy: zoomGivenBy() };
+  for (const name in VIDEO) { const { value } = $(VIDEO[name]); d[name] = value !== '' && Number.isFinite(+value) ? +value : value; }
+  d.direction = WAYS[d.direction];
+  if (d.size !== 'own') [d.width, d.height] = videoSize();
+  return d;
+}
+function restoreVideo(d) {
+  if (!d) return;
+  listSizes([...VIDEO_SIZES.map(q => q.join('x')), 'window', 'own'].includes(d.size) ? d.size : undefined);
+  for (const name in VIDEO) {
+    const c = $(VIDEO[name]), x = name === 'direction' ? Object.keys(WAYS).find(k => WAYS[k] === d[name]) : d[name];
+    if (x === undefined || name === 'size' || name === 'secondsPerTurn' || name === 'secondsToRest' || c.tagName === 'SELECT' && ![...c.options].some(o => o.value === String(x))) continue;
+    c.value = x;
+  }
+  const by = document.querySelector(`[name=video-by][value="${d.zoomGivenBy === 'time' ? 'time' : 'speed'}"]`); by.checked = true;
+  showKinds(); if (!$('video').hidden) showPlan();
+}
+/* The same for the log, as the film is made: with the numbers that follow from the settings */
+function tellPlan(p) {
+  const n = x => +x.toPrecision(4), parts = [`${p.w} x ${p.h}, ${p.fps} frames per second`];
+  if (p.zooms) parts.push(`zoom of ${n(p.depth)} doublings, ${n(p.speed)} per second, in ${n(p.time)} seconds (given: the ${p.bySpeed ? 'speed' : 'time'})${+$('opt-tilt').value > 0 ? $('opt-descent').checked ? ', from straight above' : ', with constant tilt' : ''}`);
+  if (p.turns) parts.push(`${n(p.turns)} turns${p.turns === p.asked ? '' : ` (asked: ${n(p.asked)})`} ${WAYS[$('video-way').value]}, ${n(secondsPerRound())} seconds each`);
+  parts.push(`${n(secondsToRest())} seconds to come to rest, last picture held for ${n(Math.max(0, +$('video-hold').value || 0))} seconds`, `work ${$('video-work-limit').value}, at most ${p.samples} points per pixel`, `${n(p.rate / 1e6)} megabits per second`, `${p.frames} frames, ${n(p.frames / p.fps)} seconds altogether`);
+  return parts.join('; ');
+}
 function toggleVideo() {
   if (film || !view || gesture) return;
   if (!$('video').hidden) { $('video').hidden = true; return; }
   if (typeof VideoEncoder === 'undefined') { say('This browser cannot encode videos.'); return; }
-  const list = $('video-size'), old = list.value || '3840x2160';
-  list.replaceChildren(...VIDEO_SIZES.map(([w, h]) => new Option(`${w} \u00d7 ${h}`, `${w}x${h}`)), new Option(`This window, ${W} \u00d7 ${H}`, 'window'), new Option('Other', 'own')); list.value = old;
+  listSizes();
   if (!$('video-speed').value) { $('video-speed').value = $('opt-speed').value; proposeRate(); }
   $('video').hidden = false; showKinds(); showPlan();
 }
@@ -3763,7 +4515,7 @@ async function record(plan) {
   const { w, h, fps, moving, frames, samples, work } = plan, base = `fractals-${{ zoom: 'zoom', circle: 'round', both: 'zoom-round' }[plan.kind]}-${stamp()}`;
   const config = await findEncoder(plan);
   if (!config) throw new Error('this browser has no encoder for a video of this size');
-  log(`Video: ${w} x ${h}, ${fps} frames per second, ${config.codec}, ${config.hardwareAcceleration}`);
+  log(`Video: ${tellPlan(plan)}; ${config.codec}, ${config.hardwareAcceleration}`);
   const file = await openFile(base + '.mp4');
   if (!file) return;
   let waiting = null;
@@ -3784,6 +4536,7 @@ async function record(plan) {
         if (scaleShown() && !film.stop) { if (!aloft()) { used.key = ''; watchExtent(); } await used.busy; glideExtent(i ? 1 / fps : Infinity); }
       }
       if (film.stop) break;
+      if (aloft() && wanted()) { await over.busy; await drapeNow(); }
       paint(); dirty = better = false;   // (also for a picture that is held: the canvas is empty once the browser has shown it)
       const picture = wholePicture(), f = new VideoFrame(picture, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       encoder.encode(f, { keyFrame: i % (2 * fps) === 0 }); f.close(); count = i + 1;
