@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=95">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 83</span>
+  <span id="app-version">FRACTALS v. 95</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -21,7 +21,7 @@
     <button class="menu-title" style="--menu-bg: #f35a6c" data-tip="Move between views.">View</button>
     <div class="menu-panel">
       <button class="item" id="cmd-default" data-tip="Begins afresh, with the whole set and all settings as they were at first. This is the same as reloading the page: the earlier views and the log are gone, and full screen ends.">Default</button>
-      <button class="item" id="cmd-home" data-tip="Shows the whole Mandelbrot set.">Whole set <kbd>H</kbd></button>
+      <button class="item" id="cmd-home" data-tip="Shows the whole Mandelbrot set. A lens longer than 36 mm is changed back to 36 mm, because it would show only a small part.">Whole set <kbd>H</kbd></button>
       <button class="item" id="cmd-back" data-tip="Returns to the view before the last rectangle or zoom.">Earlier view <kbd>&lt;</kbd></button>
       <button class="item" id="cmd-forward" data-tip="After <kbd>&lt;</kbd>: goes forward again.">Later view <kbd>&gt;</kbd></button>
       <button class="item" id="cmd-approach" data-tip="Goes back to the whole set and zooms in from there until the present view is reached again. The speed is set in the Zoom menu, and can be changed on the way. <kbd>Z</kbd> stops it, too, and continues it, as long as you have not gone elsewhere. A click on the picture or <kbd>Esc</kbd> only stops it.">Zoom in <kbd>Z</kbd></button>
@@ -32,12 +32,19 @@
       <label class="row" data-tip="How gently <kbd>Z</kbd> and <kbd>C</kbd> end: they slow down to rest within this time. When you stop them with their own key, they come to rest in the same way; a click or <kbd>Esc</kbd> stops them at once. It is the same setting as for a video.">Seconds to come to rest
         <input id="opt-rest" type="number" min="0" step="any" value="5"></label>
       <button class="item" id="cmd-full" data-tip="Full screen on and off.">Full screen <kbd>F</kbd></button>
-      <label class="row" data-tip="How far you look away from straight down, in degrees. With 0 you see the picture as a map, near 85 you look almost along the ground.">Tilt
+      <label class="row" data-tip="The camera's lens, as on a full-frame camera, whose picture is 36 mm wide. 36 mm is the usual view here, 50 mm is what photographers call normal. A <b>shorter</b> lens shows more, but smaller; a <b>longer</b> one shows less, but larger, like binoculars. Only the lens changes: the camera stays where it is. (The left and right mouse buttons move the camera.) Double-click on the slider: 36 mm.">Focal length, mm
+        <span class="both"><input id="opt-lens" type="number" min="10" max="1000" step="any" value="36"><input id="opt-lens-slider" type="range" min="1" max="3" step="any" value="1.5563" list="lens-marks"></span></label>
+      <datalist id="lens-marks"><option value="1.5563"></option><option value="1.699"></option></datalist>
+      <div class="row three">Fisheye
+        <label data-tip="A <b>full-frame</b> (or diagonal) fisheye: the picture fills the whole field. Distances from the middle of the picture are proportional to the angle, so straight lines become curved, but nothing is stretched much. It works with every focal length; with about 13 mm you see 180&deg; from corner to corner, with less even what is behind the camera.">Full frame <input id="opt-fisheye" type="checkbox"></label>
+        <label data-tip="A <b>circular</b> fisheye: 180&deg; in every direction, as a circle that is as high as the field. Straight down you see all the land, with the horizon around it; straight up the sky, with the horizon around it. The focal length follows from the size of the field.">Circular <input id="opt-circular" type="checkbox"></label>
+        <label data-tip="Turns the camera to look <b>straight up</b>, wherever it is. With a circular fisheye you see the whole sky and the horizon all around. The arrow keys, turning and flying work as before; changing the tilt, a click on the land, or taking the check mark away ends it.">Look up <input id="opt-up" type="checkbox"></label></div>
+      <label class="row" data-tip="How far you look away from straight down, in degrees. With 0 you see the picture as a map, near 85 you look almost along the ground. (With a long lens you can go nearer to 90, to have the horizon in the picture.)">Tilt
         <span class="val" id="val-tilt"></span><input id="opt-tilt" type="range" min="0" max="85" step="any" value="0"></label>
       <label class="row" data-tip="For a tilted view, when you zoom in to it with <kbd>Z</kbd> or in a video.<br><b>On:</b> the zoom starts from straight above the whole set, and the tilt grows steadily until it is that of the view at the end. If you change the tilt or the turn on the way, it stays as you set it.<br><b>Off:</b> the tilt is the same all the time.">Zoom in from straight above <input id="opt-descent" type="checkbox" checked></label>
       <label class="row" data-tip="The direction in which you look, as on a compass: 0&deg; is toward the top of the map, 90&deg; toward its right side.">Turn
         <span class="val" id="val-turn"></span><input id="opt-turn" type="range" min="0" max="360" step="any" value="0"></label>
-      <button class="item" id="cmd-down" data-tip="Ends tilting and turning: the picture is a map again.">Look straight down <kbd>D</kbd></button>
+      <button class="item" id="cmd-down" data-tip="The camera looks straight down, through the lens that it has. Once more, when it looks straight down already: the usual lens of 36 mm, so that the picture is a map again.">Look straight down <kbd>D</kbd></button>
       <label class="row" data-tip="When the picture stands still, it is computed again and again for points shifted by a fraction of a pixel, and the colors are averaged. This brings out structure that is finer than a pixel, which otherwise looks like noise.">Points per pixel
         <select id="opt-samples">
           <option value="1">1</option>
@@ -122,7 +129,7 @@
       <label class="row" data-tip="<b>Off:</b> the number of iterations alone decides the color of a point, so that it stays the same when you zoom or shift.<br><b>On:</b> iterations are counted from the smallest number in view, and the colors change more and more slowly as the number grows. The color of a point changes with the view.">Adapt to the view <input id="opt-adapt" type="checkbox"></label>
       <div class="row color" id="color-set" data-tip="The color of the points in the set. Choose a color, or type its red, green and blue, each from 0 to 255.">The set</div>
       <div class="row color plain" id="color-plain" data-tip="The color of all points outside the set.">Outside</div>
-      <div class="row color mixed" id="color-far" data-tip="The color from which the mixture starts, at the points with the fewest iterations.">First color</div>
+      <div class="row color mixed" id="color-far" data-tip="The color from which the mixture starts, at 0 iterations, whatever the picture shows. If the colors adapt to the view, it starts at the smallest number in view.">First color</div>
       <div class="row color mixed" id="color-close" data-tip="The color toward which the mixture goes, and then beyond it. Of red, green and blue, the one that differs most between the two colors changes by 1 with every iteration, the others in proportion. If the colors adapt to the view, the second color is reached 1,000 iterations above the smallest number.">Second color</div>
       <label class="row mixed" data-tip="The mixture's red, green and blue are multiplied by this number. The larger it is, the more the colors of neighboring numbers of iterations differ, and the sooner they repeat.">Factor <input id="opt-factor" type="number" min="0" step="0.5" value="1"></label>
       <label class="row mixed" data-tip="What happens when the mixture's red, green or blue gets beyond 0 or 255.<br><b>On:</b> it turns around and goes back, so that there are no sudden changes of color.<br><b>Off:</b> it goes on at the other end (modulo 256), which makes bands with edges.">Turn around at 0 and 255 <input id="opt-around" type="checkbox" checked></label>
@@ -131,7 +138,7 @@
         <span class="val" id="val-period"></span><input id="opt-period" type="range" min="1" max="12" step="0.25" value="6"></label>
       <label class="row continuous adapting" data-tip="How slowly the colors change as the number of iterations grows. Farther right means fewer repetitions.">Spread
         <span class="val" id="val-spread"></span><input id="opt-spread" type="range" min="1" max="20" step="0.5" value="5"></label>
-      <label class="row smooth" data-tip="<b>On:</b> the colors change continuously; for two colors, the colors of neighboring numbers of iterations are blended.<br><b>Off:</b> one color for each number of iterations, so that the bands can be seen.">Smooth colors <input id="opt-smooth" type="checkbox" checked></label>
+      <label class="row whole" data-tip="<b>Off:</b> the colors change continuously; for two colors, the colors of neighboring numbers of iterations are blended.<br><b>On:</b> one color for each whole number of iterations, which makes bands. With a palette, every iteration takes the next color of the list (unless the colors adapt to the view). With two colors, the bands contrast strongly if the factor is large, 50 for example, and the colors do not turn around at 0 and 255.">Whole iterations <input id="opt-whole" type="checkbox"></label>
       <label class="row continuous" data-tip="<b>On:</b> the colors keep their hue but are all made equally bright, so that in a relief only the light makes a point bright or dark.<br><b>Off:</b> the colors as they are.">Even brightness <input id="opt-even" type="checkbox"></label>
     </div>
   </div>
@@ -188,7 +195,7 @@
     <div class="menu-panel">
       <div class="calc-row">
         <button id="calc-back" class="calc-step" data-tip="One step back in the fields. The drawing stays (<kbd>U</kbd>).">&lt;</button><span id="calc-n" data-tip="The number n of the term in the first field. The count begins with y<sub>0</sub> = 0, as for the numbers of iterations in the picture. The drawing begins with y<sub>1</sub> = c. In a Julia set y<sub>0</sub> is the point that you choose, and the drawing begins there."></span><button id="calc-ahead" class="calc-step" data-tip="One step ahead: computes the next term if necessary, and draws it (<kbd>N</kbd>).">&gt;</button>
-        <input type="text" id="calc-a" spellcheck="false" autocomplete="off" data-tip="The term y<sub>n</sub>. You can also type a point here or in the other field, and press Enter: that begins a new orbit, as a click on that point does. Examples: <b>-1 + 0.5i</b>, <b>i</b>, <b>1e-3 - 2i</b>."><input type="text" id="calc-b" spellcheck="false" autocomplete="off" data-tip="The next term, y<sub>n+1</sub>. For n = 0 in the main window this is c itself. While the cursor is over the picture and <b>Hover</b> is on: the point under the cursor.">
+        <input type="text" id="calc-a" spellcheck="false" autocomplete="off" data-tip="The term y<sub>n</sub>. You can also type a point here or in the other field, and press Enter: that begins a new orbit, as a click on that point does. Examples: <b>-1 + 0.5i</b>, <b>i</b>, <b>1e-3 - 2i</b>."><input type="text" id="calc-b" spellcheck="false" autocomplete="off" data-tip="The next term, y<sub>n+1</sub>. For n = 0 in the main window this is c itself. While the cursor is over the picture and <b>Hover</b> is on: the point under the cursor, or in a deep view, after &Delta; =, its distance from the center.">
       </div>
       <div class="calc-row">
         <button id="calc-play" style="--on: #fff; --off: #10207a" data-tip="Goes ahead by itself, term by term, until the orbit leaves the circle or has come to a cycle. Another click stops it.">play</button><label data-tip="How many terms per second are added while it plays.">per second <input id="calc-rate" type="number" min="0.01" max="60" step="any" value="3"></label>
@@ -201,7 +208,7 @@
       <div class="calc-row">
         <button id="calc-local" class="plain-button" data-tip="Shows the scene in which the current orbit was begun.">Local</button><button id="calc-global" class="plain-button" data-tip="Shows the whole set.">Global</button><button id="calc-vicinity" class="plain-button" data-tip="Shows the circle outside of which the orbit goes to infinity for certain: if |y| is larger than 2<sup>1/(p-1)</sup> and than |c|, the next terms are larger and larger. For p = 2 its radius is 2.">Vicinity</button>
         <button id="calc-axes" class="plain-button" data-tip="Axes on or off, as in the View menu (<kbd>A</kbd>).">Axes</button><button id="calc-scale" class="plain-button" data-tip="The color scale on or off, as in the View menu (<kbd>S</kbd>).">Color Scale</button>
-        <button id="calc-hover" class="plain-button on" data-tip="<b>On:</b> while the cursor is over the picture, the second field shows the point under it. When you leave the picture, begin an orbit or go a step, the field shows its term again, until the mouse moves.<br><b>Off:</b> it always shows its term.">Hover</button>
+        <button id="calc-hover" class="plain-button on" data-tip="<b>On:</b> while the cursor is over the picture, the second field shows the point under it. In a deep view, where no more than the last three of its six digits change, it shows the distance from the center of the picture instead, after &Delta; =, with the signs of its real and its imaginary part. When you leave the picture, begin an orbit or go a step, the field shows its term again, until the mouse moves.<br><b>Off:</b> it always shows its term.">Hover</button>
       </div>
       <div id="calc-grip" data-tip="What is known about the orbit. Drag this line to move the panel."><span id="calc-verdict"></span></div>
     </div>
@@ -212,7 +219,7 @@
       <button class="item" id="cmd-load" data-tip="Shows a scene that was saved as JSON: the same rectangle, with the same settings. If the drawing field has another shape now, all of the rectangle is shown, with some extra area on two sides.">Load scene&hellip;</button>
       <button class="item" id="cmd-png" data-tip="Saves the drawing field as it is now, as a PNG file.">Save picture as PNG <kbd>P</kbd></button>
       <button class="item" id="cmd-snap" data-tip="Saves the picture, the scene and the log at once, as three files with the same time in their names.">Snapshot: picture, scene and log <kbd>B</kbd></button>
-      <button class="item" id="cmd-video" data-tip="Makes a film, as an MP4 file: of the zoom from the whole set to the present view, of a flight around it, or of both. Every frame is computed completely, however long it takes.">Record a video <kbd>R</kbd></button>
+      <button class="item" id="cmd-video" data-tip="Makes a film, as an MP4 file: of the zoom from the whole set to the present view, of a flight around it, or of both. Every frame is computed completely, however long it takes. At the end the last picture, the scene and the log are saved as well, with the name of the film.">Record a video <kbd>R</kbd></button>
       <button class="item" id="cmd-json" data-tip="Saves all that is needed to show this picture again: its rectangle with all digits, and the settings of the program, also those of the form for a video if it has been opened; also the size and the range of the numbers of iterations.">Save scene as JSON</button>
       <button class="item" id="cmd-log" data-tip="Saves what has happened since the page was loaded: the views, the reference orbits and any trouble. Useful for reporting a problem.">Save log as text</button>
     </div>
@@ -292,7 +299,7 @@
       <tr><td><kbd>X</kbd></td><td>Close the browser tab, or the Julia set's own window if the key is pressed there</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Cancel a rectangle, stop <kbd>Z</kbd>, <kbd>C</kbd> or an orbit, close a menu</td></tr>
       <tr><th colspan="2">Mouse</th></tr>
-      <tr><td>Left button, short click</td><td>While the calculator is open, begin an orbit; otherwise fix the point c of the Julia set there; stop <kbd>Z</kbd> or <kbd>C</kbd></td></tr>
+      <tr><td>Left button, short click</td><td>While the calculator is open, begin an orbit; while a Julia set is shown, fix its point c there; stop <kbd>Z</kbd> or <kbd>C</kbd>; close a menu. If there is nothing of all that to do: bring the point to the middle of the picture. In a tilted view the camera turns toward it, on the map the picture is shifted</td></tr>
       <tr><td>Left button, then move</td><td>Drag out a rectangle, which is enlarged to the whole drawing field</td></tr>
       <tr><td>Left button, held still</td><td>After half a second, zoom in on the cursor, or, in a tilted view, fly toward it; move the mouse to steer</td></tr>
       <tr><td><kbd>Shift</kbd> and left button, then move</td><td>Shift the picture: the point under the cursor goes with the mouse</td></tr>
@@ -844,6 +851,8 @@ const PALETTES = [   // the colors are run through in order and around again
   ['Fire', ['#1a0000', '#b01000', '#ff8000', '#fff0a0', '#ff8000', '#b01000']],
   ['Ocean', ['#001020', '#006080', '#40c0b0', '#f0fff0', '#40a0d0', '#103070']],
   ['Rainbow', ['#e03030', '#e0c030', '#30b050', '#30b0d0', '#4040d0', '#c040c0']],
+  ['Forest', ['#0b3d1a', '#8fce5a', '#7a4a21', '#303030', '#ffffff']],
+  ['Heather', ['#0b3d1a', '#8fce5a', '#c0309c', '#303030', '#ffffff']],
   ['Black and white', ['#101010', '#f4f4f4']]
 ];
 
@@ -1153,7 +1162,7 @@ const GATHER = `
    is the cosine of the angle between the light and the normal (Lambert), with a part `light.w` that reaches the shadows too. */
 const COLORING = `
   struct Layer { scale: f32, dx: f32, dy: f32, on: f32, W: f32, H: f32, a: f32, b: f32 }
-  struct Screen { W: f32, H: f32, colors: f32, spread: f32, smooth_: f32, mixed: f32, factor_: f32, low: f32,
+  struct Screen { W: f32, H: f32, colors: f32, spread: f32, stepped: f32, mixed: f32, factor_: f32, low: f32,
                   front: Layer, whole: Layer, palette: array<vec4f, 8>, inside: vec4f, close: vec4f, far: vec4f, former: Layer, averaged: f32, anew: f32, altitude: f32, lowest: f32, light: vec4f, even: f32, period: f32, turning: f32,   // period: 0 if the colors adapt to the view
                   turns: array<vec4f, 3> }   // turns: of front, whole and former: cosine and sine of the angle from the layer to the screen, and of the layer's own turn
   @group(0) @binding(0) var<uniform> screen: Screen;
@@ -1175,13 +1184,13 @@ const COLORING = `
   fn colorOf(v: f32) -> vec3f {
     if (v <= 0.0) { return screen.inside.rgb / 255.0; }
     if (screen.mixed == 2.0) { return screen.close.rgb / 255.0; }   // (one color)
-    if (screen.mixed > 0.0) {   // (smooth: between two whole numbers their colors are blended)
+    if (screen.mixed > 0.0) {   // (unless stepped, the colors of two neighboring whole numbers are blended between them)
       let n = floor(v);
-      return select(mixture(n), mix(mixture(n), mixture(n + 1.0), v - n), screen.smooth_ > 0.0);
+      return select(mixture(n), mix(mixture(n), mixture(n + 1.0), v - n), screen.stepped == 0.0);
     }
     let count = floor(v) - floor(screen.low) + 1.0;
-    let w = select(count, max(v - screen.low + 1.0, 0.0), screen.smooth_ > 0.0);
-    let t = select(fract(sqrt(w) / screen.spread), phase(select(floor(v), v, screen.smooth_ > 0.0)), screen.period > 0.0) * screen.colors;
+    let w = select(count, max(v - screen.low + 1.0, 0.0), screen.stepped == 0.0);
+    let t = select(fract(sqrt(w) / screen.spread), phase(select(floor(v), v, screen.stepped == 0.0)), screen.period > 0.0) * screen.colors;
     let k = u32(t) % u32(screen.colors);
     let color = mix(screen.palette[k].rgb, screen.palette[(k + 1u) % u32(screen.colors)].rgb, smoothstep(0.0, 1.0, fract(t)));
     if (screen.even == 0.0) { return color; }
@@ -1379,8 +1388,20 @@ const TOP = 10;
 const EYE = `
   struct Ring { eye: vec3f, rise: f32, start: u32, scale: f32, reach: f32, covers: f32, measured: f32, top: u32, floor_: f32, ready: f32 }
   struct Land { right: vec3f, count: f32, up: vec3f, limit: f32, ahead: vec3f, width: f32, eye: vec3f, far: f32, rect: vec4f,
-                shift: vec2f, S: f32, rise: f32, origin: vec2f, unit: f32, a: f32, rings: array<Ring, 10> }
-  fn ray(p: vec2f) -> vec3f { return normalize(land.ahead + (p.x - 0.5 * screen.W) * land.right + (0.5 * screen.H - p.y) * land.up); }
+                shift: vec2f, S: f32, rise: f32, origin: vec2f, unit: f32, a: f32, lens: f32, bend: f32, rim: f32, rings: array<Ring, 10> }
+  // The lens: see direction() in THE LAND
+  fn angleAt(p: vec2f) -> f32 {
+    let r = length(p - 0.5 * vec2f(screen.W, screen.H)) / (screen.W * land.lens);
+    if (land.bend < 0.001) { return r; }
+    return atan(land.bend * r) / land.bend;
+  }
+  fn beyond(p: vec2f) -> bool { return land.bend < 1.0 && angleAt(p) > land.rim; }   // (a fisheye's picture is a circle, and there is nothing outside it; with the full-frame one the circle is as a rule larger than the field)
+  fn ray(p: vec2f) -> vec3f {
+    let q = vec2f(p.x - 0.5 * screen.W, 0.5 * screen.H - p.y) / land.lens;
+    if (land.bend == 1.0 || dot(q, q) < 1e-6) { return normalize(land.ahead + q.x * land.right + q.y * land.up); }
+    let angle = angleAt(p);
+    return cos(angle) * normalize(land.ahead) + sin(angle) * normalize(q.x * land.right + q.y * land.up);
+  }
   // amounts of light from here on
   fn sky(d: vec3f) -> vec3f { return mix(vec3f(0.60, 0.70, 0.80), vec3f(0.14, 0.28, 0.55), sqrt(max(d.z, 0.0))); }
   fn finishLook(color: vec3f, p: vec2f, t: f32, d: vec3f) -> vec4f {   // the outline of the rectangle, about as wide everywhere on the screen, and the haze
@@ -1453,10 +1474,65 @@ const LAND = `
     return min(a * land.rings[r].rise, land.limit * land.rings[r].scale);
   }
   struct Hit { at: vec2f, ring: i32, t: f32 }   // at: in pixels of the ring; ring -1: nothing is met
-  fn meet(d: vec3f) -> Hit {   // the ray from the eye in the direction d, of length 1
+  // the first point between from_ and to where the ray meets the land of ring r, in pixels of the ring; -1: there is none
+  fn through(r: u32, d: vec3f, from_: f32, to: f32) -> f32 {
     let slow = select(d.xy, vec2f(1e-9), abs(d.xy) < vec2f(1e-9)); let inverse = 1.0 / slow;
     let forward = sign(slow); let next = select(vec2f(0.0), vec2f(1.0), slow > vec2f(0.0));
-    let last = land.S - 1.0; let top = i32(land.S) >> TOP;
+    let ring = land.rings[r]; let o = ring.eye; let top = i32(land.S) >> TOP;
+    var t = from_; var end = to;
+    var high = -1e30;
+    for (var y = 0; y < top; y++) { for (var x = 0; x < top; x++) { high = max(high, peakOf(r, TOP, vec2i(x, y))); } }
+    high += 0.01;
+    if (d.z < 0.0) { t = max(t, (high - o.z) / d.z); end = min(end, (ring.floor_ - 1.0 - o.z) / d.z); }
+    else if (o.z > high) { t = end; } else { end = min(end, (high - o.z) / max(d.z, 1e-9)); }
+    var l = TOP;
+    for (var k = 0; k < 1500 && t < end; k++) {
+      let size = f32(1u << l);
+      let c = clamp(vec2i(floor((o.xy + t * d.xy + max(0.002, 5e-7 * t) * forward) / size)), vec2i(0), vec2i(select(i32(land.S) - 2, (i32(land.S) >> l) - 1, l > 0u)));
+      let e = ((vec2f(c) + next) * size - o.xy) * inverse;
+      let out = min(max(min(e.x, e.y), t + max(0.0005, 2e-7 * t)), end);   // (with a long lens t is so large that a tiny step would get lost)
+      if (l > 0u) {
+        if (o.z + select(t, out, d.z < 0.0) * d.z > peakOf(r, l, c)) { t = out; l = min(l + 1u, TOP); } else { l--; }
+        continue;
+      }
+      let n00 = node(r, c); let n10 = node(r, c + vec2i(1, 0)); let n01 = node(r, c + vec2i(0, 1)); let n11 = node(r, c + vec2i(1, 1));
+      let f = clamp(o.xy + t * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0)); let g = clamp(o.xy + out * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0));
+      let above = o.z + t * d.z - mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
+      let below = o.z + out * d.z - mix(mix(n00, n10, g.x), mix(n01, n11, g.x), g.y);
+      if (below <= 0.0 || above <= 0.0) {
+        if (above > 0.0) { t = mix(t, out, above / (above - below)); }
+        return t;
+      }
+      t = out; l = 1u;
+    }
+    return -1.0;
+  }
+  // With a long lens the rings do not surround the eye, but lie around what one sees (see neededRings). So the ray is always followed in the finest ring that it is in
+  fn meetFar(d: vec3f) -> Hit {
+    let inverse = 1.0 / select(d.xy, vec2f(1e-9), abs(d.xy) < vec2f(1e-9));
+    var now = 0.0;
+    for (var k = 0; k < 40 && now < land.far; k++) {
+      var best = -1; var stop = 1e30;
+      for (var r = 0u; r < u32(land.count); r++) {
+        let ring = land.rings[r]; let a = -ring.eye.xy * inverse; let b = (vec2f(land.S - 1.0) - ring.eye.xy) * inverse;
+        let enters = max(min(a.x, b.x), min(a.y, b.y)) / ring.scale; let leaves = min(max(a.x, b.x), max(a.y, b.y)) / ring.scale;
+        if (leaves <= max(enters, now * 1.000001 + 1e-6)) { continue; }
+        if (enters <= now) { best = i32(r); stop = min(stop, leaves); break; }
+        stop = min(stop, enters);
+      }
+      if (stop > 1e29) { break; }
+      if (best >= 0) {
+        let r = u32(best); let ring = land.rings[r]; let t = through(r, d, now * ring.scale, min(stop, land.far) * ring.scale);
+        if (t >= 0.0) { return Hit(ring.eye.xy + t * d.xy, best, t / ring.scale); }
+      }
+      now = stop;
+    }
+    return Hit(vec2f(0.0), -1, 0.0);
+  }
+  fn meet(d: vec3f) -> Hit {   // the ray from the eye in the direction d, of length 1
+    if (land.lens > 1.0) { return meetFar(d); }
+    let slow = select(d.xy, vec2f(1e-9), abs(d.xy) < vec2f(1e-9)); let inverse = 1.0 / slow;
+    let last = land.S - 1.0;
     var reached = 0.0;
     for (var r = 0u; r < u32(land.count); r++) {
       let ring = land.rings[r]; let o = ring.eye;
@@ -1465,33 +1541,9 @@ const LAND = `
       var t = reached * ring.scale; var end = min(ring.reach * ring.scale, min(max(a.x, b.x), max(a.y, b.y)));
       if (side > t) { if (ring.covers == 0.0) { continue; } t = side; }   // (a coarser ring must do, where this one has not got that far yet)
       if (t >= end) { continue; }
-      let finish = end;
-      var high = -1e30;
-      for (var y = 0; y < top; y++) { for (var x = 0; x < top; x++) { high = max(high, peakOf(r, TOP, vec2i(x, y))); } }
-      high += 0.01;
-      if (d.z < 0.0) { t = max(t, (high - o.z) / d.z); end = min(end, (ring.floor_ - 1.0 - o.z) / d.z); }
-      else if (o.z > high) { t = end; } else { end = min(end, (high - o.z) / max(d.z, 1e-9)); }
-      var l = TOP;
-      for (var k = 0; k < 1500 && t < end; k++) {
-        let size = f32(1u << l);
-        let c = clamp(vec2i(floor((o.xy + t * d.xy + 0.002 * forward) / size)), vec2i(0), vec2i(select(i32(land.S) - 2, (i32(land.S) >> l) - 1, l > 0u)));
-        let e = ((vec2f(c) + next) * size - o.xy) * inverse;
-        let out = min(max(min(e.x, e.y), t + 0.0005), end);
-        if (l > 0u) {
-          if (o.z + select(t, out, d.z < 0.0) * d.z > peakOf(r, l, c)) { t = out; l = min(l + 1u, TOP); } else { l--; }
-          continue;
-        }
-        let n00 = node(r, c); let n10 = node(r, c + vec2i(1, 0)); let n01 = node(r, c + vec2i(0, 1)); let n11 = node(r, c + vec2i(1, 1));
-        let f = clamp(o.xy + t * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0)); let g = clamp(o.xy + out * d.xy - vec2f(c), vec2f(0.0), vec2f(1.0));
-        let above = o.z + t * d.z - mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
-        let below = o.z + out * d.z - mix(mix(n00, n10, g.x), mix(n01, n11, g.x), g.y);
-        if (below <= 0.0 || above <= 0.0) {
-          if (above > 0.0) { t = mix(t, out, above / (above - below)); }
-          return Hit(o.xy + t * d.xy, i32(r), t / ring.scale);
-        }
-        t = out; l = 1u;
-      }
-      reached = max(reached, finish / ring.scale);
+      let found = through(r, d, t, end);
+      if (found >= 0.0) { return Hit(o.xy + found * d.xy, i32(r), found / ring.scale); }
+      reached = max(reached, end / ring.scale);
     }
     return Hit(vec2f(0.0), -1, 0.0);
   }
@@ -1534,6 +1586,7 @@ const VIEW = `
     return mix(smoothPixel(r + 1u, q), color, part);
   }
   @fragment fn look(@builtin(position) p: vec4f) -> @location(0) vec4f {   // a quick look, with the colors of the rings
+    if (beyond(p.xy + land.shift)) { return vec4f(0.0, 0.0, 0.0, 1.0); }
     let d = ray(p.xy + land.shift); let hit = meet(d);
     if (hit.ring < 0) { return vec4f(sky(d), 1.0); }
     return finishLook(blended(hit), land.eye.xy + hit.t * d.xy, hit.t, d);
@@ -1542,7 +1595,8 @@ const PICK = `
   ${LAND}
   @group(0) @binding(4) var<storage, read_write> found: array<vec4f, 2>;
   @compute @workgroup_size(1) fn pick() {
-    let d = ray(land.shift); let hit = meet(d);
+    let d = ray(land.shift); var hit = meet(d);
+    if (beyond(land.shift)) { hit.ring = -1; }
     found[0] = vec4f(land.eye.xy + hit.t * d.xy, hit.t, f32(hit.ring));
     // the highest land near the point below the eye
     var under = 0.0;
@@ -1557,6 +1611,17 @@ const PICK = `
     }
     found[1] = vec4f(under, 0.0, 0.0, 0.0);
   }`;
+/* With a long lens: what is seen along ACROSS x DOWN rays, so that the fine rings can lie there */
+const ACROSS = 12, DOWN = 8;
+const GLIMPSE = `
+  ${LAND}
+  @group(0) @binding(4) var<storage, read> unused: array<vec2f>;
+  @group(0) @binding(5) var<storage, read_write> found: array<vec4f>;
+  @compute @workgroup_size(1) fn glimpse(@builtin(global_invocation_id) g: vec3u) {
+    let p = (vec2f(g.xy) + 0.5) / vec2f(${ACROSS}.0, ${DOWN}.0) * vec2f(screen.W, screen.H);
+    let d = ray(p); let hit = meet(d);
+    found[g.y * ${ACROSS}u + g.x] = vec4f(land.eye.xy + hit.t * d.xy, hit.t, f32(hit.ring));
+  }`;
 /* At rest, the colors do not come from the rings: `trace` finds where the ray of each pixel meets the land, the iteration is then done for exactly these points, and `shade`
    computes the color and the light. The slope comes from the altitudes of two neighbors on the screen, in each direction the one whose point is nearer. */
 const TRACE = `
@@ -1566,7 +1631,8 @@ const TRACE = `
   @compute @workgroup_size(8, 8) fn trace(@builtin(global_invocation_id) g: vec3u) {
     if (f32(g.x) >= screen.W || f32(g.y) >= screen.H) { return; }
     let i = g.y * u32(screen.W) + g.x;
-    let d = ray(vec2f(g.xy) + 0.5 + land.shift); let hit = meet(d);
+    let d = ray(vec2f(g.xy) + 0.5 + land.shift); var hit = meet(d);
+    if (beyond(vec2f(g.xy) + 0.5 + land.shift)) { hit.ring = -1; }
     if (hit.ring < 0) { hits[i] = vec4f(0.0, 0.0, -1.0, 0.0); points[i] = vec2f(1e15); return; }
     let p = land.eye.xy + hit.t * d.xy;
     let last = vec2i(i32(land.S) - 1);
@@ -1592,6 +1658,7 @@ const SHADE = `
   }
   @fragment fn shade(@builtin(position) q: vec4f) -> @location(0) vec4f {
     let p = vec2i(q.xy); let w = i32(screen.W); let i = p.y * w + p.x; let h = hits[i];
+    if (beyond(q.xy + land.shift)) { return vec4f(0.0, 0.0, 0.0, 1.0); }
     let d = ray(q.xy + land.shift);
     if (h.z < 0.0) { return vec4f(sky(d), 1.0); }
     let v = levels[i];
@@ -2143,7 +2210,7 @@ function glideTone(seconds) {
   tone.front = front.view; tone.goal = front.low; dirty = true;
   if (toned()) recolor();   // (the averages have waited for this)
 }
-const periodOf = () => Math.round(2 ** $('opt-period').value);
+const periodOf = () => $('opt-whole').checked ? PALETTES[$('opt-palette').selectedIndex][1].length : Math.round(2 ** $('opt-period').value);   // (whole iterations: each one takes the next color)
 function screenNumbers() {
   const low = aloft() ? camera.low : tone.low, altitude = ALTITUDES[$('opt-altitude').value], height = 2 ** $('opt-height').value;
   const layer = s => {
@@ -2155,7 +2222,7 @@ function screenNumbers() {
   };
   const colors = PALETTES[$('opt-palette').selectedIndex][1];
   const u = new Float32Array(NUMBERS);
-  u.set([W, H, colors.length, +$('opt-spread').value, $('opt-smooth').checked ? 1 : 0,
+  u.set([W, H, colors.length, +$('opt-spread').value, $('opt-whole').checked ? 1 : 0,
     $('opt-coloring').selectedIndex, Math.max(0, +$('opt-factor').value),
     low]);
   u[85] = $('opt-adapt').checked ? 0 : periodOf(); u[86] = $('opt-around').checked ? 1 : 0;
@@ -2219,24 +2286,59 @@ const REACH = 0.75;    // a ring serves up to this part of its side from the eye
 /* In a field that is taller than wide, the rays to the corners are flatter, and what a ring has to cover for the same reach is wider: up to twice the reach times the sine of the angle between these rays and the middle one.
    So there the reach is smaller, such that a ring has to cover no more than for a square field */
 const cornerSine = (w, h) => { const d = Math.hypot(w, h) / (2 * w); return d / Math.hypot(1, d); };
-const narrowed = () => Math.min(1, cornerSine(1, 1) / cornerSine(W, H));
+const narrowed = () => { const angle = angleOf(Math.hypot(W, H) / 2); return Math.min(1, cornerSine(1, 1) / (angle < Math.PI / 2 ? Math.sin(angle) : 1)); };   // (a short lens has such rays, too)
 const RINGS = 10;
-const LAND_NUMBERS = 28 + 12 * RINGS;
-const camera = { tilt: 0, turn: 0, extra: 0, base: 0, lag: [0, 0], settling: null, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false };
+const LAND_NUMBERS = 32 + 12 * RINGS;
+const camera = { tilt: 0, turn: 0, extra: 0, lens: 1, bend: 1, rim: Math.PI, skyward: 0, aim: null, look: null, base: 0, lag: [0, 0], settling: null, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false };
 const trail = [];   // [time, view] of the last moments, to foresee where the camera will be
 const held = new Set();   // the keys for flying that are down
 let swing = null;         // the last position of the mouse while the wheel is pressed
 const land = { S: 0, rings: [], atlas: null, peaks: null, kind: -1, slot: {}, exact: {}, hits: null, light: null, sharp: null, count: 0, sharpCount: 0, scene: 0, needed: 0, ringTime: 100, soon: null, anew: false, fn };   // needed: how long the reference orbit had to be for the last ring
-const aloft = () => camera.tilt > 0 || !!(gesture && gesture.course && gesture.course.land) || !!(film && film.descent);   // (a map that is only turned is still a map; but a descent is the land from its beginning, so that nothing changes when the tilt begins to grow)
+const aloft = () => camera.tilt > 0 || !usualLens() || !!(gesture && gesture.course && gesture.course.land) || !!(film && film.descent) || ledOnLand;   // (a map that is only turned is still a map; but a descent is the land from its beginning, so that nothing changes when the tilt begins to grow. With another lens it is the land, too, because the map has none)
 const around = a => ((a % 360) + 360) % 360;
+/* ---- the lens ----
+   The camera is as far from the center of the view as the view is wide. So an ordinary lens has a focal length of 36 mm, if its picture is 36 mm wide. Another lens changes nothing but the directions of the rays: `lens` is the
+   focal length divided by 36 mm. A ray that makes the angle a with the middle one belongs to a pixel at the distance r = tan(bend a) / bend from the middle of the picture, in focal lengths: with bend = 1 this is the ordinary
+   lens, r = tan a, which keeps straight lines straight, and with bend = 0 the fisheye, r = a. Both glide to what the user has set, so one lens turns into the other */
+const usualLens = () => camera.lens === 1 && camera.bend === 1 && camera.skyward === 0;
+const circular = () => $('opt-circular').checked;   // 180 degrees in every direction, on a circle as high as the field: so its focal length follows from the field, and `rim`, the largest angle to the middle ray, is a right angle
+const focal = () => { const x = +$('opt-lens').value; return x >= 10 && x <= 1000 ? x : 10 ** $('opt-lens-slider').value; };   // (while a number is being typed, the last one holds)
+const lensGoal = () => { if (circular()) return Math.min(W, H) / W / Math.PI; const f = focal(); return Math.abs(f - 36) < 0.05 ? 1 : f / 36; }, bendGoal = () => $('opt-fisheye').checked || circular() ? 0 : 1, rimGoal = () => circular() ? Math.PI / 2 : Math.PI, skyGoal = () => $('opt-up').checked ? 1 : 0;
+const long = () => Math.max(1, camera.lens);   // with a long lens everything on the screen is so many times as fast
+const maxTilt = () => 90 - 5 / Math.max(1, lensGoal());   // (so the horizon can be as near to the middle of the picture for every lens)
+const angleOf = pixels => { const r = pixels / (W * camera.lens); return camera.bend < 0.001 ? r : Math.atan(camera.bend * r) / camera.bend; };
+/* The direction of the ray through the pixel that is x to the right of the middle and y above it, not of length 1 */
+function direction(x, y, { right, up, ahead } = sight()) {
+  if (camera.bend === 1) return [0, 1, 2].map(i => ahead[i] + (x * right[i] + y * up[i]) / camera.lens);
+  const r = Math.hypot(x, y), a = Math.min(Math.PI, angleOf(r)), k = r ? Math.sin(a) / r * W : 0;
+  return [0, 1, 2].map(i => Math.cos(a) * ahead[i] + k * (x * right[i] + y * up[i]));
+}
+/* The other way round: where on the screen, to the right of the middle and above it, one sees what is at d from the eye; null: nowhere */
+function onto(d, { right, up, ahead } = sight()) {
+  const dot = v => d[0] * v[0] + d[1] * v[1] + d[2] * v[2], x = dot(right), y = dot(up), z = dot(ahead) / W, s = camera.bend;
+  if (s === 1) return z > 0 ? [x, y].map(v => v / z * W * camera.lens) : null;
+  const across = Math.hypot(x, y), a = Math.atan2(across, z);
+  if (!across) return z > 0 ? [0, 0] : null;
+  if (s * a > 1.57 || a > camera.rim) return null;
+  const k = (s < 0.001 ? a : Math.tan(s * a) / s) * W * camera.lens / across;
+  return [x * k, y * k];
+}
 function aim(tilt, turn, aroundEye = false) {
-  $('opt-tilt').value = Math.min(85, Math.max(0, +$('opt-tilt').value + tilt)); $('opt-turn').value = around(+$('opt-turn').value + turn);
+  if (tilt) $('opt-up').checked = false;
+  $('opt-tilt').value = Math.min(maxTilt(), Math.max(0, +$('opt-tilt').value + tilt)); $('opt-turn').value = around(+$('opt-turn').value + turn);
   showCamera(); camera.aroundEye = aroundEye;
 }
 const cosTilt = () => Math.cos(camera.tilt * Math.PI / 180);
 function axes() {
   const a = camera.tilt * Math.PI / 180, b = camera.turn * Math.PI / 180, forward = [Math.sin(b), -Math.cos(b)];
   return { forward, right: [Math.cos(b), Math.sin(b), 0], up: [...forward.map(x => x * Math.cos(a)), Math.sin(a)], ahead: [...forward.map(x => x * Math.sin(a)), -Math.cos(a)].map(x => x * W) };
+}
+/* Where the camera looks: along `ahead` of axes(), which also says where the eye is, or, as far as it looks up (skyward = 0 ... 1), nearer to the zenith */
+function sight() {
+  const frame = axes();
+  if (!camera.skyward) return frame;
+  const { forward: [x, y], right } = frame, a = (camera.tilt + camera.skyward * (180 - camera.tilt)) * Math.PI / 180, c = Math.cos(a), b = Math.sin(a);
+  return { right, up: [x * c, y * c, b], ahead: [x * b * W, y * b * W, -c * W] };
 }
 function scaleLift(f) { camera.base *= f; camera.lag = camera.lag.map(x => x * f); }
 /* Moves the eye by (x, y, z) pixels. Its height above the base and the width of a pixel change in the same proportion. */
@@ -2248,20 +2350,22 @@ function fly(x, y, z) {
   setView(v);
 }
 /* Per second the distance to the land under the cursor is halved as often as the view is magnified twofold on the map. This is nothing else but magnifying the map about that point,
-   which keeps its place on the screen, because mountains are as high in every view. Toward the sky, or a point farther away than two field widths, we fly as if it
+   which keeps its place on the screen, because mountains are as high in every view. Toward the sky, or a point farther away than two field widths (with a long lens, correspondingly more), we fly as if it
    were that far. */
 function flyToCursor(seconds) {
   const g = gesture;
-  if (g.far <= 2 * W) {
+  if (g.far <= 2 * W * long()) {
     const f = factor(seconds), unit = times(view.unit, f);
     if (ordinary(unit) > 16 / W) return;
-    if (ALTITUDES[$('opt-altitude').value].pixels) scaleLift(1 / f);
+    const { base } = camera, aim = [g.sx - W / 2, H / 2 - g.sy], d = direction(...aim), z = W * cosTilt() + base + g.far * d[2] / Math.hypot(...d), grows = ALTITUDES[$('opt-altitude').value].pixels;
+    if (grows) scaleLift(1 / f);
     setView(anchored(unit));
+    if (grows && !usualLens()) riseAlong(camera.base - base - z * (1 / f - 1), aim);   // (the point, whose altitude is z, gets higher in pixels; if the eye does not rise just as much, the point leaves the cursor)
     return;
   }
-  const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (g.sx - W / 2) * right[i] + (H / 2 - g.sy) * up[i]), length = Math.hypot(...d);
+  const d = direction(g.sx - W / 2, H / 2 - g.sy), length = Math.hypot(...d);
   g.anchor = null;
-  const k = 2 * W * (g.out ? 1 - 2 ** ($('opt-speed').value * seconds) : 1 - 2 ** (-$('opt-speed').value * seconds)) / length;
+  const k = 2 * W * long() * (g.out ? 1 - 2 ** ($('opt-speed').value * seconds) : 1 - 2 ** (-$('opt-speed').value * seconds)) / length;
   fly(...d.map(x => x * k));
 }
 /* ---- the eye's height ----
@@ -2342,27 +2446,82 @@ function glideLand(seconds) {
   land.rings.forEach(r => { if (r && r.ready < 1) { r.ready = Math.min(1, r.ready + seconds / FOLLOW); dirty = true; } });
   if (here('low') !== undefined) { follow('low', here('low'), 1); follow('high', here('high'), here('high')); }
 }
+/* ---- a click: look at that point ----
+   The camera turns until the point is in the middle of the picture; the eye stays where it is. For that the center of the view, which is as far from the eye as the view is wide, must be another one, and the view as much wider as the
+   ground is farther away in the new direction. On the map, and as long as one sees what is straight below (with a fisheye, which always sees it: if that is nearer to the middle than the point), the picture is shifted instead: there a turn of the camera would spin it. The eye can rise a little afterward, so
+   camera.look = { point, z, unit, now, began } is kept until that is over; z is the point's altitude in pixels of the size `unit`, `now` the tilt and the turn that have been set last */
+const seesBelow = () => { const p = onto([0, 0, -1]); return !!p && Math.abs(p[0]) < W / 2 && Math.abs(p[1]) < H / 2; };
+function lookAt(x, y, far) {   // the point (x, y) of the picture, in pixels from its middle, to the right and up; far: how far it is from the eye
+  const gaze = () => ({ tilt: +$('opt-tilt').value, turn: +$('opt-turn').value }), start = views[at] === view;
+  if (aloft()) {
+    const d = direction(x, y), k = far / Math.hypot(...d), { ahead } = axes();
+    camera.look = { point: pointFrom(d[0] * k - ahead[0], d[1] * k - ahead[1]), z: W * cosTilt() + camera.base + d[2] * k, unit: view.unit, shift: seesBelow() && !camera.skyward && (camera.bend === 1 || camera.tilt * Math.PI / 180 <= angleOf(Math.hypot(x, y))), now: gaze(), began: performance.now() };
+    if (start) view.gaze = gaze();
+    $('opt-up').checked = false; showCamera();
+  } else camera.look = { point: pointFrom(...turned(x, -y, camera.turn)), z: 0, unit: view.unit, shift: true, now: gaze(), began: performance.now() };
+  dirty = true; wakeUp();
+}
+function turnToLook(seconds) {
+  const { look } = camera, tilt = +$('opt-tilt').value, turn = +$('opt-turn').value;
+  if (held.size || swing || led || film || gesture && gesture.kind !== 'wait' || tilt !== look.now.tilt || turn !== look.now.turn || apart({ ...view, unit: look.unit }, view)) { camera.look = null; return; }   // (the user does something else)
+  const land = aloft(), { ahead } = axes(), high = ALTITUDES[$('opt-altitude').value].pixels, z = look.z * (high ? ratio(look.unit, view.unit) : 1), part = 1 - Math.exp(-seconds / FOLLOW), pixel = 0.5 / camera.lens;
+  const up = land ? W * cosTilt() + camera.base - z : 0, [px, py] = offset(look.point, view), d = [px + ahead[0], py + ahead[1], -up];   // d: from the eye to the point
+  let left;   // how far the point still is from the middle, in pixels
+  if (look.shift) {
+    const k = land ? up / (W * cosTilt()) : 0, x = px - (land ? ahead[0] * (k - 1) : 0), y = py - (land ? ahead[1] * (k - 1) : 0), v = makeView(view.x, view.y, view.p, view.unit);
+    left = Math.hypot(x, y); const go = left < pixel ? 1 : part;
+    if (left) { v.x += lengthOf(x * go, v.unit, v.p); v.y -= lengthOf(y * go, v.unit, v.p); setView(v); }
+  } else {
+    const cos = cosTilt(), most = Math.max(camera.tilt, Math.min(maxTilt(), Math.acos(Math.min(1, cos * W * ordinary(view.unit) / 16)) * 180 / Math.PI));   // (a view is no wider than 16)
+    const goal = Math.min(most, Math.max(0, Math.atan2(Math.hypot(d[0], d[1]), up) * 180 / Math.PI)), a = goal - camera.tilt, b = shortest(Math.atan2(d[0], -d[1]) * 180 / Math.PI - camera.turn);
+    left = Math.hypot(a, b * Math.sin(goal * Math.PI / 180)) * Math.PI / 180 * W; const go = left < pixel ? 1 : part;
+    if (left) {
+      const unit = view.unit;
+      setTilt(camera.tilt + a * go); setTurn(camera.turn + b * go - camera.extra);
+      const wider = cos / cosTilt(), v = makeView(view.x, view.y, view.p, times(unit, wider)), next = axes().ahead;
+      v.x += lengthOf(next[0] * wider - ahead[0], unit, v.p); v.y -= lengthOf(next[1] * wider - ahead[1], unit, v.p);
+      if (high) scaleLift(1 / wider);
+      setView(v);
+    }
+  }
+  look.now = { tilt: +$('opt-tilt').value, turn: +$('opt-turn').value };
+  if (left < pixel && look.base === camera.base) { camera.look = null; view.gaze = land ? look.now : undefined; remember(); }
+  look.base = camera.base;
+}
+/* When the eye rises while one flies toward a point, the point moves away from the cursor, with a long lens far away. So then the eye goes back along the ray through the cursor, `aim`, instead of straight up; also
+   when the button has been released and the eye has not yet arrived. (Not with the usual lens, where it is hardly to be seen) */
+function riseAlong(rise, aim) {
+  const d = direction(...aim), g = gesture;
+  if (!(d[2] < -0.02 * Math.hypot(...d))) return;   // (along the ground, or into the sky)
+  const [x, y] = d.map(c => c / d[2] * rise), v = makeView(view.x, view.y, view.p, view.unit), now = views[at] === view;
+  v.x += lengthOf(x, v.unit, v.p); v.y -= lengthOf(y, v.unit, v.p);
+  setView(v); if (now && !g) views[at] = view;
+  if (g) { g.x -= x; g.y -= y; g.far -= rise * Math.hypot(...d) / d[2]; g.anchor = null; }
+}
 function setTilt(tilt) { $('opt-tilt').value = tilt; camera.tilt = +$('opt-tilt').value; showCamera(); }
 function setTurn(turn) { $('opt-turn').value = around(turn); camera.turn = around(+$('opt-turn').value + camera.extra); showCamera(); }
 const shortest = turn => around(turn + 180) - 180;   // the same direction, turned to the shorter way
 function steer(seconds) {
   const on = k => held.has(k) ? 1 : 0, wasMoving = camera.moving;
   if (held.size && view && !gesture) {
-    const way = Math.LN2 * $('opt-speed').value * seconds, ahead = way * W * (on('ArrowUp') - on('ArrowDown')), aside = way * W * (on('right') - on('left')), rise = way * (on('PageUp') - on('PageDown'));
+    const way = Math.LN2 * $('opt-speed').value * seconds, ahead = way * W * (on('ArrowUp') - on('ArrowDown')), aside = way * W / long() * (on('right') - on('left')), rise = way * (on('PageUp') - on('PageDown'));
     const { forward: [a, b] } = axes();
     if (ahead || aside || rise) fly(ahead * a - aside * b, ahead * b + aside * a, W * cosTilt() * rise);
     const turn = on('ArrowRight') - on('ArrowLeft');
-    if (turn) aim(0, 60 * seconds * turn, true);
+    if (turn) aim(0, 60 / long() * seconds * turn, true);
   }
+  if (camera.look) turnToLook(seconds);
   const tilt = +$('opt-tilt').value - camera.tilt, turn = around($('opt-turn').value - camera.turn + camera.extra + 180) - 180;
-  camera.moving = led || !!film || held.size > 0 || !!swing || shifting() || tilt !== 0 || turn !== 0;
-  camera.waiting = !aloft() && tilt !== 0 && !landReady();   // (the map stays until there is land to look at)
+  const lens = Math.log(lensGoal() / camera.lens), bend = bendGoal() - camera.bend, rim = rimGoal() - camera.rim, sky = skyGoal() - camera.skyward, rising = [tilt, lens, bend, rim, sky].some(x => x !== 0);
+  camera.moving = led || !!film || held.size > 0 || !!swing || shifting() || rising || turn !== 0 || !!camera.look;
+  camera.waiting = !aloft() && rising && !landReady();   // (the map stays until there is land to look at)
   if (camera.waiting) { trail.length = 0; wakeUp(); return; }   // (what was before a jump says nothing about where the camera will be)
-  if (tilt !== 0 || turn !== 0) {
-    if (!aloft() && tilt !== 0) Object.assign(camera, { low: front.low, high: here('high'), base: 0, lag: [0, 0], under: 0 });
-    const part = Math.max(Math.abs(tilt), Math.abs(turn)) < 0.02 ? 1 : 1 - Math.exp(-seconds / GLIDE), before = axes().ahead;
+  if (rising || turn !== 0) {
+    if (!aloft() && rising) Object.assign(camera, { low: front.low, high: here('high'), base: 0, lag: [0, 0], under: 0 });
+    const part = Math.max(Math.abs(tilt), Math.abs(turn)) < 0.02 / long() && Math.max(...[lens, bend, rim, sky].map(Math.abs)) < 0.001 ? 1 : 1 - Math.exp(-seconds / GLIDE), before = axes().ahead;
     camera.tilt = part === 1 ? +$('opt-tilt').value : camera.tilt + part * tilt; camera.turn = part === 1 ? around(+$('opt-turn').value + camera.extra) : around(camera.turn + part * turn);
-    if (camera.aroundEye && aloft()) { const after = axes().ahead; const v = makeView(view.x, view.y, view.p, view.unit); v.x += lengthOf(after[0] - before[0], v.unit, v.p); v.y -= lengthOf(after[1] - before[1], v.unit, v.p); setView(v); }
+    camera.lens = part === 1 ? lensGoal() : camera.lens * Math.exp(part * lens); camera.bend = part === 1 ? bendGoal() : camera.bend + part * bend; camera.rim = part === 1 ? rimGoal() : camera.rim + part * rim; camera.skyward = part === 1 ? skyGoal() : camera.skyward + part * sky;
+    if ((camera.aroundEye || camera.skyward && !gesture) && aloft()) { const after = axes().ahead; const v = makeView(view.x, view.y, view.p, view.unit); v.x += lengthOf(after[0] - before[0], v.unit, v.p); v.y -= lengthOf(after[1] - before[1], v.unit, v.p); setView(v); }
     if (view.turn !== camera.turn) {
       const now = views[at] === view, target = gesture && gesture.target;   // (a turn does not make another view to go back to)
       setView(view);
@@ -2372,11 +2531,18 @@ function steer(seconds) {
     dirty = true;
   }
   if (aloft()) {
+    const { base } = camera, g = gesture;
     glideLand(seconds);
+    if (g && (g.kind !== 'zoom' || g.led || g.target) || !g && (rising || turn !== 0 || held.size || camera.look) || usualLens()) camera.aim = null;
+    else if (g) camera.aim = g.far <= 2 * W * long() ? [g.sx - W / 2, H / 2 - g.sy] : null;
+    if (camera.aim && camera.base !== base) riseAlong(camera.base - base, camera.aim);
     if (!picking && (camera.moving || gesture || dirty)) { const g = gesture && gesture.sx !== undefined ? gesture : null; pick(g ? g.sx : W / 2, g ? g.sy : H / 2, g ? (x, y, t) => {   // (distances are not as high in every view, so the point under the cursor changes, as it does while we fly toward the horizon)
-      if (g.far > 2 * W || ALTITUDES[$('opt-altitude').value].pixels) Object.assign(g, { x, y });
+      const near = g.far <= 2 * W * long();
+      if (near && !usualLens()) return;   // (there one flies to the point itself)
+      if (!near || ALTITUDES[$('opt-altitude').value].pixels) Object.assign(g, { x, y });
       g.far = t;
     } : null); }
+    if (dirty || camera.moving) glimpse().catch(e => log('Glimpse: ' + e.message));
     if (dirty && shifting()) shiftTo(gesture.last);   // (the eye may have risen or turned)
     if (dirty) wakeUp();
   }
@@ -2391,32 +2557,90 @@ function steer(seconds) {
 const ringAt = l => land.rings[((l % RINGS) + RINGS) % RINGS];
 const ringOf = l => { const r = ringAt(l); return r && r.l === l && r.measured === measuring() ? r : null; };
 function here(what) {   // the lowest or highest level in a square about as wide as the field, where one looks: between those of two rings
-  const x = Math.log2(W / land.S) + log2Of(view.unit), l = Math.floor(x), [a, b] = [ringOf(l), ringOf(l + 1)].map(r => r ? r[what] : undefined);
+  const x = Math.log2(W / camera.lens / land.S) + log2Of(view.unit), l = Math.floor(x), [a, b] = [ringOf(l), ringOf(l + 1)].map(r => r ? r[what] : undefined);
   if (a === undefined && b === undefined) { const r = land.rings.filter(r => r && r.l > x && ringOf(r.l)).sort((p, q) => p.l - q.l)[0]; return r && r[what]; }
   return a === undefined ? b : b === undefined ? a : a + (x - l) * (b - a);
 }
 const coarsest = () => Math.floor(Math.log2(32 / land.S));   // (beyond a width of 32 there is nothing to see)
 const step = l => ({ m: 1, e: l });   // the distance of the points in ring l
+/* How far from the eye ring l is good enough, in pixels of the view v. (With a long lens it could serve farther, but see neededRings) */
+const reachOf = (l, v = view) => REACH * narrowed() * land.S * ratio(step(l), v.unit);
 /* Which rings the camera needs, from the finest on: { l, the box they must cover (left, top, right, bottom in pixels of the view), reach in pixels } */
 function neededRings(v = view) {
-  const { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], rays = [];
-  for (const sx of [-0.5, 0, 0.5]) for (const sy of [-0.5, -0.25, 0, 0.25, 0.5]) {
-    const d = [0, 1, 2].map(i => ahead[i] + sx * W * right[i] + sy * H * up[i]), length = Math.hypot(...d), [a, b, c] = d.map(x => x / length);
-    for (const z of [0, camera.base, eye[2] / 2]) rays.push([a, b, c < 0 ? Math.min((eye[2] - z) / -c, FAR * W) : FAR * W]);
+  const frame = sight(), { ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], rays = [], all = [];
+  const across = usualLens() ? [-0.5, 0, 0.5] : [-0.5, -0.25, 0, 0.25, 0.5];
+  for (const sx of across) for (const sy of [-0.5, -0.25, 0, 0.25, 0.5]) {
+    const d = direction(sx * W, sy * H, frame), length = Math.hypot(...d), [a, b, c] = d.map(x => x / length);
+    const ends = [eye[2], W * cosTilt(), eye[2] / 2].map(above => c < 0 ? Math.min(above / -c, FAR * W) : FAR * W);   // (the eye's height above altitude 0, the base and half of its own; as a difference the second one would be 0 where the land is very high)
+    all.push([a, b, Math.min(...ends), Math.max(...ends)]); for (const t of ends) rays.push([a, b, t]);
   }
-  const near = Math.min(...rays.map(q => q[2])), far = Math.max(...rays.map(q => q[2])), part = REACH * narrowed(), reach = l => part * land.S * ratio(step(l), v.unit);
-  const last = coarsest(), list = [];
-  for (let l = Math.min(last, Math.ceil(Math.log2(near / (part * land.S)) + log2Of(v.unit))); list.length < RINGS && l <= last; l++) {
-    const R = reach(l), xs = rays.map(([a, , t]) => eye[0] + a * Math.min(t, R)), ys = rays.map(([, b, t]) => eye[1] + b * Math.min(t, R));
+  const near = Math.min(...rays.map(q => q[2]), camera.skyward ? W * cosTilt() : Infinity), far = Math.max(...rays.map(q => q[2])), last = coarsest();
+  let list = [];
+  if (camera.lens <= 1) for (let l = Math.min(last, Math.ceil(Math.log2(near / (REACH * narrowed() * land.S)) + log2Of(v.unit))); list.length < RINGS && l <= last; l++) {
+    const R = reachOf(l, v), xs = rays.map(([a, , t]) => eye[0] + a * Math.min(t, R)), ys = rays.map(([, b, t]) => eye[1] + b * Math.min(t, R));
     if (R >= eye[2]) { xs.push(eye[0]); ys.push(eye[1]); }   // (the land below the eye)
     list.push({ l, reach: R, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
     if (R >= far) break;
   }
+  /* With a long lens a ring of the right fineness is much smaller than its distance from the eye. So it does not surround the eye, but lies where one sees something. What that is comes from the last glimpse: points of the
+     land. Each of them wants a certain level, according to its distance; a ring takes as many as its size allows, beginning in the middle of the picture, and leaves the others to the next coarser one. Behind all these is one ring
+     for everything that could be seen, and between them, as far as there is room, others about the same points. (Two levels cannot be RINGS or more apart: they would have the same place in the atlas) */
+  else {
+    const across = l => (land.S - 130) * ratio(step(l), v.unit), side = ([a, b, c, d]) => Math.max(c - a, d - b);   // (130: a ring's center is a multiple of 64 steps)
+    const hull = all.flatMap(([a, b, t, u]) => [t, u].map(t => [eye[0] + a * t, eye[1] + b * t])).reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]);
+    let whole = last;
+    while (across(whole - 1) >= side(hull)) whole--;
+    const level = t => Math.max(whole - RINGS + 1, Math.min(whole, Math.ceil(Math.log2(t / (REACH * camera.lens * land.S)) + log2Of(v.unit)))), seen = glimpsed(v).map(([x, y, t]) => ({ x, y, l: level(t), room: t / camera.lens / ACROSS }));
+    const gather = (points, l) => {   // the largest box for ring l, and what is not in it
+      let box = null; const others = [];
+      for (const q of points) {
+        const [a, b, c, d] = box || [q.x, q.y, q.x, q.y], more = [Math.min(a, q.x - q.room), Math.min(b, q.y - q.room), Math.max(c, q.x + q.room), Math.max(d, q.y + q.room)];
+        if (side(more) <= across(l)) box = more; else others.push(q);
+      }
+      return [box, others];
+    };
+    let left = seen, first = Math.min(whole, ...seen.map(q => q.l));
+    for (let l = first; l < whole; l++) {
+      const mine = left.filter(q => q.l <= l), [box, others] = gather(mine.length ? mine : seen, l);
+      if (box) list.push({ l, reach: 2 * FAR * W, box });
+      if (mine.length) left = left.filter(q => q.l > l).concat(others);
+    }
+    list.push({ l: whole, reach: 2 * FAR * W, box: hull });
+  }
   if (measuring() === 2 && list.length) {   // wider ones for the distances: a ring's nearest points of the set are no farther away than its `far`, or than its diagonal, if there are any in it
     const { l, box } = list[list.length - 1], ring = ringOf(l), extra = Math.ceil(Math.log2(1 + 2 * (ring ? ring.far / land.S : Math.SQRT2)));
-    for (let k = 1; k <= extra && list.length < RINGS && l + k <= last; k++) list.push({ l: l + k, reach: reach(l + k), box });
+    for (let k = 1; k <= extra && l + k - list[0].l < RINGS && l + k <= last; k++) list.push({ l: l + k, reach: Math.max(list[list.length - 1].reach, reachOf(l + k, v)), box });
   }
   return list;
+}
+/* What was seen last with a long lens, as points [x, y, distance] of the view v, those in the middle of the picture first. It is asked again whenever something has changed */
+const glance = { view: null, points: [], busy: false, pipeline: null };
+function glimpsed(v) {
+  if (!glance.view || apart(glance.view, v)) return [];
+  const k = ratio(glance.view.unit, v.unit), [x, y] = offset(glance.view, v);
+  return glance.points.map(([a, b, t]) => [x + a * k, y + b * k, t * k]);
+}
+async function glimpse() {
+  if (glance.busy || !land.atlas || !(camera.lens > 1)) return;
+  glance.busy = true;
+  try {
+    if (!glance.pipeline) glance.pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [overLayout()] }), compute: { module: device.createShaderModule({ code: GLIMPSE }), entryPoint: 'glimpse' } });
+    const v = view, number = picks, size = 16 * ACROSS * DOWN, U = GPUBufferUsage, make = (size, usage) => device.createBuffer({ size, usage }), given = make(16, U.STORAGE), found = make(size, U.STORAGE | U.COPY_SRC), copy = make(size, U.COPY_DST | U.MAP_READ);
+    useScreen(); landNumbers(over.numbers, [0, 0]);
+    const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
+    cp.setPipeline(glance.pipeline);
+    cp.setBindGroup(0, bind(over.layout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: over.numbers }, { buffer: given }, { buffer: found }));
+    cp.dispatchWorkgroups(ACROSS, DOWN); cp.end();
+    enc.copyBufferToBuffer(found, 0, copy, 0, size);
+    device.queue.submit([enc.finish()]);
+    await copy.mapAsync(GPUMapMode.READ);
+    const all = new Float32Array(copy.getMappedRange().slice(0)), points = [];
+    [given, found, copy].forEach(b => b.destroy());
+    if (number !== picks) return;
+    for (let i = 0; i < ACROSS * DOWN; i++) if (all[4 * i + 3] >= 0) points.push([...all.slice(4 * i, 4 * i + 3), Math.hypot(((i % ACROSS) + 0.5) / ACROSS - 0.5, ((Math.floor(i / ACROSS) + 0.5) / DOWN - 0.5) * H / W)]);
+    points.sort((p, q) => p[3] - q[3]);
+    Object.assign(glance, { view: v, points }); wakeUp();
+  } finally { glance.busy = false; }
 }
 /* Are the views u and v so far apart, or of such different magnification, that a picture of one says nothing about the other? As on the land one sees FAR times as far as the field is wide. (Between the examples the
    numbers of pixels can be larger than any double; so whatever is older than the present view must be asked this before it is used) */
@@ -2464,7 +2688,7 @@ function ringView({ l, box }) {
 }
 /* The buffers, for the present size of the field */
 function makeLand() {
-  let S = 1024 * Math.max(1, Math.round(0.8 * W / narrowed() / 1024));
+  let S = 1024 * Math.max(1, Math.round(0.8 * W / Math.min(1, cornerSine(1, 1) / cornerSine(W, H)) / 1024));   // (the same for every lens)
   while (S > 1024 && 8 * S * S * RINGS > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) S -= 1024;
   const texture = () => device.createTexture({ size: [W, H], format: 'rgba16float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
   const buffer = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
@@ -2507,20 +2731,20 @@ function useScreen() {
 }
 const cut = () => $('opt-cut').value === $('opt-cut').max ? Infinity : $('opt-cut').value / 100;   // of the field's width
 function landNumbers(target, shift, deep = false) {
-  const u = new Float32Array(LAND_NUMBERS), ints = new Uint32Array(u.buffer), { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base];
+  const u = new Float32Array(LAND_NUMBERS), ints = new Uint32Array(u.buffer), { ahead } = axes(), look = sight(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base];
   const kind = $('opt-altitude').value, { unit, pixels, plateau } = ALTITUDES[kind], height = 2 ** $('opt-height').value, rise = height * (pixels ? 1 : (unit || 0) * W);
   const above = Math.max(0, camera.high - camera.low), raised = { iterations: a => a, root: a => Math.sqrt(1 + a) - 1, logarithm: a => Math.log2(1 + a) }[kind];
-  const needed = neededRings(), reach = l => REACH * narrowed() * land.S * ratio(step(l), view.unit), covering = new Set(needed.filter(isCovered).map(n => n.l));
+  const needed = neededRings(), reach = l => { const n = needed.find(n => n.l === l); return n ? n.reach : reachOf(l); }, covering = new Set(needed.filter(isCovered).map(n => n.l));
   const rings = visibleRings(needed);
-  u.set([...right, rings.length, ...up, plateau ? Math.min(1e30, cut() * W, raised(above) * rise) : 1e30, ...ahead, 0, ...eye, Math.min(FAR * W, reach(coarsest()))], 0);
+  u.set([...look.right, rings.length, ...look.up, plateau ? Math.min(1e30, cut() * W, raised(above) * rise) : 1e30, ...look.ahead, 0, ...eye, Math.min(FAR * W, Math.max(reachOf(coarsest()), needed[needed.length - 1].reach))], 0);
   if (gesture && gesture.kind === 'rect') {
     const [x, y, a, b] = rectangle();
-    u.set([x - W / 2, y - H / 2, x + a - W / 2, y + b - H / 2], 16); u[11] = 2.5 / W;   // (2.5 pixels at the center)
+    u.set([x - W / 2, y - H / 2, x + a - W / 2, y + b - H / 2], 16); u[11] = 2.5 / W / camera.lens;   // (2.5 pixels at the center)
   }
   const place = deep ? placeOf(view, reference.point) : null;
-  u.set([...shift, land.S, rise, ...(deep ? [place.ox * view.unit.m, -place.oy * view.unit.m, view.unit.m] : [toNumber(view.x, view.p), toNumber(view.y, view.p), ordinary(view.unit)]), W * cosTilt()], 20);
+  u.set([...shift, land.S, rise, ...(deep ? [place.ox * view.unit.m, -place.oy * view.unit.m, view.unit.m] : [toNumber(view.x, view.p), toNumber(view.y, view.p), ordinary(view.unit)]), W * cosTilt(), camera.lens, camera.bend, camera.rim], 20);
   rings.forEach((r, i) => {
-    const k = ratio(view.unit, r.view.unit), [dx, dy] = offset(r.view, view), n = 28 + 12 * i, middle = (land.S - 1) / 2;
+    const k = ratio(view.unit, r.view.unit), [dx, dy] = offset(r.view, view), n = 32 + 12 * i, middle = (land.S - 1) / 2;
     u.set([(eye[0] - dx) * k + middle, (eye[1] - dy) * k + middle, eye[2] * k, pixels ? height : rise * k], n);
     ints[n + 4] = r.place * land.S * land.S; u.set([k, reach(r.l), covering.has(r.l) ? 1 : 0, r.measured], n + 5); ints[n + 9] = peaksOf(r); u[n + 10] = plateau ? -raised(camera.low) * rise * k : 0; u[n + 11] = r.ready;   // (no level is below 0)
   });
@@ -2579,7 +2803,7 @@ async function landStep() {
     if (isDeep(v) && !ready) { await sleep(); return; }
     beginJob(v, null, 0, { slot: land.slot, fn: land.fn }); Object.assign(job, { land: true, l: missing.l });
   } else if (aloft() && !camera.moving && !gesture && !dirty && land.fn === fn && land.sharpCount < +$('opt-samples').value) {
-    const deep = isDeepAt(view.unit.e - 2);   // (the nearest pixels are smaller than those at the center)
+    const deep = isDeepAt(view.unit.e - 2 - Math.ceil(Math.log2(long())));   // (the nearest pixels are smaller than those at the center)
     if (deep && !ready) { await sleep(); return; }
     beginJob({ ...view }, null, 0, { slot: land.exact, deep, reach: wide, fill: () => traceRays(deep) });
     Object.assign(job, { land: true, scene: land.scene });
@@ -2605,16 +2829,17 @@ function sharpen(j) {
   if (scaleShown() && land.sharpCount === 1) used.busy = findExtent(j.slot.levels, 0, W * H).then(x => { if (x) used.goal = x; }).finally(() => { used.busy = null; });
 }
 /* Which point of the map does one see at the point (x, y) of the screen, and how far is it from the eye? Only the graphics card knows the land, so the answer comes a little
-   later, as a call of use(x, y, distance); if there is no land at that point, it does not come. Of several questions that wait, only the last one is asked.
+   later, as a call of use(x, y, distance); if there is no land at that point, it does not come. Of several questions by the same one (`who`) that wait, only the last one is asked.
    Each time we also learn how high the land below the eye is. */
-let question = null, picking = false, picks = 0;   // picks: how often the land has been forgotten; an answer from before that does not count
-async function pick(x, y, use) {
-  question = { x, y, use };
+const questions = new Map();   // the camera's (and the mouse buttons'), the Julia set's and the calculator's
+let picking = false, picks = 0;   // picks: how often the land has been forgotten; an answer from before that does not count
+async function pick(x, y, use, who = 'camera') {
+  questions.set(who, { x, y, use });
   if (picking) return;
   picking = true;
-  try { while (question && device && front && land.atlas && aloft()) {
-    const q = question, number = picks;
-    question = null;
+  try { while (questions.size && device && front && land.atlas && aloft()) {
+    const [who, q] = questions.entries().next().value, number = picks;
+    questions.delete(who);
     useScreen(); landNumbers(cursorBuffer, [q.x, q.y]);
     const enc = device.createCommandEncoder(), cp = enc.beginComputePass();
     cp.setPipeline(pipes.pick); cp.setBindGroup(0, bind(pipes.pickLayout, { buffer: screenBuffer }, { buffer: land.atlas }, { buffer: land.peaks }, { buffer: cursorBuffer }, { buffer: foundBuffer }));
@@ -2625,13 +2850,13 @@ async function pick(x, y, use) {
     const [a, b, t, ring, under] = new Float32Array(pickedBuffer.getMappedRange().slice(0));
     pickedBuffer.unmap();
     if (number !== picks) continue;
-    camera.under = under;
+    camera.under = Math.min(under, 2 ** 127);   // (far outside the set, in a deep view, the land can be higher than the largest number on the card)
     if (ring >= 0 && q.use) q.use(a + W / 2, b + H / 2, t);
-  } } finally { picking = false; }   // (an error must not stop all later questions)
+  } } finally { picking = false; questions.clear(); }   // (an error must not stop all later questions)
 }
 /* The same if all the land were at the altitude z, or 0: good enough until the answer comes */
 function ground(x, y, z = 0) {
-  const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (x - W / 2) * right[i] + (H / 2 - y) * up[i]), length = Math.hypot(...d);
+  const { ahead } = axes(), d = direction(x - W / 2, H / 2 - y), length = Math.hypot(...d);
   const above = camera.base - ahead[2] - z, far = d[2] < 0 && above > 0 ? Math.min(above / -d[2] * length, FAR * W) : FAR * W, t = far / length;
   return [W / 2 - ahead[0] + t * d[0], H / 2 - ahead[1] + t * d[1], far];
 }
@@ -2824,7 +3049,7 @@ function grasp(e) {
   const r = field.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   pick(x, y, (a, b, t) => {
     if (g !== gesture) return;
-    const { right, up, ahead } = axes(), d = [0, 1, 2].map(i => ahead[i] + (x - W / 2) * right[i] + (H / 2 - y) * up[i]);
+    const d = direction(x - W / 2, H / 2 - y);
     g.z = eye + t * d[2] / Math.hypot(...d);
     hold(a - W / 2, b - H / 2); shiftTo(g.last);
   });
@@ -2856,7 +3081,7 @@ function drawRectangle() {
   Object.assign(el.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' });
 }
 function enlarge([x, y, w, h]) {
-  const s = Math.max(w / W, h / H);
+  const s = Math.max(w / W, h / H) * (aloft() ? camera.lens : 1);   // (so that the rectangle fills the screen, whatever the lens)
   if (!(s > 0)) return;
   const u = makeView(view.x, view.y, view.p, times(view.unit, s));
   const [dx, dy] = fromCenter(x + w / 2, y + h / 2);
@@ -2874,9 +3099,10 @@ function endGesture(finish) {
   gesture = null; halted = false; drawRectangle(); field.style.cursor = '';
   if (r) enlarge(r);
   if (g.kind === 'wait' && finish && !g.out && !g.target) {   // (a short click; on the land it can be over before the answer to the question which point that is)
-    const use = (x, y) => {
+    const use = (x, y, far) => {
       const point = pointFrom(...fromCenter(x, y));
-      if (calc.open) beginOrbit(asFraction(point)); else if (!JULIA) fixJulia(point);   // (one or the other, so that the main window's orbits do not change those of the Julia window)
+      if (calc.open) beginOrbit(asFraction(point)); else if (!JULIA && julia.shown !== 'off') fixJulia(point);   // (one or the other, so that the main window's orbits do not change those of the Julia window)
+      else if (!g.closing && !(camera.look && performance.now() - camera.look.began < HOLD)) { if (aloft()) lookAt(g.sx - W / 2, H / 2 - g.sy, far); else lookAt(g.x - W / 2, H / 2 - g.y); }   // (not for the second click of a double click)
     };
     if (aloft()) pick(g.sx, g.sy, use); else use(g.x, g.y);
   }
@@ -2892,7 +3118,7 @@ field.addEventListener('pointerdown', e => {
   field.setPointerCapture(e.pointerId);
   if (e.button === 1) { swing = [e.clientX, e.clientY]; return; }
   if (e.button === 0 && e.shiftKey) { grasp(e); return; }
-  const g = gesture = { kind: 'wait', button: e.button, out: e.button === 2, clientX: e.clientX, clientY: e.clientY, timer: setTimeout(() => {
+  const g = gesture = { kind: 'wait', closing: !!document.querySelector('.menu.open:not(#calc-menu)'), button: e.button, out: e.button === 2, clientX: e.clientX, clientY: e.clientY, timer: setTimeout(() => {
     if (gesture && gesture.kind === 'wait') { gesture.kind = 'zoom'; dirty = true; wakeUp(); }
   }, HOLD) };
   locate(e, (x, y, far) => { Object.assign(g, { x0: x, y0: y, far }); if (g.kind !== 'rect') Object.assign(g, { x, y }); });
@@ -2901,7 +3127,7 @@ field.addEventListener('pointerleave', () => { julia.cursor = null; });
 field.addEventListener('pointermove', e => {
   julia.cursor = e;
   if (swing) {   // half a turn for the width of the field, a quarter for its height
-    aim(-90 * (e.clientY - swing[1]) / field.clientHeight, -180 * (e.clientX - swing[0]) / field.clientWidth);
+    aim(-90 * (e.clientY - swing[1]) / field.clientHeight / long(), -180 * (e.clientX - swing[0]) / field.clientWidth / long());
     swing = [e.clientX, e.clientY];
   }
   const g = gesture;
@@ -2915,7 +3141,7 @@ field.addEventListener('pointermove', e => {
   });
 });
 field.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // (no automatic scrolling)
-field.addEventListener('wheel', e => { e.preventDefault(); aim(-e.deltaY / 20, 0); }, { passive: false });   // (a notch is 100)
+field.addEventListener('wheel', e => { e.preventDefault(); aim(-e.deltaY / 20 / long(), 0); }, { passive: false });   // (a notch is 100)
 window.addEventListener('pointerup', e => { if (e.button === 1) swing = null; if (gesture && e.button === gesture.button) endGesture(true); });
 const letGo = () => { endGesture(false); swing = null; held.clear(); };
 field.addEventListener('pointercancel', letGo);
@@ -2933,10 +3159,19 @@ function go(i) {
   if (gesture || i < 0 || i >= views.length) return;
   const { target, course: c } = stopped ? stopped.gesture : {}, v = views[i];   // (from a Z that was stopped to its end: with the tilt and the turn it has there)
   if (c && +$('opt-tilt').value === c.now.tilt && +$('opt-turn').value === c.now.turn && v.unit.m === target.unit.m && v.unit.e === target.unit.e && Math.hypot(...offset(v, target)) < 1) { if (c.land) setTilt(c.to.tilt); setTurn(c.to.turn); }
-  at = i; setView(refit(views[i])); views[i] = view; showButtons();
+  const { gaze } = views[i];
+  camera.look = null;
+  if (gaze) { setTilt(gaze.tilt); setTurn(gaze.turn); }   // (between looking at two points the camera has turned)
+  at = i; setView(refit(views[i])); view.gaze = gaze; views[i] = view; showButtons();
   log('Back to the view: ' + describe(view));
 }
-function goHome() { if (!gesture && view && !view.home) { setView(homeView()); remember(); } }
+function goHome() {
+  if (gesture || !view) return;
+  $('opt-up').checked = false;
+  if (lensGoal() > 1) $('opt-lens').value = 36;   // (a longer lens would show a small part of it only)
+  showCamera();
+  if (!view.home) { setView(homeView()); remember(); }
+}
 function showButtons() { $('cmd-back').disabled = at <= 0; $('cmd-forward').disabled = at >= views.length - 1; }
 
 /* ======================== FILES ========================
@@ -2985,8 +3220,8 @@ async function iterations(slot) {
            pixelsOutside: outside, pixelsInside: inside, pixelsUndecided: n - outside - inside };
 }
 const SETTINGS = { arithmetic: 'opt-arithmetic', stopAtPrecisionLimit: 'opt-stop', rectangle: 'opt-shape', doublingsPerSecond: 'opt-speed', secondsPerRound: 'opt-circle', secondsToRest: 'opt-rest', coloring: 'opt-coloring',
-                   adaptToView: 'opt-adapt', periodDoublings: 'opt-period', turnAround: 'opt-around', factor: 'opt-factor', palette: 'opt-palette', spread: 'opt-spread', smoothColors: 'opt-smooth', evenBrightness: 'opt-even',
-                   pointsPerPixel: 'opt-samples', altitude: 'opt-altitude', heightDoublings: 'opt-height', lightDirection: 'opt-light', lightElevation: 'opt-elevation', cutOff: 'opt-cut', tilt: 'opt-tilt', turn: 'opt-turn', zoomFromAbove: 'opt-descent',
+                   adaptToView: 'opt-adapt', periodDoublings: 'opt-period', turnAround: 'opt-around', factor: 'opt-factor', palette: 'opt-palette', spread: 'opt-spread', wholeIterations: 'opt-whole', evenBrightness: 'opt-even',
+                   pointsPerPixel: 'opt-samples', altitude: 'opt-altitude', heightDoublings: 'opt-height', lightDirection: 'opt-light', lightElevation: 'opt-elevation', cutOff: 'opt-cut', focalLength: 'opt-lens', fisheye: 'opt-fisheye', circularFisheye: 'opt-circular', lookingUp: 'opt-up', tilt: 'opt-tilt', turn: 'opt-turn', zoomFromAbove: 'opt-descent',
                    colorScale: 'opt-scale', axes: 'opt-axes', axesColor: 'opt-axes-color' };
 const COLORS = { setColor: 'set', closeColor: 'close', farColor: 'far', plainColor: 'plain' };
 function describeScene(counts = null) {
@@ -3032,13 +3267,14 @@ function applyScene(d) {
   if (![width, height, unit.m].every(x => x > 0) || ordinary(unit) > 4) throw new Error('its rectangle has no size that can be shown');
   const p = Math.ceil((64 - log2Of(unit)) / 64) * 64, v = { x: fromDecimal(center.x, p), y: fromDecimal(center.y, p), p, unit, W: width, H: height };
   // only what the file has and this version knows is set
-  const given = d.settings ? { altitude: 'none', evenBrightness: false, tilt: 0, turn: 0, axes: false, colorScale: false, turnAround: false, ...d.settings } : {};   // (scenes of older versions do not mention these)
-  if (given.coloring === 'mixed' && given.periodDoublings === undefined) given.smoothColors = false;   // (before version 49 two colors were never smooth)
+  const given = d.settings ? { altitude: 'none', evenBrightness: false, focalLength: 36, fisheye: false, circularFisheye: false, lookingUp: false, tilt: 0, turn: 0, axes: false, colorScale: false, turnAround: false, ...d.settings } : {};   // (scenes of older versions do not mention these)
+  if (d.settings && given.wholeIterations === undefined) given.wholeIterations = given.smoothColors === false || given.coloring === 'mixed' && given.periodDoublings === undefined;   // (before version 84 the option was the opposite, and before version 49 two colors were never smooth)
   for (const name in SETTINGS) {
     const c = $(SETTINGS[name]), x = given[name];
     if (x === undefined || c.tagName === 'SELECT' && ![...c.options].some(o => o.value === String(x))) continue;
     if (c.type === 'checkbox') c.checked = x === true; else c.value = x;
     if (name === 'arithmetic') arithmetic = x;
+    if (name === 'focalLength') showCamera();   // (the largest tilt depends on it)
   }
   for (const name in COLORS) if (Array.isArray(given[name]) && given[name].length === 3) {
     chosen[COLORS[name]] = given[name].map(byte);
@@ -3272,15 +3508,15 @@ const tenTo = k => '\u00d710' + [...String(k)].map(c => SUPERSCRIPT[c]).join('')
 function scientific(x) { const [m, e] = exponential(x, 2).split('e'); return m + tenTo(+e); }
 const size = (w, h) => [w, h].map(x => ordinary(x) < 0.001 ? scientific(x) : ordinary(x).toPrecision(3)).join(' by ');
 function showStatus() {
-  const digits = digitsOf(view), magnification = quotient(homeView().unit, view.unit), m = ordinary(magnification);
+  const digits = digitsOf(view), shown = aloft() ? times(view.unit, 1 / camera.lens) : view.unit, magnification = quotient(homeView().unit, shown), m = ordinary(magnification);   // shown: what one pixel in the middle shows
   const y = toDecimal(view.y < 0n ? -view.y : view.y, view.p, digits);
   const mag = m < 1e6 ? m.toLocaleString('en-US', { maximumSignificantDigits: 4 }) : scientific(magnification);
-  let s = (gesture && gesture.kind === 'rect' ? 'Rectangle ' + size(...rectangle().slice(2).map(x => times(view.unit, x))) : 'Size ' + size(times(view.unit, W), times(view.unit, H))) +
+  let s = (gesture && gesture.kind === 'rect' ? 'Rectangle ' + size(...rectangle().slice(2).map(x => times(view.unit, x))) : 'Size ' + size(times(shown, W), times(shown, H))) +
     `  \u00b7  Magnification ${mag}`;   // (the center comes last: it can have hundreds of digits)
   if (JULIA) s = 'Julia: ' + (parent === window ? `z^${power} + c, c = ${complexText(fn.c.re, fn.c.im)}  \u00b7  ` : power === 2 ? '' : `z^${power} + c  \u00b7  `) + s;   // (in the panel, c is in the title)
   else if (power !== 2) s = `z^${power} + c  \u00b7  ` + s;
   const j = job && (job.main || job.base || job);
-  if (aloft()) s += `  \u00b7  Tilt ${Math.round(camera.tilt)}\u00b0, turn ${Math.round(camera.turn)}\u00b0` + (land.sharpCount ? `  \u00b7  ${land.sharpCount} points per pixel` : '');
+  if (aloft()) s += `  \u00b7  Tilt ${Math.round(camera.tilt)}\u00b0, turn ${Math.round(camera.turn)}\u00b0` + (usualLens() ? '' : `, ${+(36 * camera.lens).toPrecision(3)} mm${camera.bend < 1 ? circular() ? ' circular fisheye' : ' fisheye' : ''}`) + (camera.skyward ? ', looking up' : '') + (land.sharpCount ? `  \u00b7  ${land.sharpCount} points per pixel` : '');
   else if (j) s += `  \u00b7  ${j.reached.toLocaleString('en-US')} iterations` +
     (zooming() || averaged() ? '' : j.undecided ? `, ${j.undecided.toLocaleString('en-US')} points undecided` : ', all points decided');
   if (!aloft() && camera.turn) s += `  \u00b7  Turn ${Math.round(camera.turn)}\u00b0`;
@@ -3336,7 +3572,7 @@ function closePage() {
   setTimeout(() => say('The browser does not let the page close itself here: Ctrl+W closes the tab.'), 300);
 }
 const commands = { 'cmd-keys': toggleKeys, 'cmd-default': () => location.reload(), 'cmd-home': goHome, 'cmd-back': () => go(at - 1), 'cmd-forward': () => go(at + 1),
-  'cmd-approach': approachOrStop, 'cmd-circle': () => circle(1), 'cmd-circle-back': () => circle(-1), 'cmd-full': toggleFullScreen, 'cmd-down': () => aim(-90, -$('opt-turn').value), 'cmd-load': chooseScene, 'cmd-png': () => save('picture'), 'cmd-json': () => save('scene'), 'cmd-log': () => save('log'),
+  'cmd-approach': approachOrStop, 'cmd-circle': () => circle(1), 'cmd-circle-back': () => circle(-1), 'cmd-full': toggleFullScreen, 'cmd-down': () => { if (!(+$('opt-tilt').value > 0) && !$('opt-up').checked) { $('opt-lens').value = 36; $('opt-fisheye').checked = $('opt-circular').checked = false; } aim(-90, -$('opt-turn').value); }, 'cmd-load': chooseScene, 'cmd-png': () => save('picture'), 'cmd-json': () => save('scene'), 'cmd-log': () => save('log'),
   'cmd-video': toggleVideo, 'cmd-snap': () => save('picture', 'scene', 'log') };
 document.querySelectorAll('.example a, .example button').forEach(b => b.addEventListener('click', () => { closeMenus(); if (b.dataset.scene) showExample(b.dataset.scene); }));
 for (const id in commands) $(id).addEventListener('click', () => { closeMenus(); commands[id](); });
@@ -3368,6 +3604,8 @@ function showValues() {
   $('val-elevation').textContent = $('opt-elevation').value + '\u00b0'; showCamera(); recolor();
 }
 function showCamera() {   // what concerns only how the land is looked at, not its colors
+  $('opt-lens').disabled = $('opt-lens-slider').disabled = circular();
+  $('opt-tilt').max = maxTilt(); $('opt-lens-slider').value = Math.log10(focal());
   ['tilt', 'turn'].forEach(x => { $('val-' + x).textContent = Math.round($('opt-' + x).value) + '\u00b0'; });
   $('axes-row').hidden = !$('opt-axes').checked; $('calc-axes').classList.toggle('on', $('opt-axes').checked); $('calc-scale').classList.toggle('on', $('opt-scale').checked); $('cmd-circle').disabled = $('cmd-circle-back').disabled = !(+$('opt-tilt').value > 0); $('circle-row').hidden = $('cmd-circle').disabled; $('opt-circle-slider').value = secondsPerRound();
   $('video-descent').checked = $('opt-descent').checked; showKinds();   // (the same setting in the form for a video)
@@ -3379,15 +3617,15 @@ function showRows() {   // only the settings that apply
   for (const { value } of $('opt-coloring').options)
     document.querySelectorAll('.row.' + value).forEach(r => { r.hidden = $('opt-coloring').value !== value; });
   const adapts = $('opt-adapt').checked;
-  document.querySelectorAll('.row.smooth').forEach(r => { r.hidden = $('opt-coloring').value === 'plain'; });
+  document.querySelectorAll('.row.whole').forEach(r => { r.hidden = $('opt-coloring').value === 'plain'; });
   document.querySelectorAll('.row.adapting').forEach(r => { r.hidden ||= !adapts; });
-  document.querySelectorAll('.row.period').forEach(r => { r.hidden ||= adapts; });
+  document.querySelectorAll('.row.period').forEach(r => { r.hidden ||= adapts || $('opt-whole').checked; });
   document.querySelectorAll('.row.relief').forEach(r => { r.hidden = $('opt-altitude').value === 'none'; });
   document.querySelectorAll('.row.plateau').forEach(r => { r.hidden = !ALTITUDES[$('opt-altitude').value].plateau; });
   recolor();
 }
 ['set', 'close', 'far', 'plain'].forEach(colorRow);
-['opt-coloring', 'opt-adapt'].forEach(id => $(id).addEventListener('input', showRows));
+['opt-coloring', 'opt-adapt', 'opt-whole'].forEach(id => $(id).addEventListener('input', showRows));
 $('opt-samples').addEventListener('input', recolor);
 const computeAgain = () => { vicinity.view = null; forgetPast(); if (view) { setView({ ...view }); if (!gesture) views[at] = view; } };   // (a zoom to a target can be under way)
 /* The function has been changed: nothing that was computed before may be mixed with what comes now, but the last picture stays on the screen until the next one is ready */
@@ -3410,10 +3648,13 @@ $('opt-power-slider').addEventListener('input', () => { powering = true; setPowe
 $('opt-power-slider').addEventListener('change', () => { powering = false; computeAgain(); });
 $('opt-arithmetic').addEventListener('input', () => { arithmetic = $('opt-arithmetic').value; showRows(); computeAgain(); });
 $('opt-altitude').addEventListener('input', () => { showRows(); if (front && front.measured !== measuring()) computeAgain(); });
-['opt-speed', 'opt-spread', 'opt-palette', 'opt-smooth', 'opt-even', 'opt-factor', 'opt-around', 'opt-period', 'opt-height', 'opt-light', 'opt-elevation'].forEach(id => $(id).addEventListener('input', showValues));
+['opt-speed', 'opt-spread', 'opt-palette', 'opt-whole', 'opt-even', 'opt-factor', 'opt-around', 'opt-period', 'opt-height', 'opt-light', 'opt-elevation'].forEach(id => $(id).addEventListener('input', showValues));
 $('opt-circle-slider').addEventListener('input', () => { $('opt-circle').value = $('opt-circle-slider').value; showCamera(); });
 $('opt-circle').addEventListener('change', () => { $('opt-circle').value = secondsPerRound(); });
-['opt-tilt', 'opt-turn', 'opt-circle', 'opt-rest', 'opt-descent', 'opt-cut', 'opt-axes', 'opt-axes-color', 'opt-scale'].forEach(id => $(id).addEventListener('input', showCamera));
+$('opt-lens-slider').addEventListener('input', () => { const f = 10 ** $('opt-lens-slider').value; $('opt-lens').value = +f.toPrecision(f < 100 ? 2 : 3); showCamera(); });
+$('opt-lens-slider').addEventListener('dblclick', () => { $('opt-lens').value = 36; showCamera(); });
+[['opt-fisheye', 'opt-circular'], ['opt-circular', 'opt-fisheye'], ['opt-tilt', 'opt-up']].forEach(([id, other]) => $(id).addEventListener('input', () => { $(other).checked = false; }));   // (one kind of fisheye at a time; and a tilt that is set by hand ends looking up)
+['opt-tilt', 'opt-turn', 'opt-lens', 'opt-fisheye', 'opt-circular', 'opt-up', 'opt-circle', 'opt-rest', 'opt-descent', 'opt-cut', 'opt-axes', 'opt-axes-color', 'opt-scale'].forEach(id => $(id).addEventListener('input', showCamera));
 // (a control that has been used gives the keyboard back to the page; a number field does so at Enter)
 document.querySelectorAll('.menu-panel input:not([type=number]):not([type=text]), .menu-panel select').forEach(c => c.addEventListener('change', () => c.blur()));
 document.querySelectorAll('.menu-panel [id^=opt-]').forEach(c => c.addEventListener('change', () => log(`Setting ${c.id.slice(4)}: ${c.type === 'checkbox' ? c.checked : c.value}`)));
@@ -3522,7 +3763,7 @@ function juliaStep() {
   const g = gesture, e = julia.cursor;
   if (julia.follows && e && !swing && (!g || !g.target && (g.kind === 'zoom' || g.kind === 'wait'))) {
     if (g && g.anchor && !aloft()) near(g.anchor);   // (while we zoom, that is the point which stays)
-    else if (aloft()) { if (e !== julia.asked || dirty) { julia.asked = e; const r = field.getBoundingClientRect(); pick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, (a, b) => { if (julia.follows) near(pointFrom(a - W / 2, b - H / 2)); }); } }
+    else if (aloft()) { if (e !== julia.asked || dirty) { julia.asked = e; const r = field.getBoundingClientRect(); pick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, (a, b) => { if (julia.follows) near(pointFrom(a - W / 2, b - H / 2)); }, 'julia'); } }
     else near(pointFrom(...placeAt(e, 0)));
   }
   const told = julia.told;
@@ -3537,8 +3778,8 @@ function juliaStep() {
    to compute its next picture. All of the main window's rectangle is visible in the Julia window; if that has another shape, there is more on two sides.
    To match, the Julia window shows the points c + u (w - c) for the points w of the main one: Near a point c where the orbit of 0 lands on a repelling cycle, the n-th iterate of 0 changes with c as fast
    as (P^(n-1))'(c) u, and that of a point z near c changes with z as fast as (P^(n-1))'(c), where u = the sum over k >= 0 of 1 / (P^k)'(c); so u is what both sets differ by near c (Tan Lei). */
-let led = false, together = false;   // led: does this window follow the other one's motion? together: is this a Julia window that shows the main one's rectangle?
-const stance = () => ({ view, W, H, tilt: +$('opt-tilt').value, turn: +$('opt-turn').value, speed: speed(), busy: !!film, zoom: zooming() && !gesture.led ? gesture : null,
+let led = false, ledOnLand = false, together = false;   // led: does this window follow the other one's motion? ledOnLand: and is the other one's picture the land, even if its tilt is 0 for a moment? together: is this a Julia window that shows the main one's rectangle?
+const stance = () => ({ view, W, H, tilt: +$('opt-tilt').value, turn: +$('opt-turn').value, now: [camera.tilt, camera.turn - camera.extra, camera.lens, camera.bend, camera.rim, camera.skyward], lens: focal(), glass: ['opt-fisheye', 'opt-circular', 'opt-up'].map(id => $(id).checked), land: aloft(), speed: speed(), busy: !!film, zoom: zooming() && !gesture.led ? gesture : null,
   moving: !led && camera.moving || !!gesture && !gesture.led && (zooming() || shifting() || !!gesture.target) });
 /* match: null, or { c, re, im }: the rectangle is to be turned and scaled about c by that factor */
 function take(s, match) {
@@ -3551,15 +3792,18 @@ function take(s, match) {
   };
   const k = JULIA ? Math.max(s.W / W, s.H / H) : Math.min(s.W / W, s.H / H), g = s.zoom, a = carry(s.view), v = makeView(a.x, a.y, a.p, times(s.view.unit, match ? k * Math.hypot(match.re, match.im) : k));
   if (led && !s.moving) { camera.moving = false; wakeUp(); }   // (at once: otherwise this window would seem to be moving by itself for a moment, and lead)
-  together = JULIA; led = s.moving;
+  together = JULIA; ledOnLand = s.moving && s.land && aloft(); led = s.moving;
   if (JULIA) turnFor(match);
+  if (focal() !== s.lens || stance().glass.join() !== s.glass.join()) { $('opt-lens').value = s.lens; ['opt-fisheye', 'opt-circular', 'opt-up'].forEach((id, i) => { $(id).checked = s.glass[i]; }); showCamera(); }
   if (+$('opt-tilt').value !== s.tilt || +$('opt-turn').value !== s.turn) { $('opt-tilt').value = s.tilt; $('opt-turn').value = s.turn; showCamera(); }
+  if (led) { if (ledOnLand) [camera.tilt, , camera.lens, camera.bend, camera.rim, camera.skyward] = s.now; camera.turn = around(s.now[1] + camera.extra); dirty = true; wakeUp(); }   // (it does not glide there by itself, or it would lag behind)
   if (led && ALTITUDES[$('opt-altitude').value].pixels) scaleLift(ratio(view.unit, v.unit));
   if (g) {
     const x = (g.x - s.W / 2) / k + W / 2, y = (g.y - s.H / 2) / k + H / 2;
     gesture = { kind: 'zoom', led: true, out: g.out, speed: s.speed, x, y, outside: x < 0 || x > W || y < 0 || y > H, anchor: g.anchor && { ...carry(g.anchor), px: x, py: y } };
   } else if (gesture && gesture.led) gesture = null;
-  if (!sameRectangle(v, view) || view.turn !== camera.turn) setView(v);
+  const still = !led && match && JULIA && Math.abs(ratio(v.unit, view.unit) - 1) * W < 1 / 256 && Math.hypot(...offset(v, view)) < 1 / 256;   // (only rounded otherwise)
+  if (!still && !sameRectangle(v, view) || view.turn !== camera.turn) setView(still ? { ...view } : v);
   if (!led) remember();
 }
 /* The Julia window's picture is turned at once, together with its rectangle, and does not glide */
@@ -3569,7 +3813,7 @@ function turnFor(match) {
 }
 function letLoose() {
   if (camera.extra) { $('opt-turn').value = around(+$('opt-turn').value + camera.extra); camera.extra = 0; showCamera(); }   // (it stays turned as it is)
-  led = together = false; if (gesture && gesture.led) gesture = null; dirty = true; wakeUp();
+  led = ledOnLand = together = false; if (gesture && gesture.led) gesture = null; dirty = true; wakeUp();
 }
 const sameRectangle = (a, b) => a === b || a.unit.e === b.unit.e && a.unit.m === b.unit.m && a.W === b.W && a.H === b.H && offset(a, b).every(x => x === 0);
 /* The factor u for a view that is `width` wide. The sum ends where the derivative has magnified the view to the size of the whole set, because then the steps are not linear in it anymore, or where
@@ -3588,13 +3832,24 @@ function matching(c, width) {
   }
   return { c, re: best[0], im: best[1] };
 }
+/* The other way round: the factor for a rectangle of the Julia window that is `goal` wide. It belongs to the width that the main window is going to have, and that width depends on the factor: usually a few
+   steps find both. Where the factor jumps there can be no such width; then halving finds the place of the jump, so that the main window does not go to and fro between its two sides */
+function matchingBack(goal) {
+  const at = width => matching(julia.c, width), size = m => Math.hypot(m.re, m.im); let width = goal, m = at(width);
+  for (let i = 0; i < 50; i++) { const next = goal / size(m); if (!(Math.abs(next / width - 1) > 2 ** -40)) return m; width = next; m = at(width); }
+  let low = goal, high = goal;
+  while (low * size(at(low)) > goal) low /= 2;
+  while (high * size(at(high)) < goal) high *= 2;
+  for (let i = 0; i < 50; i++) { const middle = Math.sqrt(low * high); if (middle * size(at(middle)) < goal) low = middle; else high = middle; }
+  return at(high);
+}
 function shareView() {
-  const mine = stance(), theirs = julia.window.stance(), was = julia.shared, moved = (a, b) => a.moving !== b.moving || a.tilt !== b.tilt || a.turn !== b.turn || !sameRectangle(a.view, b.view);
+  const mine = stance(), theirs = julia.window.stance(), was = julia.shared, moved = (a, b) => a.moving !== b.moving || a.tilt !== b.tilt || a.turn !== b.turn || a.lens !== b.lens || a.glass.join() !== b.glass.join() || !sameRectangle(a.view, b.view);
   if (theirs.busy) return;   // (it records a video)
   const match = () => julia.linked === 'match' ? matching(julia.c, ordinary(times(view.unit, W))) : null, back = ({ c, re, im }) => ({ c, re: re / (re * re + im * im), im: -im / (re * re + im * im) });
   if (!was || mine.moving || theirs.W !== was.theirs.W || theirs.H !== was.theirs.H || moved(mine, was.mine) || julia.linked === 'match' && (was.c !== julia.c || was.fn !== fn)) julia.window.take(mine, match());
   else if (theirs.moving || moved(theirs, was.theirs)) {
-    const m = match();
+    const m = julia.linked === 'match' ? matchingBack(ordinary(times(theirs.view.unit, W * Math.min(theirs.W / W, theirs.H / H)))) : null;
     take(theirs, m && back(m));
     if (theirs.moving) julia.window.turnFor(match()); else julia.window.take(stance(), match());
   } else return;
@@ -3958,6 +4213,11 @@ const verdict = o => {
   if (run.uncertain <= calc.at + 1) s += ` From n = ${steps(run.uncertain)} on, double precision does not give all six digits.`;
   return s;
 };
+/* In a deep view the six digits hardly change. If in the picture no more than the last three of them do, in the real or in the imaginary part, the field shows the distance from the center instead, a complex number with its signs */
+const hardlyChanges = () => {
+  const extent = log2Of(times(view.unit, Math.max(W, H))) * Math.log10(2);
+  return [view.x, view.y].some(b => extent <= Math.floor(Math.log10(Math.abs(toNumber(b, view.p)))) - 5 + 3);   // (- 5: the place of the sixth digit; a part that is 0 has all its digits)
+};
 /* The point under the cursor in the second field, in the color for numbers that belong to no orbit. It comes only when the mouse or the view moves, so that after a step one sees the term */
 const neutral = () => perceived(chosen.set)[0] > 0.7 ? '#000' : '#fff';
 function hover() {
@@ -3966,11 +4226,11 @@ function hover() {
   if (e === calc.cursor && !gesture && !camera.moving) return;
   calc.cursor = e;
   const { shows } = calc, el = $('calc-b'), show = (a, b) => {
-    if (calc.cursor !== e || calc.shows !== shows || document.activeElement === el) return;   // (on the land the answer comes a little later)
-    const { x, y, p } = pointFrom(a, b);
-    el.style.color = neutral(); el.value = complexDigits({ x, y, e: BigInt(-p) });
+    if (!calc.cursor || calc.shows !== shows || document.activeElement === el) return;   // (on the land the answer comes a little later, when the cursor may have moved on; it is shown all the same, otherwise there would be none while it moves)
+    const { x, y, p } = pointFrom(a, b), apart = hardlyChanges();
+    el.style.color = neutral(); el.value = (apart ? '\u0394 = ' : '') + complexDigits({ x: apart ? x - view.x : x, y: apart ? y - view.y : y, e: BigInt(-p) });
   };
-  if (aloft()) { const r = field.getBoundingClientRect(); pick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, (x, y) => show(x - W / 2, y - H / 2)); return; }
+  if (aloft()) { const r = field.getBoundingClientRect(); pick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, (x, y) => show(x - W / 2, y - H / 2), 'hover'); return; }
   const at = placeAt(e, 0);
   if (at) show(...at);
 }
@@ -4105,20 +4365,21 @@ function drawCircle(c, [x, y]) {   // what is outside is covered with a color th
 /* ======================== DRAWING ON THE LAND ========================
    In a tilted view the axes and the orbits lie on the land. Only the graphics card knows how high that is, so they are cut into short pieces, and `drape` tells for each point its altitude and whether a mountain hides it. The answer
    comes a little later; until then, and while the view moves, the last one is drawn as the camera sees it now. What is hidden is drawn faintly.
-   over.answer: { view, items, spots, found }: items = lines { layer, color, wide, from, to }, also for the ticks, and marks and numbers at one spot; spots: x, y in pixels of that view's map; found: the altitude, and 1 if it is seen */
+   over.answer: { view, items, spots, found }: items = lines { layer, color, wide, from, to }, also for the ticks, and marks and numbers at one spot; spots: x, y in pixels of that view's map; found: the altitude, and 1 if it is seen, 0 if it is hidden, -1 if there is no land */
 const DRAPE = `
   ${LAND}
   @group(0) @binding(4) var<storage, read> spots: array<vec2f>;
   @group(0) @binding(5) var<storage, read_write> found: array<vec2f>;
   @compute @workgroup_size(64) fn drape(@builtin(global_invocation_id) g: vec3u) {
     if (g.x >= arrayLength(&spots)) { return; }
-    let p = spots[g.x]; var z = 0.0; var grain = 1.0;
+    let p = spots[g.x]; var z = 0.0; var grain = 1.0; var known = false;
     for (var r = 0u; r < u32(land.count); r++) {   // the ring that is seen there
       let ring = land.rings[r]; let q = ring.eye.xy + (p - land.eye.xy) * ring.scale;
       if (any(q < vec2f(0.0)) || any(q > vec2f(land.S - 1.0))) { continue; }
-      z = patchAt(r, q) / ring.scale; grain = 1.0 / ring.scale;
+      z = patchAt(r, q) / ring.scale; grain = 1.0 / ring.scale; known = true;
       if (distance(vec3f(p, z), land.eye) <= ring.reach) { break; }
     }
+    if (!known) { found[g.x] = vec2f(0.0, -1.0); return; }   // (there is no land)
     let d = vec3f(p, z) - land.eye; let t = length(d); let hit = meet(d / t);
     found[g.x] = vec2f(z, select(0.0, 1.0, hit.ring < 0 || hit.t > t - 4.0 * grain - 0.01 * t));   // (it lies on the land itself, which is met somewhere near it)
   }`;
@@ -4126,18 +4387,19 @@ const over = { answer: null, stale: false, busy: null, pipeline: null };
 const wanted = () => $('opt-axes').checked || calc.orbits.length > 0 || calc.circle;
 /* What is to be drawn now, cut into pieces: as many as are needed for one in every six pixels of the page, if no more than FULL come together */
 function layOut() {
-  const start = performance.now(), items = [], spots = [], { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], px = pixelRatio(), R = 0.9 * FAR * W, segments = [];
-  const depth = (x, y) => ((x - eye[0]) * ahead[0] + (y - eye[1]) * ahead[1] - eye[2] * ahead[2]) / W, near = 0.05 * W;   // of a point at altitude 0
-  const onScreen = (x, y) => { const d = [x - eye[0], y - eye[1], -eye[2]], t = depth(x, y) / W; return [d.reduce((s, v, i) => s + v * right[i], 0) / t, d.reduce((s, v, i) => s + v * up[i], 0) / t]; };
+  const start = performance.now(), items = [], spots = [], frame = sight(), { ahead } = frame, place = axes().ahead, eye = [-place[0], -place[1], W * cosTilt() + camera.base], px = pixelRatio(), R = 0.9 * FAR * W, segments = [], bent = camera.bend !== 1;
+  const depth = (x, y) => bent ? Math.hypot(x - eye[0], y - eye[1], eye[2]) : ((x - eye[0]) * ahead[0] + (y - eye[1]) * ahead[1] - eye[2] * ahead[2]) / W, near = 0.05 * W;   // of a point at altitude 0; for a fisheye, its distance
+  const onScreen = (x, y) => onto([x - eye[0], y - eye[1], -eye[2]], frame) || [HUGE, HUGE];
   const line = (s, more) => {   // only what is in front of the eye
     if (!s) return;
+    if (bent) { curve(s, more); return; }
     let [x, y, u, v] = s, a = depth(x, y), b = depth(u, v);
     if (a < near && b < near) return;
     if (a < near) { const t = (near - a) / (b - a); x += t * (u - x); y += t * (v - y); a = near; } else if (b < near) { const t = (near - b) / (a - b); u += t * (x - u); v += t * (y - v); b = near; }
     const p = onScreen(x, y), q = onScreen(u, v), side = clipped(p, q, 2 * (W + H)), whole = Math.hypot(p[0] - q[0], p[1] - q[1]);   // (beyond the screen, because the land can be high)
     if (side && (!more.fresh || more.fresh(...p, ...q))) {
       const [from, to] = whole ? [side.slice(0, 2), side.slice(2)].map(c => Math.hypot(c[0] - p[0], c[1] - p[1]) / whole) : [0, 1];
-      segments.push({ s: [x, y, u, v], a, b, from, to, long: whole * (to - from), more });
+      segments.push({ at: i => { const k = from + (to - from) * i, t = k * a / ((1 - k) * b + k * a); return [x + t * (u - x), y + t * (v - y)]; }, long: whole * (to - from), more });   // (equal steps on the screen)
       const part = more.arrows && clipped(p, q, W / 2, H / 2);
       if (part && roomForArrow(Math.hypot(part[2] - part[0], part[3] - part[1]))) {   // two points: where the arrowhead is, and another one that shows its direction
         const k = Math.hypot((part[0] + part[2]) / 2 - p[0], (part[1] + part[3]) / 2 - p[1]) / whole, first = spots.length / 2;
@@ -4145,6 +4407,20 @@ function layOut() {
         items.push({ layer: more.layer, color: more.color, wide: 2.5, arrow: true, from: first, to: first + 2 });
       }
     }
+  };
+  /* Through a fisheye a line is a curve. Its points are given by the angle at the eye, from the foot of the perpendicular on: foot + h tan(angle) along. Of these angles we need those that belong to directions in the picture,
+     which lie in a cone about the middle one */
+  const curve = ([x, y, u, v], more) => {
+    const whole = Math.hypot(u - x, v - y), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    if (!whole) return;
+    const along = [(u - x) / whole, (v - y) / whole, 0], start = [x - eye[0], y - eye[1], -eye[2]], from = dot(start, along), foot = start.map((c, i) => c - from * along[i]), h = Math.hypot(...foot);
+    const p = dot(ahead, foot) / h / W, q = dot(ahead, along) / W, middle = Math.atan2(q, p), cone = Math.cos(Math.min(3.1, 1.2 * Math.min(camera.rim, angleOf(Math.hypot(W, H) / 2)))) / Math.hypot(p, q);
+    if (cone >= 1) return;
+    const wide = cone <= -1 ? Math.PI : Math.acos(cone), a = Math.max(Math.atan2(from, h), middle - wide), b = Math.min(Math.atan2(from + whole, h), middle + wide);
+    if (!(b > a) || more.fresh && !more.fresh(...onScreen(x, y), ...onScreen(u, v))) return;
+    const at = angle => [0, 1].map(i => eye[i] + foot[i] + h * Math.tan(angle) * along[i]), long = (b - a) * W * camera.lens;
+    segments.push({ at: k => at(a + k * (b - a)), long, more });
+    if (more.arrows && roomForArrow(long)) { const first = spots.length / 2; spots.push(...at((a + b) / 2), ...at((a + b) / 2 + arrowSize() / long * (b - a))); items.push({ layer: more.layer, color: more.color, wide: 2.5, arrow: true, from: first, to: first + 2 }); }
   };
   const spot = (x, y, more) => { items.push({ from: spots.length / 2, to: spots.length / 2 + 1, ...more }); spots.push(x, y); };
   if ($('opt-axes').checked) layOutAxes(line, spot, onScreen, depth);
@@ -4162,13 +4438,21 @@ function layOut() {
     });
   }
   const every = Math.max(6 * px, segments.reduce((s, q) => s + q.long, 0) / FULL);
-  for (const { s: [x, y, u, v], a, b, from: f, to: g, long, more } of segments) {
+  for (const { at, long, more } of segments) {
     const n = Math.max(1, Math.ceil(long / every)), from = spots.length / 2;
-    for (let i = 0; i <= n; i++) { const k = f + (g - f) * i / n, t = k * a / ((1 - k) * b + k * a); spots.push(x + t * (u - x), y + t * (v - y)); }   // (equal steps on the screen)
+    for (let i = 0; i <= n; i++) spots.push(...at(i / n));
     items.push({ ...more, from, to: spots.length / 2 });
   }
   calc.cost = performance.now() - start;
   return { view, items: items.sort((a, b) => !!a.big - !!b.big), spots: Float32Array.from(spots), found: null };
+}
+function overLayout() {   // for questions about the land: drape and glimpse
+  if (!over.layout) {
+    const S = GPUShaderStage.COMPUTE, entry = (binding, type) => ({ binding, visibility: S, buffer: { type } }), ro = 'read-only-storage';
+    over.layout = device.createBindGroupLayout({ entries: [entry(0, 'uniform'), entry(1, ro), entry(2, ro), entry(3, 'uniform'), entry(4, ro), entry(5, 'storage')] });
+    over.numbers = device.createBuffer({ size: 4 * LAND_NUMBERS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  }
+  return over.layout;
 }
 async function drapeNow() {
   if (!land.atlas || !wanted()) { over.answer = null; drawOver(); return; }
@@ -4176,10 +4460,7 @@ async function drapeNow() {
   const next = layOut(), size = next.spots.byteLength, room = device.limits.maxComputeWorkgroupsPerDimension * 64;
   if (!size || next.spots.length / 2 > room) { over.answer = null; drawOver(); return; }
   if (!over.pipeline) {
-    const S = GPUShaderStage.COMPUTE, entry = (binding, type) => ({ binding, visibility: S, buffer: { type } }), ro = 'read-only-storage';
-    over.layout = device.createBindGroupLayout({ entries: [entry(0, 'uniform'), entry(1, ro), entry(2, ro), entry(3, 'uniform'), entry(4, ro), entry(5, 'storage')] });
-    over.numbers = device.createBuffer({ size: 4 * LAND_NUMBERS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    over.pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [over.layout] }), compute: { module: device.createShaderModule({ code: DRAPE }), entryPoint: 'drape' } });
+    over.pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [overLayout()] }), compute: { module: device.createShaderModule({ code: DRAPE }), entryPoint: 'drape' } });
     if (view !== next.view) { over.stale = true; return; }
   }
   const make = usage => device.createBuffer({ size, usage }), U = GPUBufferUsage, given = make(U.STORAGE | U.COPY_DST), found = make(U.STORAGE | U.COPY_SRC), copy = make(U.MAP_READ | U.COPY_DST);
@@ -4204,10 +4485,12 @@ function drawOver() {
   const start = performance.now(), layers = { axes: $('axes'), orbits: $('orbits') }, { answer } = over, on = aloft() && !!answer && !!answer.found;
   layers.axes.hidden = !on || !$('opt-axes').checked; layers.orbits.hidden = !on || !calc.orbits.length && !calc.circle || slow() && !film && (!!gesture || camera.moving);
   if (!on) return;
-  const px = pixelRatio(), { right, up, ahead } = axes(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base], k = ratio(answer.view.unit, view.unit), [ox, oy] = offset(answer.view, view), high = ALTITUDES[$('opt-altitude').value].pixels ? k : 1, near = 0.05 * W, { spots, found } = answer;
-  const at = i => {   // where the camera sees it now; null: behind it
+  const px = pixelRatio(), frame = sight(), { ahead } = frame, place = axes().ahead, eye = [-place[0], -place[1], W * cosTilt() + camera.base], k = ratio(answer.view.unit, view.unit), [ox, oy] = offset(answer.view, view), high = ALTITUDES[$('opt-altitude').value].pixels ? k : 1, near = 0.05 * W, { spots, found } = answer;
+  const at = i => {   // where the camera sees it now; null: behind it, or without land
+    if (found[2 * i + 1] < 0) return null;
     const d = [spots[2 * i] * k + ox - eye[0], spots[2 * i + 1] * k + oy - eye[1], Math.min(found[2 * i], 1e9) * high - eye[2]], t = (d[0] * ahead[0] + d[1] * ahead[1] + d[2] * ahead[2]) / W;
-    return t < near ? null : [W / 2 + (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) * W / t, H / 2 - (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) * W / t];
+    const p = camera.bend === 1 && t < near ? null : onto(d, frame);
+    return p && [W / 2 + p[0], H / 2 - p[1]];
   };
   const context = {}, texts = [];
   for (const name in layers) if (!layers[name].hidden) { context[name] = sized(layers[name]); context[name].clearRect(0, 0, W, H); }
@@ -4246,18 +4529,18 @@ function layOutAxes(line, spot, onScreen, depth) {
   const px = pixelRatio(), size = 16 * px, color = AXIS_COLORS[$('opt-axes-color').value], R = 0.9 * FAR * W, origin = offset({ x: 0n, y: 0n, p: view.p }, view), more = { layer: 'axes', color };
   const seen = origin.every(Number.isFinite) && Math.max(...origin.map(Math.abs)) < R && depth(...origin) > 0.05 * W && onScreen(...origin).every((x, i) => Math.abs(x) < (i ? H : W) / 2), cross = seen ? origin : [0, 0];
   for (const vertical of [false, true]) {
-    const center = vertical ? view.y : view.x, far = 8 * W;
+    const center = vertical ? view.y : view.x, far = 8 * W / long(), grain = size / camera.lens;
     line(vertical ? [cross[0], -R, cross[0], R] : [-R, cross[1], R, cross[1]], { ...more, wide: 1.5 });
-    let k = Math.floor((log2Of(view.unit) + Math.log2(size)) * Math.log10(2)), n = 1;
+    let k = Math.floor((log2Of(view.unit) + Math.log2(grain)) * Math.log10(2)), n = 1;
     for (; ; n === 5 ? (n = 1, k++) : n = n === 1 ? 2 : 5) {
-      const { step, marks } = marksAlong(center, k, n, far, 5 * size);
+      const { step, marks } = marksAlong(center, k, n, far, 5 * grain);
       if (!marks) continue;
       const list = marks.map(({ j, distance }) => ({ j, at: vertical ? [cross[0], -distance] : [distance, cross[1]] })).filter(m => depth(...m.at) > 0.05 * W && onScreen(...m.at).every((x, i) => Math.abs(x) < (i ? H : W) / 2));
       list.forEach(m => { m.free = true; m.near = Math.hypot(m.at[0] - cross[0], m.at[1] - cross[1]); });
       nameMarks(list, k);
       for (const m of list) {
-        const d = depth(...m.at), t = 5 * px * d / W, [x, y] = m.at;
-        if (step * W / d < size / 2 || seen && m.near < 1) continue;
+        const d = depth(...m.at), t = 5 * px * d / W / camera.lens, [x, y] = m.at;
+        if (step * W / d < grain / 2 || seen && m.near < 1) continue;
         line(vertical ? [x - t, y, x + t, y] : [x, y - t, x, y + t], { ...more, wide: 1.5 });
         const [[p, q], [u, v]] = [vertical ? [x - t, y] : [x, y - t], [x, y]].map(a => onScreen(...a));   // (does the mark lie flat on the screen? Then the axis goes up, and the number is to its left)
         spot(x, y, { ...more, text: m.text, vertical: Math.abs(u - p) > Math.abs(v - q), depth: d });
@@ -4575,7 +4858,12 @@ async function record(plan) {
     if (stop !== 'drop') {
       const text = `Saved ${file.name}: ${count.toLocaleString('en-US')} frames, ${minutes(count / fps)} minutes, ${(movie.size / 1e6).toFixed(1)} MB, made in ${minutes((performance.now() - started) / 1000)}, ${+(points / pictures).toPrecision(3)} points per pixel on the average`;
       log(text); say(text);
-      if (still) download(file.name.replace(/\.mp4$/i, '') + '.png', await still);
+      if (still) {   // a snapshot of the end, which is the present view: the last picture as it is in the video, the scene and the log
+        const name = file.name.replace(/\.mp4$/i, '');
+        download(name + '.png', await still);
+        await saveScene(name + '.json').catch(e => { log(e.message); say('The scene could not be saved: ' + e.message); });
+        saveLog(name + '-log.txt');
+      }
     }
   }
 }
