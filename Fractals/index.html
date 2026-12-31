@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=95">
+<link rel="stylesheet" href="style.css?v=106">
 </head>
 <body>
 
 <div id="menubar">
-  <span id="app-version">FRACTALS v. 95</span>
+  <span id="app-version">FRACTALS v. 106</span>
   <div class="menu">
     <button class="menu-title" style="--menu-bg: #990000" data-tip="Help with the program.">Help</button>
     <div class="menu-panel">
@@ -71,12 +71,20 @@
     </div>
   </div>
   <div class="menu main-only">
-    <button class="menu-title" style="--menu-bg: #1f6f9c" data-tip="The function that is iterated: z<sup>p</sup> + c.">Function</button>
+    <button class="menu-title" style="--menu-bg: #1f6f9c" data-tip="The function that is iterated: z<sup>p</sup> + c, or one that you type.">Function</button>
     <div class="menu-panel">
-      <div class="row formula">z &rarr; z<sup id="val-exponent">2</sup> + c</div>
-      <label class="row" data-tip="The exponent p, a number greater than 1. With 2 you see the Mandelbrot set. If p is not a whole number, z<sup>p</sup> is the principal value |z|<sup>p</sup> e<sup>ip Arg z</sup>, which jumps where z crosses the negative real axis; this tears the set apart in places.<br>Distances rest on the function being differentiable, so near such tears they are not reliable. The deep zoom works for whole numbers p; otherwise 32-bit numbers are used.">p
+      <label class="row" data-tip="<b>z^p + c:</b> with p = 2 you see the Mandelbrot set.<br><b>Your own:</b> any formula in z and c. If it is a polynomial or a quotient of polynomials, and grows faster than z far out, you can zoom in as far as you like. All others are computed in double precision, good to a magnification of about 10<sup>12</sup>.">Function
+        <select id="opt-function"><option value="power" selected>z^p + c</option><option value="own">Your own</option></select></label>
+      <label class="row own-function" data-tip="A formula in z and c, for example <b>c sin(z)</b>, <b>z^3 + c z</b>, <b>c exp(z)</b>, <b>c z (1 - z)</b> or <b>z^2 + c/z</b>. Press Enter to use it.<br>You can use + - * / ^, parentheses, numbers, i, e, pi, and exp, log, sqrt, sin, cos, tan, sinh, cosh, tanh. The sign for multiplication can be left out; 1/2z means (1/2)z. sqrt, log and powers with an exponent that is not a whole number have their principal values, so the picture can have tears.">f(z, c) =
+        <input id="formula-text" type="text" class="long" value="c sin(z)" spellcheck="false" autocomplete="off"></label>
+      <label class="row own-function" data-tip="Where the orbits begin: a number, or a formula in c. Empty the field to get a proposal: a critical point, where the derivative f<sub>z</sub> is 0, or, if there is none, a value that f approaches far out. If there is an attracting cycle, the orbit of one of those points comes to it. With another starting point the picture shows only where that point goes.<br>In a Julia set the orbits begin at the points of the picture.">Orbits begin at
+        <input id="formula-start" type="text" class="long" spellcheck="false" autocomplete="off"></label>
+      <div class="row own-function told" id="formula-slope" data-tip="The derivative with respect to z, found by the program by the rules of calculus. Together with that with respect to c it gives the distances from the set."></div>
+      <div class="row own-function told" id="formula-about"></div>
+      <div class="row formula power-function">z &rarr; z<sup id="val-exponent">2</sup> + c</div>
+      <label class="row power-function" data-tip="The exponent p, a number greater than 1. With 2 you see the Mandelbrot set. If p is not a whole number, z<sup>p</sup> is the principal value |z|<sup>p</sup> e<sup>ip Arg z</sup>, which jumps where z crosses the negative real axis; this tears the set apart in places.<br>Distances rest on the function being differentiable, so near such tears they are not reliable. The deep zoom works for whole numbers p; otherwise double precision is used.">p
         <input id="opt-power" type="number" min="1.1" max="100" step="any" value="2"></label>
-      <label class="row" data-tip="Drag to see how the set changes with p. For numbers outside the slider's range, type them above.">
+      <label class="row power-function" data-tip="Drag to see how the set changes with p. For numbers outside the slider's range, type them above.">
         <input id="opt-power-slider" type="range" min="1.1" max="6" step="0.01" value="2"></label>
     </div>
   </div>
@@ -92,7 +100,7 @@
       <label class="row point" data-tip="The real part of c. Typing a number fixes c.">Re c <input id="julia-x" type="text" class="long" spellcheck="false"></label>
       <label class="row point" data-tip="The imaginary part of c. Typing a number fixes c.">Im c <input id="julia-y" type="text" class="long" spellcheck="false"></label>
       <div class="row matched" id="julia-match" data-tip="The number u = 1 + 1/(P'(c)) + 1/(P&sup2;)'(c) + ..., with P(z) = z^p + c: near c the Julia set is u times what the main window shows. As many terms are used as matter at the present magnification."></div>
-      <div class="row point" id="julia-kind" data-tip="What the orbit of 0, the critical point, does. For whole numbers p the Julia set is connected exactly if that orbit stays bounded; otherwise it is dust."></div>
+      <div class="row point" id="julia-kind" data-tip="What the orbit of the critical point does, for z<sup>p</sup> + c that of 0. For whole numbers p the Julia set is connected exactly if that orbit stays bounded; otherwise it is dust."></div>
     </div>
   </div>
   <div class="menu">
@@ -106,7 +114,7 @@
       </label>
       <label class="row" data-tip="How many times per second the magnification doubles while a mouse button is held down. It is also the speed of flying.">Doublings per second
         <span class="val" id="val-speed"></span><input id="opt-speed" type="range" min="0.25" max="4" step="0.25" value="1"></label>
-      <label class="row" data-tip="How many digits the program computes with, and so how far you can zoom in.<br><b>Deep zoom:</b> as many digits as the magnification needs. Only if p is a whole number; otherwise double precision takes its place.<br><b>Double precision:</b> 53 binary digits, good to a magnification of about 10<sup>12</sup>.<br><b>Single precision:</b> 24 binary digits, good to about 10<sup>4</sup>.<br>With the first two, one orbit is computed with that many digits, and the graphics card computes how the orbits of all the other points differ from it.">Arithmetic
+      <label class="row" data-tip="How many digits the program computes with, and so how far you can zoom in.<br><b>Deep zoom:</b> as many digits as the magnification needs. For z<sup>p</sup> + c, if p is a whole number, and for a formula of your own, if it is a polynomial or a quotient of polynomials and grows faster than z far out; otherwise double precision takes its place.<br><b>Double precision:</b> 53 binary digits, good to a magnification of about 10<sup>12</sup>.<br><b>Single precision:</b> 24 binary digits, good to about 10<sup>4</sup>.<br>With the first two, one orbit is computed with that many digits, and the graphics card computes how the orbits of all the other points differ from it.">Arithmetic
         <select id="opt-arithmetic">
           <option value="deep" selected>Deep zoom</option>
           <option value="double">Double precision</option>
@@ -390,8 +398,9 @@ function toDecimal(b, p, digits) {
    logarithm of |z| ln|z|, which divided by |D| is the approximate distance from the set (between half and twice the true one near the
    set, by Koebe's theorem, as long as the iterates are differentiable: so not where they jump, see POWER). */
 let power = 2, powering = JULIA;   // powering: is the slider of p being dragged? (or c, which can change at any time)
-/* The present function: p, and for a Julia set c as { x, y, p, re, im }. Another one is another object, and nothing computed for different ones may be mixed */
-let fn = { power, c: JULIA ? { x: 0n, y: 0n, p: 64, re: 0, im: 0 } : null };
+/* The present function: p, or a formula of the user's instead (see FORMULAS; `power` is then the last p, and means nothing), and for a Julia set c as { x, y, p, re, im }. Another one is another object, and nothing computed for different ones may be mixed */
+let fn = { power, c: JULIA ? { x: 0n, y: 0n, p: 64, re: 0, im: 0 } : null, formula: null };
+const functionName = () => fn.formula ? `f(z, c) = ${fn.formula.text}` : `z^${power} + c`;
 const UNIT = JULIA ? 'vec2f(0.0, 0.0)' : 'vec2f(1.0, 0.0)';   // the derivative of c with respect to the pixel's point, which is z(0) for a Julia set and c otherwise
 const SQUARE = `
       fn start(c: vec2f) -> vec2f { return vec2f(0.0); }
@@ -459,6 +468,7 @@ const furthest = a => { let b = bound(power) + a; for (let k = 0, old = 0; k < 1
 const square = b => ({ xmin: -b, xmax: b, ymin: -b, ymax: b });
 const HIGHEST = 0.65;   // for p = 2 and any c of the Mandelbrot set |Re z| <= 2, but |Im z| stays below 1.3 (largest found: 1.18, 12/23/2026)
 function wholeSet() {
+  if (fn.formula) return fn.formula.whole;
   if (!JULIA) return extent();
   const { xmin, xmax, ymax } = extent();   // the same square for all c of the Mandelbrot set, so that the picture does not jump when c moves
   const b = furthest(Math.max(-xmin, xmax, ymax, Math.hypot(fn.c.re, fn.c.im))), s = square(b);
@@ -471,8 +481,705 @@ function extent() {
   const [a, b] = [EXTENTS[i - 1], EXTENTS[i]], k = (power - a[0]) / (b[0] - a[0]);
   return rectangle(...[1, 2, 3].map(j => a[j] + k * (b[j] - a[j])));
 }
-/* A rectangle outside of which there is nothing of the set, for certain */
-const surelyAll = () => JULIA ? square(furthest(Math.hypot(fn.c.re, fn.c.im))) : power === 2 ? extent() : square(bound(power));
+/* A rectangle outside of which there is nothing of the set, for certain; for a formula, whose set has only been measured, one of twice the size, or one that is larger than anybody will look at */
+const widelyAround = ({ xmin, xmax, ymin, ymax, bounded }) => bounded ? { xmin: 1.5 * xmin - 0.5 * xmax, xmax: 1.5 * xmax - 0.5 * xmin, ymin: 1.5 * ymin - 0.5 * ymax, ymax: 1.5 * ymax - 0.5 * ymin } : square(1024);
+const surelyAll = () => fn.formula ? widelyAround(fn.formula.whole) : JULIA ? square(furthest(Math.hypot(fn.c.re, fn.c.im))) : power === 2 ? extent() : square(bound(power));
+
+/* ======================== FORMULAS ========================
+   Any other function f(z, c) that the user has typed. The text becomes a list of steps, each one operation on the results of earlier ones (`node`s; equal ones exist only once). The derivatives with respect
+   to z and to c are made from it by the rules of calculus, one rule for each operation, and are such steps again. From the steps come a program for the graphics card, which computes z and dz/dc together, and one in
+   JavaScript, for what must be known beforehand: where the orbits begin, how fast they grow, and how large the set is. In double precision, too: see DEEP ZOOM. */
+class Steps {
+  constructor() { this.known = new Map(); this.slopes = new Map(); this.z = this.node('z'); this.c = this.node('c'); this.slope = this.node('D'); }   // D: the present derivative of z
+  node(op, ...a) {   // a: earlier nodes; for a number its two parts, and for a power the exponent last
+    const key = [op, ...a.map(x => typeof x === 'number' ? 'n' + x : x.id)].join();
+    if (!this.known.has(key)) this.known.set(key, { op, a, id: this.known.size });
+    return this.known.get(key);
+  }
+  number(re, im = 0, exact = fractions(re, im)) {   // exact: its true value, for the deep zoom, which must know 1/3 to all places (see EXACT)
+    const a = [re || 0, im || 0], key = `number ${a} ${exact && exactText(exact)}`;   // (|| 0: not -0)
+    if (!this.known.has(key)) this.known.set(key, { op: 'number', a, id: this.known.size, exact });
+    return this.known.get(key);
+  }
+  add(a, b) { return isNumber(a) && isNumber(b) ? this.number(a.a[0] + b.a[0], a.a[1] + b.a[1], EXACT.add(a.exact, b.exact)) : isEqual(a, 0) ? b : isEqual(b, 0) ? a : b.op === 'neg' ? this.sub(a, b.a[0]) : this.node('add', a, b); }
+  sub(a, b) { return isNumber(a) && isNumber(b) ? this.number(a.a[0] - b.a[0], a.a[1] - b.a[1], EXACT.sub(a.exact, b.exact)) : isEqual(b, 0) ? a : isEqual(a, 0) ? this.neg(b) : a === b ? this.number(0) : b.op === 'neg' ? this.add(a, b.a[0]) : this.node('sub', a, b); }
+  neg(a) { return isNumber(a) ? this.number(-a.a[0], -a.a[1], EXACT.sub(fractions(0, 0), a.exact)) : a.op === 'neg' ? a.a[0] : a.op === 'mul' && isNumber(a.a[0]) ? this.mul(this.neg(a.a[0]), a.a[1]) : this.node('neg', a); }
+  mul(a, b) {   // (a number comes first)
+    if (isNumber(b) && !isNumber(a)) [a, b] = [b, a];
+    if (isNumber(a)) {
+      if (isNumber(b)) return this.number(...COMPLEX.mul(a.a, b.a), EXACT.mul(a.exact, b.exact));
+      if (isEqual(a, 0)) return a;
+      if (isEqual(a, 1)) return b;
+      if (isEqual(a, -1)) return b.op === 'neg' ? b.a[0] : b.op === 'mul' && isNumber(b.a[0]) ? this.mul(this.neg(b.a[0]), b.a[1]) : this.node('neg', b);
+      if (b.op === 'mul' && isNumber(b.a[0])) return this.mul(this.mul(a, b.a[0]), b.a[1]);
+      if (b.op === 'neg') return this.mul(this.neg(a), b.a[0]);
+    } else {
+      if (b.op === 'mul' && isNumber(b.a[0])) return this.mul(b.a[0], this.mul(a, b.a[1]));
+      if (a.op === 'mul' && isNumber(a.a[0])) return this.mul(a.a[0], this.mul(a.a[1], b));
+      if (a.op === 'neg') return this.neg(this.mul(a.a[0], b));
+      if (b.op === 'neg') return this.neg(this.mul(a, b.a[0]));
+      if (a === b) return this.power(a, 2);
+    }
+    return this.node('mul', a, b);
+  }
+  div(a, b) { return isNumber(b) ? this.mul(this.number(...COMPLEX.div([1, 0], b.a), EXACT.div(fractions(1, 0), b.exact)), a) : isEqual(a, 0) ? a : a === b ? this.number(1) : this.node('div', a, b); }
+  power(a, n) { return n === 0 ? this.number(1) : n === 1 ? a : isNumber(a) ? this.number(...COMPLEX.power(a.a, n), EXACT.power(a.exact, n)) : this.node('power', a, n); }   // n: a real number
+  raise(a, b) {   // a^b
+    if (isNumber(b) && b.a[1] === 0) return this.power(a, b.a[0]);
+    if (isEqual(a, Math.E)) return this.apply('exp', b);
+    return this.apply('exp', this.mul(b, this.apply('log', a)));
+  }
+  apply(name, a) {
+    if (name === 'ln') name = 'log';
+    if (name === 'sqrt') return this.power(a, 0.5);
+    if (name === 'tan') return this.div(this.apply('sin', a), this.apply('cos', a));
+    if (name === 'tanh') return this.div(this.apply('sinh', a), this.apply('cosh', a));
+    return isNumber(a) ? this.number(...COMPLEX[name](a.a), null) : this.node(name, a);
+  }
+  replace(f, x, by) {   // f with the node `by` in place of x
+    const done = new Map([[x, by]]);
+    for (const n of inOrder(f)) if (!done.has(n)) {
+      const a = n.a.map(t => done.get(t) || t);
+      done.set(n, ['z', 'c', 'number'].includes(n.op) ? n : ['add', 'sub', 'neg', 'mul', 'div', 'power'].includes(n.op) ? this[n.op](...a) : this.apply(n.op, a[0]));
+    }
+    return done.get(f);
+  }
+  without(f, g) {   // f - g, where terms that occur in both are left out. Answers the difference, and whether all of g has gone
+    const terms = new Map(), collect = (n, k) => {
+      const [a, b] = n.a;
+      if (n.op === 'add') { collect(a, k); collect(b, k); } else if (n.op === 'sub') { collect(a, k); collect(b, COMPLEX.mul(k, [-1, 0])); } else if (n.op === 'neg') collect(a, COMPLEX.mul(k, [-1, 0]));
+      else if (n.op === 'mul' && isNumber(a)) collect(b, COMPLEX.mul(k, a.a));
+      else { const base = isNumber(n) ? this.number(1) : n, c = COMPLEX.mul(k, isNumber(n) ? n.a : [1, 0]), old = terms.get(base) || [0, 0]; terms.set(base, [old[0] + c[0], old[1] + c[1]]); }
+    };
+    collect(f, [1, 0]); const own = new Set(terms.keys()), before = new Map(terms); collect(g, [-1, 0]);
+    const left = [...terms].filter(([, c]) => c[0] || c[1]).map(([n, c]) => this.mul(this.number(...c), n));
+    return { node: left.reduce((a, b) => this.add(a, b), this.number(0)), exact: [...terms].every(([n, c]) => own.has(n) ? !c[0] && !c[1] || before.get(n).every((x, i) => x === c[i]) : !c[0] && !c[1]) };
+  }
+  /* The derivative of a node with respect to x, that is z or c */
+  derivative(f, x) {
+    const key = f.id + ',' + x.id;
+    if (!this.slopes.has(key)) this.slopes.set(key, this.differentiate(f, x));
+    return this.slopes.get(key);
+  }
+  differentiate(f, x) {
+    if (f === x) return this.number(1);
+    if (['number', 'z', 'c'].includes(f.op)) return this.number(0);
+    const [a, b] = f.a, da = this.derivative(a, x), chain = g => isEqual(da, 0) ? da : this.mul(g(), da);
+    switch (f.op) {
+      case 'add': return this.add(da, this.derivative(b, x));
+      case 'sub': return this.sub(da, this.derivative(b, x));
+      case 'neg': return this.neg(da);
+      case 'mul': return this.add(this.mul(da, b), this.mul(a, this.derivative(b, x)));
+      case 'div': return this.div(this.sub(da, this.mul(f, this.derivative(b, x))), b);
+      case 'power': return chain(() => this.mul(this.number(b), this.power(a, b - 1)));
+      case 'exp': return chain(() => f);
+      case 'log': return this.div(da, a);
+      case 'sin': return chain(() => this.apply('cos', a));
+      case 'cos': return chain(() => this.neg(this.apply('sin', a)));
+      case 'sinh': return chain(() => this.apply('cosh', a));
+      case 'cosh': return chain(() => this.apply('sinh', a));
+    }
+  }
+}
+/* EXACT: the true value of a number in a formula. { n, m, d } stands for (n + i m) / d, with whole numbers; what comes from pi or e is an operation on such values, to be done with as many places as are wanted (see referenceWorker); null: it is not known */
+const reduced = (n, m, d) => { let a = n < 0n ? -n : n, b = m < 0n ? -m : m; for (const x of [b, d < 0n ? -d : d]) { b = x; while (b) [a, b] = [b, a % b]; } if (d < 0n) a = -a; return { n: n / a, m: m / a, d: d / a }; };
+const fractions = (x, y) => { let k = 0; if (!Number.isFinite(x + y)) return null; while (!Number.isInteger(x) || !Number.isInteger(y)) { if (++k > 1000) return null; x *= 2; y *= 2; } return reduced(BigInt(x), BigInt(y), 1n << BigInt(k)); };
+const exactText = e => e.d ? `${e.n},${e.m}/${e.d}` : `${e.op}(${[e.a, e.b].filter(Boolean).map(exactText)})`;
+const decimalFraction = text => { const [digits, power = '0'] = text.split('e'), [a, b = ''] = digits.split('.'), k = +power - b.length; return Math.abs(k) > 400 ? null : reduced(BigInt(a + b || 0) * 10n ** BigInt(Math.max(k, 0)), 0n, 10n ** BigInt(Math.max(-k, 0))); };
+const exactly = (op, whole) => (a, b) => !a || !b ? null : a.d && b.d ? whole(a, b) : { op, a, b };
+const EXACT = {
+  add: exactly('add', (a, b) => reduced(a.n * b.d + b.n * a.d, a.m * b.d + b.m * a.d, a.d * b.d)),
+  sub: exactly('sub', (a, b) => reduced(a.n * b.d - b.n * a.d, a.m * b.d - b.m * a.d, a.d * b.d)),
+  mul: exactly('mul', (a, b) => reduced(a.n * b.n - a.m * b.m, a.n * b.m + a.m * b.n, a.d * b.d)),
+  div: exactly('div', (a, b) => { const s = b.n * b.n + b.m * b.m; return s ? reduced((a.n * b.n + a.m * b.m) * b.d, (a.m * b.n - a.n * b.m) * b.d, a.d * s) : null; }),
+  power: (a, n) => {
+    if (!a || !Number.isInteger(n) || Math.abs(n) > 100) return null;
+    let w = fractions(1, 0); for (let k = 0; k < Math.abs(n); k++) w = EXACT.mul(w, a);
+    return n < 0 ? EXACT.div(fractions(1, 0), w) : w;
+  }
+};
+const isNumber = n => n.op === 'number', isEqual = (n, x) => isNumber(n) && n.a[0] === x && n.a[1] === 0;
+/* Arithmetic with complex numbers [re, im] in doubles. Powers and the logarithm have their principal values, -pi < angle <= pi */
+const limited = x => Math.max(-83, Math.min(83, x));   // (what is larger than e^83 keeps its direction, as on the card, so that exp of it can be 0; and there is room for powers of it)
+const COMPLEX = {
+  mul: ([a, b], [c, d]) => [a * c - b * d, a * d + b * c],
+  div: ([a, b], [c, d]) => { const m = Math.max(Math.abs(c), Math.abs(d)), u = c / m, v = d / m, s = u * u + v * v; return [(a * u + b * v) / s / m, (b * u - a * v) / s / m]; },
+  exp: ([a, b]) => { const r = a < -83 ? 0 : Math.exp(limited(a)); return [r * Math.cos(b), r * Math.sin(b)]; },
+  log: ([a, b], turn = 0) => [Math.log(Math.hypot(a, b)), Math.atan2(b || 0, a) + turn],   // turn: of the angle, to continue it across the negative real axis
+  sin: ([a, b]) => [Math.sin(a) * Math.cosh(limited(b)), Math.cos(a) * Math.sinh(limited(b))],
+  cos: ([a, b]) => [Math.cos(a) * Math.cosh(limited(b)), -Math.sin(a) * Math.sinh(limited(b))],
+  sinh: ([a, b]) => [Math.sinh(limited(a)) * Math.cos(b), Math.cosh(limited(a)) * Math.sin(b)],
+  cosh: ([a, b]) => [Math.cosh(limited(a)) * Math.cos(b), Math.sinh(limited(a)) * Math.sin(b)],
+  power: (z, n, turn = 0) => {
+    if (Number.isInteger(n)) { let w = [1, 0], b = z; for (let k = Math.abs(n); k; k = Math.floor(k / 2)) { if (k % 2) w = COMPLEX.mul(w, b); if (k > 1) b = COMPLEX.mul(b, b); } return n < 0 ? COMPLEX.div([1, 0], w) : w; }
+    const r = Math.hypot(...z) ** n, a = n * (Math.atan2(z[1] || 0, z[0]) + turn);
+    return r === 0 ? [0, 0] : [r * Math.cos(a), r * Math.sin(a)];
+  }
+};
+const FUNCTION_NAMES = ['sinh', 'cosh', 'tanh', 'sin', 'cos', 'tan', 'exp', 'log', 'ln', 'sqrt'], NOT_ANALYTIC = ['conj', 'abs', 'arg', 're', 'im'];
+/* The text as a node. Usual rules: ^ before * and /, those before + and -, equal ones from left to right, but a^b^c = a^(b^c). The sign for multiplication can be left out. */
+function parseFormula(text, steps, allowed = ['z', 'c']) {
+  const s = text.replace(/[\u2212\u2013]/g, '-').replace(/[\u00b7\u00d7]/g, '*').replace(/\*\*/g, '^').replace(/\u03c0/g, 'pi').replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').toLowerCase();
+  const tokens = [];
+  for (let i = 0; i < s.length;) {
+    const rest = s.slice(i); let m;
+    if ((m = /^\s+/.exec(rest))) { i += m[0].length; continue; }
+    if ((m = /^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/.exec(rest))) tokens.push({ kind: 'number', value: +m[0], exact: decimalFraction(m[0]) });
+    else if ((m = /^[-+*/^()]/.exec(rest))) tokens.push({ kind: m[0] });
+    else if ((m = /^\|/.exec(rest)) || (m = new RegExp(`^(${NOT_ANALYTIC.join('|')})\\s*\\(`).exec(rest))) throw new Error('|z|, conj, abs, arg, re and im have no complex derivative; this version cannot use them');
+    else if ((m = new RegExp(`^(${FUNCTION_NAMES.join('|')})`).exec(rest))) tokens.push({ kind: 'function', name: m[0] });
+    else if ((m = /^(pi|[eizc])/.exec(rest))) {
+      if ('zc'.includes(m[0]) && !allowed.includes(m[0])) throw new Error(`${m[0]} must not occur here`);
+      tokens.push({ kind: 'name', name: m[0] });
+    } else throw new Error(`\u201c${/^[a-z]+|^./.exec(rest)[0]}\u201d is unknown`);
+    i += m[0].length;
+  }
+  if (!tokens.length) throw new Error('there is no formula');
+  let at = 0;
+  const kind = () => at < tokens.length ? tokens[at].kind : 'end', close = () => { if (kind() !== ')') throw new Error('a ) is missing'); at++; };
+  const sum = () => { let a = product(); while (kind() === '+' || kind() === '-') a = tokens[at++].kind === '+' ? steps.add(a, product()) : steps.sub(a, product()); return a; };
+  const product = () => {
+    let a = signed(raised);
+    for (;;) {
+      if (kind() === '*') { at++; a = steps.mul(a, signed(raised)); } else if (kind() === '/') { at++; a = steps.div(a, signed(raised)); }
+      else if (['number', 'name', 'function', '('].includes(kind())) a = steps.mul(a, raised()); else return a;
+    }
+  };
+  const signed = what => { if (kind() === '-') { at++; return steps.neg(signed(what)); } if (kind() === '+') { at++; return signed(what); } return what(); };
+  const raised = () => { const a = single(); if (kind() !== '^') return a; at++; return steps.raise(a, signed(raised)); };
+  const single = () => {
+    if (kind() === 'end') throw new Error('it is not complete');
+    const t = tokens[at++];
+    if (t.kind === '(') { const a = sum(); close(); return a; }
+    if (t.kind === 'number') return steps.number(t.value, 0, t.exact);
+    if (t.kind === 'name') return { z: steps.z, c: steps.c, i: steps.number(0, 1), e: steps.number(Math.E, 0, { op: 'e' }), pi: steps.number(Math.PI, 0, { op: 'pi' }) }[t.name];
+    if (t.kind === 'function') {
+      if (kind() === '^') throw new Error(`write ${t.name}(z)^2 for the square of ${t.name}(z)`);
+      if (kind() !== '(') throw new Error(`${t.name} needs parentheses, as in ${t.name}(z)`);
+      at++; const a = sum(); close(); return steps.apply(t.name, a);
+    }
+    throw new Error(`there is a ${t.kind} too many`);
+  };
+  const result = sum();
+  if (kind() !== 'end') throw new Error(`there is a ${kind()} too many`);
+  return result;
+}
+/* The nodes that are needed for the given ones, each after those it uses */
+function inOrder(...roots) {
+  const list = [], seen = new Set(), visit = n => { if (seen.has(n)) return; seen.add(n); n.a.forEach(x => { if (typeof x === 'object') visit(x); }); list.push(n); };
+  roots.forEach(visit);
+  return list;
+}
+/* A real number as text: as a fraction, or a fraction of pi, if it is one with a small denominator */
+function neatNumber(x) {
+  for (const [unit, name, most] of [[1, '', 60], [Math.PI, 'pi', 12]]) for (let d = 1; d <= most; d++) {
+    const k = Math.round(x / unit * d);
+    if ((k || !x) && Math.abs(k) < 1e6 && Math.abs(x / unit * d - k) <= 1e-13 * Math.abs(k)) return (name && Math.abs(k) === 1 ? (k < 0 ? '-' : '') + name : k + (name && ' ' + name)) + (d > 1 ? '/' + d : '');
+  }
+  return String(+x.toPrecision(15));
+}
+/* A node as text again. level: 1 in a sum, 2 in a product, 3 as a divisor, 4 as a base */
+function asText(n, level = 0) {
+  const within = (s, own) => own < level ? `(${s})` : s, [a, b] = n.a, plainNumber = s => within(s, /^-/.test(s) ? 1 : /[ /]/.test(s) ? 2 : 5);
+  switch (n.op) {
+    case 'number': {
+      if (!b) return a === Math.E ? 'e' : plainNumber(neatNumber(a));
+      const i = Math.abs(b) === 1 ? 'i' : neatNumber(Math.abs(b)).replace(/^(.*\/.*)$/, '($1)') + ' i';
+      return a ? within(`${neatNumber(a)} ${b < 0 ? '-' : '+'} ${i}`, 1) : plainNumber((b < 0 ? '-' : '') + i);
+    }
+    case 'add': return within(`${asText(a, 1)} + ${asText(b, 1)}`, 1);
+    case 'sub': return within(`${asText(a, 1)} - ${asText(b, 2)}`, 1);
+    case 'neg': return within(`-${asText(a, 2)}`, 1);
+    case 'mul': { const s = asText(a, isNumber(a) && (!a.a[0] || !a.a[1]) ? 0 : 2), t = asText(b, 2); return within(s + (/^\d/.test(t) ? ' * ' : ' ') + t, /^-/.test(s) ? 1 : 2); }
+    case 'div': return within(`${asText(a, 2)} / ${asText(b, 3)}`, 2);
+    case 'power': { const k = neatNumber(b); return b === 0.5 ? `sqrt(${asText(a)})` : within(`${asText(a, 5)}^${/^\d+$/.test(k) ? k : `(${k})`}`, 4); }
+    case 'z': case 'c': return n.op;
+    default: return `${n.op}(${asText(a)})`;
+  }
+}
+/* The functions that have an angle, exp and the like. When it is large, single precision does not know it well enough, so the worker says what its cosine and sine are at the reference: of so many of them */
+const PHASES = 4, phasesOf = f => inOrder(f).filter(n => ['exp', 'sin', 'cos', 'sinh', 'cosh'].includes(n.op)).slice(0, PHASES);
+/* Where a formula jumps: the logarithms, and the powers whose exponent is not whole. They do when their argument crosses the negative real axis */
+const cutsOf = f => inOrder(f).filter(n => n.op === 'log' || n.op === 'power' && !Number.isInteger(n.a[1]));
+/* In JavaScript: a function of the parts of z and c, which returns the parts of the given nodes in one list. As text, for the worker, it has one more argument: how far the angle is to be turned at each of the cuts */
+function inJavaScript(...roots) { const run = new Function('C', 'zx', 'zy', 'cx', 'cy', asProgram(roots)); return (zx, zy, cx, cy) => run(COMPLEX, zx, zy, cx, cy); }
+function asProgram(roots, cuts = []) { return `${programLines(inOrder(...roots), cuts).join('\n')}\nreturn [${roots.map(r => `x${r.id}, y${r.id}`).join(', ')}];`; }
+function programLines(nodes, cuts = []) {
+  return nodes.map(n => {
+    const [a, b] = n.a, x = `x${n.id}`, y = `y${n.id}`, A = a && a.id, B = b && b.id, turn = cuts.includes(n) ? `, T[${cuts.indexOf(n)}]` : '', both = (p, q) => `const ${x} = ${p}, ${y} = ${q};`;
+    switch (n.op) {
+      case 'number': return both(a, b);
+      case 'z': return both('zx', 'zy'); case 'c': return both('cx', 'cy');
+      case 'add': return both(`x${A} + x${B}`, `y${A} + y${B}`); case 'sub': return both(`x${A} - x${B}`, `y${A} - y${B}`); case 'neg': return both(`-x${A}`, `-y${A}`);
+      case 'mul': return both(`x${A} * x${B} - y${A} * y${B}`, `x${A} * y${B} + y${A} * x${B}`);
+      case 'div': return `const [${x}, ${y}] = C.div([x${A}, y${A}], [x${B}, y${B}]);`;
+      case 'power': return b === 2 ? both(`x${A} * x${A} - y${A} * y${A}`, `2 * x${A} * y${A}`) : `const [${x}, ${y}] = C.power([x${A}, y${A}], ${b}${turn});`;
+      default: return `const [${x}, ${y}] = C.${n.op}([x${A}, y${A}]${turn});`;
+    }
+  });
+}
+/* For the deep zoom, whose numbers are BigInts with P places: the same for a rational function. B holds the division, K the numbers that occur, with P places. Answers { text, constants } */
+const isRational = root => inOrder(root).every(n => isNumber(n) ? n.exact : ['z', 'c', 'add', 'sub', 'neg', 'mul', 'div'].includes(n.op) || n.op === 'power' && Number.isInteger(n.a[1]));
+function asBig(roots) {
+  const lines = ['const Q = P - 1n;'], constants = [], made = new Set(), small = n => isNumber(n) && n.exact.d && !n.exact.m && n.exact.d < 2n ** 40n && n.exact.n ** 2n < 2n ** 80n;
+  const put = (k, x, y) => { if (!made.has(k)) { made.add(k); lines.push(`const x${k} = ${x}, y${k} = ${y};`); } return k; };
+  const product = (k, a, b) => a === b ? put(k, `x${a} * x${a} - y${a} * y${a} >> P`, `x${a} * y${a} >> Q`) : put(k, `x${a} * x${b} - y${a} * y${b} >> P`, `x${a} * y${b} + y${a} * x${b} >> P`);
+  const whole = (a, k) => k === 1 ? a : k % 2 ? product(`${a}_${k}`, whole(a, k - 1), a) : product(`${a}_${k}`, whole(a, k / 2), whole(a, k / 2));
+  const divided = (k, a, b) => lines.push(`const [x${k}, y${k}] = B.div(${a}, x${b}, y${b}, P);`);
+  for (const n of inOrder(...roots)) {
+    const k = n.id, [a, b] = n.a, A = a && a.id, B = b && b.id;
+    switch (n.op) {
+      case 'number': put(k, `K[${constants.length}][0]`, `K[${constants.length}][1]`); constants.push(n.exact); break;
+      case 'z': put(k, 'zx', 'zy'); break; case 'c': put(k, 'cx', 'cy'); break;
+      case 'add': put(k, `x${A} + x${B}`, `y${A} + y${B}`); break; case 'sub': put(k, `x${A} - x${B}`, `y${A} - y${B}`); break; case 'neg': put(k, `-x${A}`, `-y${A}`); break;
+      case 'mul': if (small(a)) { const { n: p, d } = a.exact, by = s => `${s} * ${p}n${d === 1n ? '' : ` / ${d}n`}`; put(k, by(`x${B}`), by(`y${B}`)); } else product(k, A, B); break;
+      case 'div': divided(k, `x${A}, y${A}`, B); break;
+      default: if (b < 0) divided(k, '1n << P, 0n', whole(A, -b)); else { const w = whole(A, b); put(k, `x${w}`, `y${w}`); }
+    }
+  }
+  return { text: `${lines.join('\n')}\nreturn [${roots.map(r => `x${r.id}, y${r.id}`).join(', ')}];`, constants };
+}
+/* In doubles again, with the rounding errors that must be reckoned with. Answers the parts of all `roots`; for each of them a number whose 2^-53th part its error does not much exceed; the sizes of the `sizes`; and the error of f with P places, in units of 2^-P */
+function asEstimate(roots, sizes, f) {
+  const lines = programLines(inOrder(...roots, ...sizes, f)), size = n => `h${n.id}`;
+  for (const n of inOrder(...roots, ...sizes, f)) lines.push(`const ${size(n)} = Math.hypot(x${n.id}, y${n.id});`);
+  const errors = (nodes, name, own) => { for (const n of nodes) {   // own: of the operation itself
+    const [a, b] = n.a, e = m => name + m.id, h = size(n), last = own(n);
+    lines.push(`const ${e(n)} = ${['number', 'z', 'c'].includes(n.op) ? last : n.op === 'add' || n.op === 'sub' ? `${e(a)} + ${e(b)} + ${last}` : n.op === 'neg' ? e(a) : n.op === 'mul' ? `${size(a)} * ${e(b)} + ${size(b)} * ${e(a)} + ${last}`
+      : n.op === 'div' ? `(${e(a)} + ${h} * ${e(b)}) / ${size(b)} + ${last}` : `${Math.abs(b)} * ${size(a)} ** ${b - 1} * (${e(a)} + ${name === 'e' ? size(a) : 1}) + ${last}`};`);
+  } };
+  errors(inOrder(...roots), 'e', size); errors(inOrder(f), 'g', n => n.op === 'add' || n.op === 'sub' ? 0 : 1);
+  return `${lines.join('\n')}\nreturn [${[...roots.map(r => `x${r.id}, y${r.id}`), ...roots.map(r => `e${r.id}`), ...sizes.map(size), `g${f.id}`].join(', ')}];`;
+}
+/* For the graphics card: the lines of a function. A power with a whole exponent is made of multiplications, and equal parts of such powers are shared */
+function inShader(...roots) {
+  const lines = [], made = new Set(), name = n => `t${n.id}`;
+  const real = x => { const f = Math.fround(x); if (!Number.isFinite(f)) throw new Error('it has a number that is too large for single precision'); return f.toExponential(9) + 'f'; };
+  const whole = (a, k) => {   // a^k
+    if (k === 1) return name(a);
+    const key = `p${a.id}_${k}`;
+    if (!made.has(key)) { const s = k % 2 ? `product(${whole(a, k - 1)}, ${name(a)})` : `squared(${whole(a, k / 2)})`; made.add(key); lines.push(`let ${key} = ${s};`); }
+    return key;
+  };
+  for (const n of inOrder(...roots)) {
+    const [a, b] = n.a, put = s => lines.push(`let ${name(n)} = ${s};`);
+    switch (n.op) {
+      case 'number': put(`vec2f(${real(a)}, ${real(b)})`); break;
+      case 'z': case 'c': case 'D': put(n.op); break;
+      case 'add': put(`${name(a)} + ${name(b)}`); break; case 'sub': put(`${name(a)} - ${name(b)}`); break; case 'neg': put(`-${name(a)}`); break;
+      case 'mul': put(isNumber(a) && !a.a[1] && Math.abs(a.a[0]) <= 64 ? `${real(a.a[0])} * ${name(b)}` : `product(${name(a)}, ${name(b)})`); break;
+      case 'div': put(`over_(${name(a)}, ${name(b)})`); break;
+      case 'power': put(!Number.isInteger(b) || Math.abs(b) > 1000 ? `powerOf(${name(a)}, ${real(b)})` : b < 0 ? `over_(vec2f(1.0, 0.0), ${whole(a, -b)})` : whole(a, b)); break;
+      default: put(`${n.op}Of(${name(a)})`);
+    }
+  }
+  return { lines: lines.join('\n        '), names: roots.map(name) };
+}
+/* The same for a difference: how much a node changes when z and c change from the reference's to z + d and c + dc. For each node there are its value, the whole change, and the `rest`, that is the change without the part that is linear in d and dc.
+   In no rule does anything cancel. At the end the linear part is not taken from here, but from the slopes that the worker has computed in double precision: near a critical point it is the sum of terms that cancel.
+   When a divisor changes by about as much as it is large, or the argument of a function like exp by about 1, terms of the rest cancel; then (`coarse`) the whole change is better.
+   crossed: one bit for each cut where z and z + d lie on different sides; the values are then those of the other side, continued to z */
+function inDifferences(root) {
+  const lines = [], known = new Map(), cuts = cutsOf(root), phases = phasesOf(root), sum = (...t) => t.filter(Boolean).join(' + ') || null, times = (a, b) => a && b && `product(${a}, ${b})`;
+  const real = x => { const f = Math.fround(x); if (!Number.isFinite(f)) throw new Error('it has a number that is too large for single precision'); return f.toExponential(9) + 'f'; };
+  const put = (name, kind, text) => { if (!text) return null; lines.push(`${kind === 'v' ? 'var' : 'let'} ${name}${kind} = ${text};`); return name + kind; };
+  const angle = op => op === 'sin' || op === 'cos' ? 'x' : 'y';
+  const far = (name, a, op) => { lines.push(`if (largest(${a.all}) >= 0.5) { coarse = true; ${name}a = ${op}At(${a.v} + ${a.all}, product(${name}q, direction(${a.all}.${angle(op)}))) - ${name}v; }`); return name + 'a'; };   // (far apart, their own values are better: one can be 0 and the other very large)
+  const triple = (name, v, all, rest) => ({ v: put(name, 'v', v), all: put(name, 'a', all), rest: put(name, 'r', rest) });
+  const multiply = (name, a, b) => { const both = put(name, 'b', times(a.all, b.all)); return triple(name, `product(${a.v}, ${b.v})`, sum(times(a.v, b.all), times(b.v, a.all), both), sum(times(a.v, b.rest), times(b.v, a.rest), both)); };
+  const powers = new Map(), whole = (n, k) => {
+    if (k === 1) return known.get(n);
+    const key = `p${n.id}_${k}_`;
+    if (!powers.has(key)) powers.set(key, k % 2 ? multiply(key, whole(n, k - 1), known.get(n)) : multiply(key, whole(n, k / 2), whole(n, k / 2)));
+    return powers.get(key);
+  };
+  const divide = (name, a, b) => {
+    const v = put(name, 'v', `over_(${a.v}, ${b.v})`), minus = t => t && `-${t}`;
+    if (!a.all && !b.all) return { v, all: null, rest: null };
+    if (b.all) lines.push(`if (largest(${b.all}) > 0.5 * largest(${b.v})) { coarse = true; }`);
+    const all = put(name, 'a', `over_(${sum(a.all, minus(times(v, b.all)))}, ${sum(b.v, b.all)})`), rest = sum(a.rest, minus(times(v, b.rest)), minus(times(all, b.all)));
+    return { v, all, rest: put(name, 'r', rest && `over_(${rest}, ${b.v})`) };
+  };
+  for (const n of inOrder(root)) {
+    const t = `t${n.id}`, [p, q] = n.a, a = typeof p === 'object' && known.get(p), b = typeof q === 'object' && known.get(q); let made;
+    if (n.op === 'number') made = triple(t, `vec2f(${real(p)}, ${real(q)})`);
+    else if (n.op === 'z') made = { v: 'z', all: 'd', rest: null };
+    else if (n.op === 'c') made = { v: 'c', all: JULIA ? null : 'dc', rest: null };
+    else if (n.op === 'add') made = triple(t, `${a.v} + ${b.v}`, sum(a.all, b.all), sum(a.rest, b.rest));
+    else if (n.op === 'sub') made = triple(t, `${a.v} - ${b.v}`, sum(a.all, b.all && `-${b.all}`), sum(a.rest, b.rest && `-${b.rest}`));
+    else if (n.op === 'neg') made = triple(t, `-${a.v}`, a.all && `-${a.all}`, a.rest && `-${a.rest}`);
+    else if (n.op === 'mul') made = isNumber(p) && !p.a[1] && Math.abs(p.a[0]) <= 64 ? triple(t, `${real(p.a[0])} * ${b.v}`, b.all && `${real(p.a[0])} * ${b.all}`, b.rest && `${real(p.a[0])} * ${b.rest}`) : multiply(t, a, b);
+    else if (n.op === 'div') made = divide(t, a, b);
+    else if (n.op === 'power' && Number.isInteger(q)) made = q > 0 ? whole(p, q) : divide(t, { v: 'vec2f(1.0, 0.0)' }, whole(p, -q));
+    else if (!a.all) made = triple(t, n.op === 'power' ? `powerOf(${a.v}, ${real(q)})` : `${n.op}Of(${a.v})`);
+    else if (n.op === 'exp') { put(t, 'q', `phase(${phases.indexOf(n)}, ${a.v}.y)`); const e = put(t, 'e', `expRest(${a.all})`); made = triple(t, `expAt(${a.v}, ${t}q)`, null, `product(${t}v, ${sum(a.rest, e)})`); lines.push(`var ${t}a = product(${t}v, ${a.all} + ${e});`); made.all = far(t, a, n.op); }
+    else if (n.op === 'log' || n.op === 'power') {
+      const bit = 1 << Math.min(cuts.indexOf(n), 30), log = n.op === 'log', v = put(t, 'v', log ? `logOf(${a.v})` : `powerOf(${a.v}, ${real(q)})`), turn = `select(6.2831853, -6.2831853, ${a.v}.y >= 0.0)`;
+      lines.push(`if (crosses(${a.v}, ${a.v} + ${a.all})) { crossed |= ${bit}u; ${log ? `${v}.y += ${turn};` : `${v} = product(${v}, direction(${turn} * ${real(q - Math.floor(q))}));`} }`);
+      const u = put(t, 'u', `over_(${a.all}, ${a.v})`), l = put(t, 'l', `logRest(${u})`), first = put(t, 'f', sum(a.rest && `over_(${a.rest}, ${a.v})`, l));
+      if (log) made = { v, all: put(t, 'a', `${u} + ${l}`), rest: first };
+      else {
+        const h = put(t, 'h', `${real(q)} * (${u} + ${l})`), e = put(t, 'e', `expRest(${h})`), zero = `all(${a.v} == vec2f(0.0))`, alone = put(t, 'o', `powerOf(${a.all}, ${real(q)})`);   // (from 0 on there is no quotient)
+        made = { v, all: put(t, 'a', `select(product(${v}, ${h} + ${e}), ${alone}, ${zero})`), rest: put(t, 'r', `select(product(${v}, ${e} + ${real(q)} * ${first}), ${alone}, ${zero})`) };
+      }
+    } else {   // f(a + h) - f(a) = f'(a) s(h) + f(a) (c(h) - 1), with s and c the sine and cosine, of either kind
+      const hyperbolic = n.op.endsWith('h'), kind = hyperbolic ? 'sinh' : 'sin', other = { sin: 'cos', cos: 'sin', sinh: 'cosh', cosh: 'sinh' }[n.op], sign = n.op === 'cos' ? '-' : '';
+      put(t, 'q', `phase(${phases.indexOf(n)}, ${a.v}.${angle(n.op)})`);
+      const v = put(t, 'v', `${n.op}At(${a.v}, ${t}q)`), w = put(t, 'w', `${sign}${other}At(${a.v}, ${t}q)`), g = put(t, 'g', `${kind}Rest(${a.all})`), k = put(t, 'k', `product(${v}, ${hyperbolic ? 'cosh' : 'cos'}Rest(${a.all}))`);
+      lines.push(`var ${t}a = product(${w}, ${a.all} + ${g}) + ${k};`);
+      made = { v, all: far(t, a, n.op), rest: put(t, 'r', `product(${w}, ${sum(a.rest, g)}) + ${k}`) };
+    }
+    known.set(n, made);
+  }
+  const { v, all, rest } = known.get(root);
+  return `${lines.join('\n        ')}\n        return Change(${v}, ${all || 'vec2f(0.0)'}, ${rest || 'vec2f(0.0)'});`;
+}
+/* What is left of some functions near 0 without their first terms: exp h - 1 - h, log (1 + u) - u, sin h - h, cos h - 1, sinh h - h, cosh h - 1 */
+const RESTS = `
+      struct Change { value: vec2f, all: vec2f, rest: vec2f }
+      var<private> crossed: u32; var<private> coarse: bool;
+      var<private> known: bool; var<private> phases: array<vec2f, ${PHASES}>;   // are the cosines and sines given?
+      fn phase(k: i32, angle: f32) -> vec2f { if (known && k >= 0) { return phases[k]; } return direction(angle); }
+      const ONE = vec2f(1.0, 0.0);
+      fn crosses(z: vec2f, w: vec2f) -> bool {
+        let a = z.y >= 0.0; let b = w.y >= 0.0; let s = z.x * w.y - w.x * z.y;
+        return a != b && select((s < 0.0), (s > 0.0), a);
+      }
+      fn expRest(h: vec2f) -> vec2f {
+        if (largest(h) >= 0.5) { return expOf(h) - ONE - h; }
+        var t = ONE; for (var j = 9.0; j > 2.5; j -= 1.0) { t = ONE + product(h, t) / j; }
+        return 0.5 * product(product(h, h), t);
+      }
+      fn logRest(u: vec2f) -> vec2f {   // log (1 + u) = 2 (v + v^3 / 3 + ...) with v = u / (2 + u), and 2 v - u = -u v
+        if (largest(u) >= 0.25) { return logOf(ONE + u) - u; }
+        let v = over_(u, 2.0 * ONE + u); let q = product(v, v);
+        return 2.0 * product(product(q, v), ONE / 3.0 + product(q, ONE / 5.0 + product(q, ONE / 7.0 + q / 9.0))) - product(u, v);
+      }
+      fn sinRest(h: vec2f) -> vec2f { if (largest(h) >= 0.5) { return sinOf(h) - h; } let q = product(h, h); return -product(product(q, h), ONE - product(q, ONE - product(q, ONE - q / 72.0) / 42.0) / 20.0) / 6.0; }
+      fn sinhRest(h: vec2f) -> vec2f { if (largest(h) >= 0.5) { return sinhOf(h) - h; } let q = product(h, h); return product(product(q, h), ONE + product(q, ONE + product(q, ONE + q / 72.0) / 42.0) / 20.0) / 6.0; }
+      fn cosRest(h: vec2f) -> vec2f { let s = sinOf(0.5 * h); return -2.0 * product(s, s); }
+      fn coshRest(h: vec2f) -> vec2f { let s = sinhOf(0.5 * h); return 2.0 * product(s, s); }`;
+/* What the shader needs besides. attracts: does infinity attract? If not, numbers can come back from far away, and then no step may give more than about 2^120: what is infinite or undefined on the way cannot be relied on, not even for finding out that
+   it is, because the card's compiler assumes that there is no such thing. exp stops at 2^120, and `tame` makes a number of the size LIMIT of everything that is larger, infinite or undefined, so that a pole is only a large number */
+const helpers = attracts => `
+      fn bits(v: vec2f) -> u32 { let b = bitcast<vec2u>(v) & vec2u(0x7fffffffu); return max(b.x, b.y); }
+      fn tame(v: vec2f) -> vec2f {
+        if (bits(v) > 0x7e800000u) { return vec2f(LIMIT, 0.0); }   // (beyond 2^126, infinite or undefined: as whole numbers, their bits are the largest. With the exact bits of infinity the compiler takes this for a question that never arises, and drops it)
+        let m = largest(v); if (m > LIMIT) { return v / m * LIMIT; } return v;
+      }
+      fn tameSlope(D: vec2f) -> vec2f { if (bits(D) > 0x7e000000u) { return vec2f(0x1p125, 0.0); } return D; }
+      fn largest(z: vec2f) -> f32 { return max(abs(z.x), abs(z.y)); }
+      fn log2Of(z: vec2f) -> f32 { let m = largest(z); return log2(m) + log2(length(z / m)); }
+${attracts ? `fn room(a: vec2f, b: vec2f) -> f32 { return 1.0; }
+      fn divisor(a: vec2f, m: f32) -> f32 { return m; }` : `fn room(a: vec2f, b: vec2f) -> f32 { return 1.0 / max(1.0, (largest(a) * 0x1p-60) * (largest(b) * 0x1p-60)); }   // (a is made smaller, so that the product is not larger than 2^120)
+      fn divisor(a: vec2f, m: f32) -> f32 { return max(m, largest(a) * 0x1p-119); }`}
+      fn product(a: vec2f, b: vec2f) -> vec2f { let p = a * room(a, b); return vec2f(p.x * b.x - p.y * b.y, p.x * b.y + p.y * b.x); }
+      fn squared(a: vec2f) -> vec2f { let p = a * room(a, a); return vec2f(p.x * a.x - p.y * a.y, 2.0 * p.x * a.y); }
+      fn over_(a: vec2f, b: vec2f) -> vec2f {
+        let m = largest(b); if (m == 0.0) { return vec2f(0x1p100, 0.0); }
+        let u = b / m; return vec2f(a.x * u.x + a.y * u.y, a.y * u.x - a.x * u.y) / dot(u, u) / divisor(a, m);
+      }
+      fn direction(angle: f32) -> vec2f {   // its cosine and sine
+        let k = round(angle * 0.63661977); let r = clamp((angle - k * 1.5707964) + k * 4.371139e-8, -0.8, 0.8); let q = r * r;   // (clamp: for angles so large that nothing is left of the fraction)
+        let s = ((-1.9515296e-4 * q + 8.3321609e-3) * q - 0.16666655) * q * r + r;
+        let c = ((2.4433157e-5 * q - 1.3887316e-3) * q + 4.1666646e-2) * q * q - 0.5 * q + 1.0;
+        let turns = i32(clamp(k, -2e9, 2e9));
+        let v = select(vec2f(c, s), vec2f(-s, c), (turns & 1) != 0);
+        return select(v, -v, (turns & 2) != 0);
+      }
+      fn angleOf(z: vec2f) -> f32 {   // -pi < angle <= pi
+        if (z.y == 0.0) { return select(0.0, 3.1415927, z.x < 0.0); }
+        let u = z / largest(z); let angle = atan2(u.y, u.x); let v = direction(angle);
+        return angle + (u.y * v.x - u.x * v.y) / length(u);
+      }
+      fn growing(x: f32) -> f32 { return exp(clamp(x, -83.0, 83.0)); }
+      fn hyperbolic(x: f32) -> vec2f {   // its cosh and sinh
+        let e = growing(abs(x)); let q = x * x;
+        return vec2f(0.5 * (e + 1.0 / e), select(sign(x) * 0.5 * (e - 1.0 / e), x * (1.0 + q / 6.0 * (1.0 + q / 20.0 * (1.0 + q / 42.0))), abs(x) < 0.5));
+      }
+      // (At: when the cosine and sine d of the angle are known)
+      fn expAt(z: vec2f, d: vec2f) -> vec2f { if (z.x < -83.0) { return vec2f(0.0); } return growing(z.x) * d; }
+      fn expOf(z: vec2f) -> vec2f { return expAt(z, direction(z.y)); }
+      fn logOf(z: vec2f) -> vec2f { if (all(z == vec2f(0.0))) { return vec2f(-80.0, 0.0); } return vec2f(0.69314718 * log2Of(z), angleOf(z)); }
+      fn powerOf(z: vec2f, r: f32) -> vec2f {
+        if (all(z == vec2f(0.0))) { return vec2f(select(0x1p100, 0.0, r > 0.0), 0.0); }
+        return exp2(clamp(r * log2Of(z), -120.0, 100.0)) * direction(r * angleOf(z));
+      }
+      fn sinAt(z: vec2f, d: vec2f) -> vec2f { let h = hyperbolic(z.y); return vec2f(d.y * h.x, d.x * h.y); }
+      fn sinOf(z: vec2f) -> vec2f { return sinAt(z, direction(z.x)); }
+      fn cosAt(z: vec2f, d: vec2f) -> vec2f { let h = hyperbolic(z.y); return vec2f(d.x * h.x, -d.y * h.y); }
+      fn cosOf(z: vec2f) -> vec2f { return cosAt(z, direction(z.x)); }
+      fn sinhAt(z: vec2f, d: vec2f) -> vec2f { let h = hyperbolic(z.x); return vec2f(h.y * d.x, h.x * d.y); }
+      fn sinhOf(z: vec2f) -> vec2f { return sinhAt(z, direction(z.y)); }
+      fn coshAt(z: vec2f, d: vec2f) -> vec2f { let h = hyperbolic(z.x); return vec2f(h.x * d.x, h.y * d.y); }
+      fn coshOf(z: vec2f) -> vec2f { return coshAt(z, direction(z.y)); }`;
+/* Where infinity does not attract everything, the orbit of a point that escapes is followed only to the first number beyond this circle, if from there it goes on to escape: the distance jumps from step to step by about the radius,
+   because the strips that a function like exp makes contain finer ones, so the circle should be small; but it should hold more than one period, 2 pi */
+const NEAR = 16, LOST = 2 ** 16, THIN = 2 * Math.log(NEAR);   // THIN: the strip |Re z| < ln NEAR is what exp takes into the circle, but for its left part
+const TRIALS = [[0.37, 0.21], [-1.1, 0.6], [0.8, -1.3], [-0.45, -0.7]];   // some values of c, to try things out
+/* A formula, ready for use. `text`: f(z, c); `start`: where the orbits begin, a formula in c, or empty for a proposal.
+   growth: { degree, leading }, if f(z, c) grows like a z^degree for all c, with degree > 1: then infinity attracts, orbits that have come far enough out never return, the numbers of iterations have a continuous extension, and the
+   approximate distance rests on Koebe's theorem as for z^p + c. leading: log2 |a|, or null if a depends on c. Otherwise growth is null: an orbit counts as escaped when a number is larger than the radius and the one before it
+   was larger than LOST. After a single large number it can come back, as with exp(z) from the left half-plane; but of a number larger than LOST a function like sin or exp does not know the angle anymore in single precision,
+   so where the next one lies would be left to chance */
+class Formula {
+  constructor(text, start = '') {
+    const steps = this.steps = new Steps();
+    this.text = text.trim().replace(/\s+/g, ' ');
+    const f = this.f = parseFormula(this.text, steps);
+    this.byZ = steps.derivative(f, steps.z); this.byC = steps.derivative(f, steps.c);
+    if (isEqual(this.byZ, 0)) throw new Error('z does not occur in it, so there is nothing to iterate');
+    this.value = inJavaScript(f); this.withSlope = inJavaScript(f, this.byZ);
+    this.growth = this.findGrowth();
+    this.radius = 2 ** (24 / Math.max(1, this.growth ? this.growth.degree - 1 : 1));   // farther out 1 does not count anymore, in single precision, beside z^(degree - 1)
+    const proposal = this.propose();
+    this.startText = start.trim() || proposal.text;
+    this.startNode = parseFormula(this.startText, steps, ['c']); this.startAt = inJavaScript(this.startNode);
+    this.about = this.describeStart(proposal);
+    this.key = `${this.text}|${this.startText}`; this.deepPipes = {}; this.deepComing = {};
+  }
+  findGrowth() {
+    const slopes = [], heads = [], near = 1e3, far = 1e5;
+    for (const [cx, cy] of TRIALS) for (const a of [0, 0.7, Math.PI / 2, 2.2, Math.PI, -0.9, -Math.PI / 2, -2.6]) {
+      const [p, q] = [near, far].map(r => Math.log2(Math.hypot(...this.value(r * Math.cos(a), r * Math.sin(a), cx, cy))));
+      slopes.push((q - p) / Math.log2(far / near)); heads.push(q);
+    }
+    const low = Math.min(...slopes), high = Math.max(...slopes);
+    if (!(high - low < 0.01 && low > 1.01)) return null;
+    const mean = slopes.reduce((a, b) => a + b) / slopes.length, degree = Math.abs(mean - Math.round(mean)) < 0.01 ? Math.round(mean) : +mean.toFixed(3), leading = heads.map(h => h - degree * Math.log2(far));
+    return { degree, leading: Math.max(...leading) - Math.min(...leading) < 0.01 ? Math.round(leading.reduce((a, b) => a + b) / leading.length * 1e4) / 1e4 || 0 : null };
+  }
+  /* Where orbits should begin. If an attracting cycle exists, it attracts a critical point (f_z = 0) or an asymptotic value, so this must be one of them for the set to mean what the Mandelbrot set does. Looked for, by Newton's method
+     for a few values of c: a critical point that is the same for all c; one that is a root of a power of c times a number; otherwise the value that f approaches in some direction. */
+  propose() {
+    const { steps } = this, both = inJavaScript(this.byZ, steps.derivative(this.byZ, steps.z)), size = Math.hypot;
+    const fit = (v, most = 1e-9) => { for (const unit of [1, Math.PI]) for (let d = 1; d <= 60; d++) { const k = Math.round(v / unit * d); if (Math.abs(v - k * unit / d) < most) return k * unit / d; } return +v.toPrecision(12); };
+    const roots = TRIALS.map(([cx, cy]) => {
+      // |f_z| has no other minima than its zeros (minimum modulus principle), so one begins where it is smaller than at the eight neighbors, on a grid of points
+      const found = [], tries = [[0, 0]], N = 80, at = [];
+      for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const [a, b] = this.withSlope(i / 10 - 4, j / 10 - 4, cx, cy).slice(2); at.push(size(a, b)); }
+      for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) { const k = i * (N + 1) + j; if ([-1, 1].every(d => at[k] <= at[k + d] && [-1, 0, 1].every(e => at[k] <= at[k + d * (N + 1) + e]))) tries.push([i / 10 - 4, j / 10 - 4]); }
+      for (let [x, y] of tries) {
+        let last = Infinity;
+        for (let i = 0; i < 60; i++) {
+          const [a, b, d, e] = both(x, y, cx, cy);
+          if (a === 0 && b === 0) { last = 0; break; }
+          const [u, v] = COMPLEX.div([a, b], [d, e]); x -= u; y -= v; last = size(u, v) / (size(x, y) || 1);
+          if (!(size(x, y) < 1e3)) { last = Infinity; break; }
+          if (last < 1e-15 || size(x, y) < 1e-14) break;
+        }
+        if (size(x, y) < 1e-6) x = y = 0;
+        { const p = fit(x, 1e-6), q = fit(y, 1e-6), [a, b] = both(x, y, cx, cy), [d, e] = both(p, q, cx, cy); if (size(d, e) <= size(a, b)) { x = p; y = q; } }   // (a double root is found with half the digits only)
+        const [a, b] = both(x, y, cx, cy), [p, q] = this.value(x, y, cx, cy);   // (at a multiple root it comes nearer only slowly, and at a pole or far out f_z can look like 0)
+        const real = Number.isFinite(p + q) && [0, 1, 2, 3].some(k => { const [d, e] = both(x + 0.3 * Math.cos(k), y + 0.3 * Math.sin(k), cx, cy); return size(d, e) > 1e-7; });   // (f_z = 0 far out, where it only becomes smaller and smaller?)
+        if (real && (last < 1e-6 && size(a, b) < 1e-6 || x === 0 && y === 0 && size(a, b) < 1e-12) && !found.some(z => size(z[0] - x, z[1] - y) < 1e-6)) found.push([x, y]);
+      }
+      return found;
+    });
+    const [first, ...others] = roots, order = (a, b) => size(...a) - size(...b) > 1e-9 ? 1 : size(...b) - size(...a) > 1e-9 ? -1 : Math.abs(a[0] - b[0]) > 1e-9 ? b[0] - a[0] : b[1] - a[1];
+    first.sort(order);
+    const number = (x, y) => steps.number(fit(x), fit(y));
+    const near = (p, q) => size(p[0] - q[0], p[1] - q[1]) < 1e-6 * Math.max(1, size(...q)), minus = (p, q) => [p[0] - q[0], p[1] - q[1]], plus = (p, q) => [p[0] + q[0], p[1] + q[1]], answer = text => ({ text, critical: true, count: first.length });
+    const constants = first.filter(r => others.every(list => list.some(z => near(z, r)))), fixed = r => TRIALS.every(c => near(this.value(...r, ...c), r)), moving = constants.find(r => !fixed(r));
+    if (moving) return answer(asText(number(...moving)));
+    for (const r of first) if (!constants.includes(r)) {
+      for (const q of others[0]) {   // r = a + b c
+        const b = COMPLEX.div(minus(r, q), minus(TRIALS[0], TRIALS[1])), a = minus(r, COMPLEX.mul(b, TRIALS[0]));
+        if (others.every((list, k) => list.some(z => near(z, plus(a, COMPLEX.mul(b, TRIALS[k + 1])))))) return answer(asText(steps.add(number(...a), steps.mul(number(...b), steps.c))));
+      }
+      for (let m = 1; m <= 12; m++) for (const j of [1, -1, 2, -2, 3, -3]) {   // r^m = a c^j
+        const part = (z, c) => COMPLEX.div(COMPLEX.power(z, m), COMPLEX.power(c, j)), a = part(r, TRIALS[0]);
+        if (!others.every((list, k) => list.some(z => size(...minus(part(z, TRIALS[k + 1]), a)) < 1e-6 * size(...a)))) continue;
+        const inside = steps.mul(number(...a), steps.power(steps.c, j));
+        return answer(asText(m === 1 ? inside : m === 2 ? steps.power(inside, 0.5) : steps.power(inside, 1 / m)));
+      }
+    }
+    if (constants.length) return answer(asText(number(...constants[0])));   // (one that is always a fixed point, so that its orbit says nothing)
+    if (roots.every(list => !list.length)) for (const a of [Math.PI, 0, Math.PI / 2, -Math.PI / 2]) {
+      const at = (r, c) => this.value(r * Math.cos(a), r * Math.sin(a), ...c), values = TRIALS.map(c => at(300, c));
+      if (!values.every((v, k) => Number.isFinite(v[0] + v[1]) && near(at(200, TRIALS[k]), v))) continue;
+      for (const [part, whole] of [[v => v, v => v], [minus, v => steps.add(v, steps.c)], [COMPLEX.div, v => steps.mul(v, steps.c)]]) {   // the same for all c, or that plus c, or times c
+        const list = values.map((v, k) => part(v, TRIALS[k]));
+        if (list.every(v => near(v, list[0]))) return { text: asText(whole(number(...list[0]))), asymptotic: true, count: 0 };
+      }
+    }
+    return { text: TRIALS.every(c => !Number.isFinite(size(...this.value(0, 0, ...c)))) ? '1' : '0', count: first.length };
+  }
+  describeStart(proposal) {
+    const critical = this.critical = TRIALS.every(([cx, cy]) => { const [x, y] = this.startAt(0, 0, cx, cy), [, , a, b] = this.withSlope(x, y, cx, cy); return Math.hypot(a, b) < 1e-6; });
+    if (TRIALS.every(([cx, cy]) => !Number.isFinite(Math.hypot(...this.value(...this.startAt(0, 0, cx, cy), cx, cy))))) return 'f is not defined at the point where the orbits begin; choose another one.';
+    if (critical) return 'The orbits begin at a critical point (f_z = 0)' + (proposal.count > 1 ? '; there are others, too.' : '.');
+    if (proposal.asymptotic && proposal.text === this.startText) return 'f has no critical point. The orbits begin at the value that f approaches far out.';
+    return 'The orbits do not begin at a critical point' + (proposal.critical ? `; ${proposal.text} is one.` : ', because none has been found that can be written simply.');
+  }
+  /* For the calculator: a circle that no orbit comes back into, found by trying smaller and smaller ones; null if infinity does not attract */
+  circle(cx, cy) {
+    if (!this.growth) return null;
+    const grows = r => { for (let k = 0; k < 32; k++) if (!(Math.hypot(...this.value(r * Math.cos(k * Math.PI / 16), r * Math.sin(k * Math.PI / 16), cx, cy)) >= 2 * r)) return false; return true; };
+    let r = this.radius; while (r > 2 ** -10 && grows(r / 2)) r /= 2;
+    return r;
+  }
+  /* Does the orbit of z stay bounded for n steps? */
+  stays(x, y, cx, cy, n) {
+    const { radius, growth } = this; let large = false;
+    for (let i = 0; i < n; i++) {
+      [x, y] = this.value(x, y, cx, cy);
+      const r = Math.hypot(x, y);
+      if (!(r < 1e150)) return false;
+      if (r > radius && (growth || large)) return false;
+      large = r > LOST;
+    }
+    return true;
+  }
+  /* The rectangle that holds what stays bounded: test(x, y) says whether a point does. Beginning with a large square, it is narrowed down on a grid of points. If the set goes on beyond the large square, there is no such rectangle */
+  extent(test) {
+    const within = (R, n) => {
+      const h = R / n; let b = null;
+      for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (test(i * h, j * h)) b = b ? [Math.min(b[0], i * h), Math.max(b[1], i * h), Math.min(b[2], j * h), Math.max(b[3], j * h)] : [i * h, i * h, j * h, j * h];
+      return b && b.map((x, k) => x + (k % 2 ? h : -h));
+    };
+    const reach = b => Math.max(...b.map(Math.abs)); let R = 64, box = null;
+    while (!box && R > 2 ** -8) { box = within(R, 32); if (!box) R /= 4; }
+    if (!box || reach(box) >= 64) return { ...square(4), bounded: false };
+    for (let i = 0; i < 12 && reach(box) < 0.7 * R; i++) { R = reach(box); box = within(R, 32) || box; }
+    box = within(reach(box), 64) || box;
+    return { xmin: box[0], xmax: box[1], ymin: box[2], ymax: box[3], bounded: true };
+  }
+  get whole() {   // of the plane of c; for Julia sets a square that holds those of several c, so that the picture does not jump when c moves
+    if (this.extents) return this.extents;
+    const plane = this.extent((cx, cy) => this.stays(...this.startAt(0, 0, cx, cy), cx, cy, 60));
+    if (!JULIA) return this.extents = plane;
+    if (!plane.bounded) return this.extents = { ...square(4), bounded: false };
+    const parts = [0, 0.25, 0.5, 0.75, 1], list = parts.flatMap(a => parts.map(b => [plane.xmin + a * (plane.xmax - plane.xmin), plane.ymin + b * (plane.ymax - plane.ymin)]));
+    const boxes = list.map(([cx, cy]) => this.extent((x, y) => this.stays(x, y, cx, cy, 30))), R = Math.max(...boxes.map(b => Math.max(-b.xmin, b.xmax, -b.ymin, b.ymax)));
+    return this.extents = { ...square(R), bounded: boxes.every(b => b.bounded) };
+  }
+  /* The same in double precision, by differences from a reference orbit: what is added for that */
+  get deepShader() {
+    const { steps, f, startNode } = this, anchors = [startNode, steps.replace(f, steps.z, startNode)].map(node => ({ node, g: steps.without(f, node) }));
+    return `${this.shader}
+      ${RESTS}
+      // f less the starting point, and less the number after that, both for the pixel's own c; and how much these two change with c
+      ${anchors.map(({ node, g }, k) => { const p = inShader(g.node); return `fn above${k}(z: vec2f, c: vec2f) -> vec2f {
+        ${p.lines}
+        return ${p.names[0]};
+      }
+      fn anchorChange${k}(c: vec2f, dc: vec2f) -> Change {
+        ${inDifferences(node)}
+      }`; }).join('\n      ')}
+      const ROUNDED = vec2f(${anchors.map(a => a.g.exact ? '0.0' : '1.0').join(', ')});   // is something lost by rounding when they are subtracted?
+      fn change(z: vec2f, d: vec2f, c: vec2f, dc: vec2f) -> Change {
+        ${inDifferences(this.f)}
+      }`;
+  }
+  /* What the worker needs for a reference orbit. local: the derivatives f_z, f_c, f_zz, f_zc, f_cc, for each cut its argument with the derivatives of that, and the arguments of the functions with an angle (phases: which part of it that is). */
+  get forWorker() {
+    if (!this.program) {
+      const { steps, f, byZ, byC } = this, { z, c } = steps, by = (n, x) => steps.derivative(n, x), cuts = cutsOf(f), phases = phasesOf(f);
+      this.program = { value: asProgram([f], cuts), local: asProgram([byZ, byC, by(byZ, z), by(byZ, c), by(byC, c), ...cuts.flatMap(n => [n.a[0], by(n.a[0], z), by(n.a[0], c)]), ...phases.map(n => n.a[0])]), cuts: cuts.length, phases: phases.map(n => n.op === 'sin' || n.op === 'cos' ? 0 : 1), attracts: !!this.growth, radius: this.radius, near: NEAR, lost: LOST, limit: 2 ** 100 };
+    }
+    return this.program;
+  }
+  /* The same for the deep zoom, or null if there is none: it needs a rational function, for which infinity attracts, and orbits that begin at a critical point, or at a point given by a rational function of c.
+     A step is computed from f's Taylor series about the reference, d -> T1 d + T2 d^2 + ... + (f_c + f_zc d + f_cc / 2 dc) dc, up to the power `terms`: for a polynomial that is not too long all of it, otherwise one term more than what is left at the
+     critical point. order: how often f_z is 0 there. sizes: the sizes of what is left out, from which the worker finds how large d may be */
+  get forDeep() {
+    if (this.deepProgram !== undefined) return this.deepProgram;
+    const { steps, f, startNode, growth } = this, { z, c } = steps, by = (n, x) => steps.derivative(n, x), part = (n, k) => steps.mul(steps.number(1 / k, 0, reduced(1n, 0n, BigInt(k))), n), none = steps.number(0);
+    if (!growth || !isRational(f) || !(this.critical || isRational(startNode))) return this.deepProgram = null;
+    const slopes = [f]; for (let k = 1; k <= 9; k++) slopes.push(by(slopes[k - 1], z));
+    let order = 1;
+    if (this.critical) while (order < 6 && TRIALS.every(([cx, cy]) => { const [x, y] = this.startAt(0, 0, cx, cy); return Math.hypot(...inJavaScript(slopes[order + 1])(x, y, cx, cy)) < 1e-6; })) order++;
+    const depends = root => inOrder(root).includes(z), whole = growth.degree <= 6 && inOrder(f).every(n => !(n.op === 'div' && depends(n.a[1]) || n.op === 'power' && n.a[1] < 0 && depends(n.a[0])));   // (is it a polynomial in z?)
+    const terms = whole ? Math.max(2, growth.degree) : Math.max(3, order + 2); let factorial = 1;
+    const T = slopes.map((n, k) => { factorial *= Math.max(1, k); return part(n, factorial); }), forC = n => JULIA ? none : n;
+    const roots = [...T.slice(1, terms + 1), forC(by(f, c)), forC(by(by(f, c), z)), forC(part(by(by(f, c), c), 2))];
+    const sizes = [whole ? none : T[terms + 1], ...T.slice(2, terms + 1).map(n => forC(by(n, c))), forC(part(by(by(by(f, c), c), z), 2)), forC(part(by(by(by(f, c), c), c), 6))];
+    const cuts = cutsOf(startNode), base = !JULIA && cuts.length === 1 && isRational(cuts[0].a[0]) ? cuts[0].a[0] : null, own = [startNode, by(startNode, c)], turned = base ? inOrder(...own).filter(n => cutsOf(n).includes(n) && n.a[0] === base) : [];
+    return this.deepProgram = { key: this.key, terms, order, radius: this.radius, value: asBig([f]), slopes: asBig(roots), zero: roots.map(n => isEqual(n, 0)), sizes: sizes.length, estimate: asEstimate(roots, sizes, f),
+      start: asProgram(own, turned), turned: turned.length, exactStart: this.critical ? null : asBig([startNode]), critical: this.critical ? asBig([slopes[order], slopes[order + 1]]) : null,
+      base: base && asBig([base]), baseSlope: base && asProgram([by(base, c)]) };   // (base: what jumps when it crosses the negative real axis, so that the orbits begin at another critical point)
+  }
+  beginning(cx, cy) {   // of the reference orbit of c; startReach: how much more than c its beginning changes
+    const [x, y] = this.startAt(0, 0, cx, cy), h = 1e-6 * Math.max(1, Math.hypot(cx, cy)), [u, v] = this.startAt(0, 0, cx + h, cy);
+    return { formula: this.forWorker, start: { x, y }, startReach: 2 * Math.hypot(u - x, v - y) / h };
+  }
+  /* Its pipelines are compiled when they are needed for the first time, or when there is nothing else to do */
+  async compileDeep(how = mode()) {   // how: 'double' or 'deep'
+    this.deepComing[how] = this.deepComing[how] || compileDeepFormula(how === 'deep' ? DEEP_RATIONAL(this.deepShader, this.forDeep.terms) : DEEP_FORMULA(this.deepShader, !!this.growth, this.forWorker.phases.length)).then(p => { this.deepPipes[how] = p; });
+    await this.deepComing[how];
+  }
+  /* The program for the card. advance: z and dz/dc together; the derivative of the next z is f_z D + f_c, and for a Julia set, where c is fixed, f_z D */
+  get shader() {
+    const { steps, growth } = this, next = steps.add(steps.mul(this.byZ, steps.slope), JULIA ? steps.number(0) : this.byC), d = growth && growth.degree;
+    const plain = inShader(this.f), full = inShader(this.f, next), start = inShader(this.startNode, steps.derivative(this.startNode, steps.c)), slopes = inShader(this.byZ, this.byC), f = x => Number.isInteger(x) ? x.toFixed(1) : String(x), R = f(this.radius);
+    return `
+      const LIMIT = 0x1p100;${helpers(!!growth)}
+      var<private> before: vec2f;   // the number before the present one
+      fn start(c: vec2f) -> vec4f {
+        ${start.lines}
+        return vec4f(tame(${start.names[0]}), tame(${start.names[1]}));
+      }
+      fn step(z: vec2f, c: vec2f) -> vec2f {
+        ${plain.lines}
+        return tame(${plain.names[0]});
+      }
+      fn advance(z: vec2f, D: vec2f, c: vec2f) -> vec4f {
+        ${full.lines}
+        return vec4f(tame(${full.names[0]}), tameSlope(${full.names[1]}));
+      }
+      fn slopes(z: vec2f, c: vec2f) -> vec4f {
+        ${slopes.lines}
+        return vec4f(${slopes.names[0]}, ${slopes.names[1]});
+      }
+      fn large(z: vec2f) -> bool { return bits(z) > 0x5d800000u || dot(z, z) > ${R} * ${R}; }   // (2^60, whose square is not too large)
+      ${growth ? 'fn escaped(z: vec2f, c: vec2f) -> bool { return large(z); }' : `fn lost(z: vec2f) -> bool { return dot(z, z) > ${f(LOST ** 2)} || large(z); }
+      fn beyond(z: vec2f) -> bool { return bits(z) > 0x5d800000u || dot(z, z) > ${f(NEAR)} * ${f(NEAR)}; }
+      fn escaped(z: vec2f, c: vec2f) -> bool {   // does it go from here past LOST and then past the radius, within a few steps, without coming back into the smaller circle?
+        if (!beyond(z)) { return false; }
+        var v = z; var far = lost(v);
+        for (var k = 0; k < 4; k++) { v = step(v, c); if (!beyond(v)) { return false; } if (far && large(v)) { return true; } far = lost(v); }
+        return false;
+      }`}
+      ${growth ? `var<private> head: f32;   // log2 |a| / (degree - 1)
+      fn prepareLeaving(c: vec2f) { head = ${growth.leading === null ? `(log2Of(step(vec2f(exp2(40.0 / ${f(d)}), 0.0), c)) - 40.0)` : f(growth.leading)} / ${f(+(d - 1).toFixed(3))}; }
+      fn fraction(z: vec2f) -> f32 { return 1.0 - log2(max(log2Of(z) + head, 0.01) * ${f(+(d - 1).toFixed(3))} / 8.0) / log2(${f(d)}); }
+      fn reach(z: vec2f) -> f32 { let l = log2Of(z); return l + log2(max(l + head, 0.01) * 0.69314718); }`
+      /* Between the last number inside the circle with the radius NEAR and the first one outside, the logarithm is taken to grow linearly. That is continuous.
+         The distance: each number z of an orbit says something about it. The set is about as near as z is to a number that stays, divided by |D|. For a z outside the circle that is |z| ln |z|, as if it came from exp: then ln |z| is how far the number before it was
+         from the strip that goes into the circle. The smallest of these distances counts. But from outside the circle there are always ways back into it, thinner and thinner hairs of the set, which reach everywhere. The strip, about THIN wide, is seen as a hair of the
+         width THIN / |D|. One that is n times thinner than a pixel of the view counts as n pixels farther away (`thinness`), and so does what the orbit finds after it has come back that way. So hairs fade out where they become too thin to be seen, and it is not left to chance which of them
+         are hit by a pixel. The view's pixel is the measure in all pictures, also in the coarser and finer grids of the land, so that they show the same mountains. */
+      : `fn prepareLeaving(c: vec2f) {}
+      fn amount(z: vec2f) -> f32 { let m = max(largest(z), 1.0); return log2(m) + log2(1.0 / m + length(z / m)); }   // log2 (1 + |z|)
+      fn fraction(z: vec2f) -> f32 { let a = log2(1.0 + ${f(NEAR)}); let b = min(amount(before), a); return clamp((a - b) / max(amount(z) - b, 1e-6), 0.0, 1.0) - 1.0; }
+      fn reach(z: vec2f) -> f32 { if (!beyond(z)) { return ${Math.log2(NEAR).toFixed(1)}; } let l = log2Of(z); return l + log2(l * 0.69314718); }
+      var<private> near: f32; var<private> thinness: f32;   // in pixels of this picture. near: the distance so far
+      fn sizeOf(D: vec2f) -> f32 { if (all(D == vec2f(0.0))) { return -100.0; } return log2Of(D); }
+      fn approach(z: vec2f, D: f32, last: f32) {   // the logarithms of |D|, for a pixel as the unit of c, now and before the step
+        if (thinness >= near) { return; }
+        let away = select(reach(z) - D, log2(69.0) - last, largest(z) >= 0x1p99);   // (then z has been cut off, and it came from a number whose distance from the strip was about ln 2^100)
+        near = min(near, thinness + exp2(clamp(1.0 + away, -100.0, 100.0)));
+        if (beyond(z)) { thinness = max(thinness, exp2(clamp(2.0 * bitcast<f32>(pass_.L) + D - ${Math.log2(THIN).toFixed(3)}, -100.0, 100.0))); }   // (pass_.L: the logarithm of the view's pixel in pixels of this picture)
+      }
+      fn distanceNow() -> f32 { return log2(max(near, 0x1p-100)); }`}`;
+  }
+}
+/* The formulas that have been compiled, by their texts as typed, and those that are on their way */
+const formulas = new Map(), coming = new Map(), formulaKey = ({ text, start }) => `${text}|${start || ''}`, sameFormula = (a, b) => (a ? a.key : '') === (b ? b.key : '');
+let compileFormula = null, compileDeepFormula = null;   // (see GRAPHICS CARD)
+function formulaFor(given) {   // given: { text, start }
+  const key = formulaKey(given);
+  if (!formulas.has(key) && !coming.has(key)) coming.set(key, prepareFormula(given).then(f => { formulas.set(key, f); return f; }).finally(() => coming.delete(key)));
+  return formulas.has(key) ? Promise.resolve(formulas.get(key)) : coming.get(key);
+}
+async function prepareFormula({ text, start }) {
+  const f = new Formula(text, start), started = performance.now();
+  if (formulas.has(f.key)) return formulas.get(f.key);
+  f.given = { text: f.text, start: f.startText }; f.pipes = await compileFormula(f.shader, !f.growth); formulas.set(f.key, f);
+  log(`f(z, c) = ${f.text}, orbits begin at ${f.startText}; f_z = ${asText(f.byZ)}; ${f.growth ? `grows like z^${f.growth.degree}` : 'does not grow like a power of z'}; compiled in ${Math.round(performance.now() - started)} ms`);
+  return f;
+}
 
 /* ======================== VIEWS ========================
    A view: center (x, y) with p places, and `unit`, the width of a pixel, for a field of W x H pixels, and `turn`, the compass direction, in degrees, that is up in it.
@@ -538,14 +1245,20 @@ function coordinates(v) {
    32 bits are enough for the differences.
    For a Julia set the pixel is the starting point C + d, and c is the same for all, so that nothing is added: dc = 0. The first reference orbit begins at C, which is not a critical point, so
    there is a second one, that of 0: when |Z + d| < |d|, the pixel goes over to its beginning, and stays with it from then on. Near 0, and near any point that is mapped to 0,
-   z^q is so small that Z needs up to q times as many digits as the pixels alone would call for; the worker sees to that. */
+   z^q is so small that Z needs up to q times as many digits as the pixels alone would call for; the worker sees to that.
+   For a formula f(z, c) all this is done in doubles, as for a p that is not whole: d -> f_z d + f_c dc + the rest (see inDifferences), with f_z and f_c computed at the reference by the worker. The orbits begin at a point S, not at 0, so a pixel goes over
+   to m = 0 when |Z + d - S| < |d|, and Z - S is kept with each Z. Where a logarithm or a power jumps there are other orbits as above, for up to three such places in the formula; and where there is none for a pixel, it goes on with single precision until its orbit comes back to S.
+   A rational function for which infinity attracts can be magnified without limit (see Formula.forDeep and DEEP_RATIONAL). The orbit is computed with BigInts, and S, if it is a critical point, with Newton's method to all places. In a deep view d and dc are so small that a step is a short series,
+   d -> T1 d + T2 d^2 + ... + (f_c + f_zc d + ...) dc, with T1 = f_z, T2 = f_zz / 2, ... at the reference; the worker gives all of these with exponents of their own and right in all 24 bits, also where they nearly vanish, and says up to which |d| the series will do. Divisions cost digits, and near a critical point the
+   pixels come very close together, so the worker keeps count of both and begins again with more places if need be. If S contains a root, it jumps where the number under the root crosses the negative real axis: if that happens in the picture, there is a second orbit for the pixels on the other side. */
 const LOWEST = 2;     // the shortest blocks in the table are of 2^LOWEST steps
 const ZERO = -(2 ** 29);   // the exponent of the number 0: below all others, and two of them can still be added
 
-/* This function runs in a worker, so it can use nothing from outside. Messages to it:
+/* This function runs in a worker, so it can use nothing from outside but COMPLEX, of which the worker has a copy. Messages to it:
      { id, x, y, c, across, power, places, length, reach, tolerance, lowest, zero, longest }   begin the orbit of x + iy (with that many binary places), or, if there is c = { x, y, p },
                   those of x + iy and 0 for z^q + c; across: the logarithm of the picture's size in pixels
-     With `double`, all numbers are doubles: x, y, c = { x, y }, and p need not be whole.
+     With `double`, all numbers are doubles: x, y, c = { x, y }, and p need not be whole. With `formula`, this is what Formula.forWorker says, and start = { x, y } the point where the orbits begin.
+     With `exact`, the function is a rational one in the deep zoom, and this is what Formula.forDeep says.
      { length }   continue to that length        { reach }   make the table again for this largest |dc|, given as { m, e }
    Each is answered by the orbits and their tables, one after the other, unless a new orbit is begun first. Nothing here may depend on the range of a double: the numbers
    of the table have exponents of their own, and so do the points of the orbit that are close to 0. */
@@ -578,6 +1291,119 @@ function referenceWorker() {
     const x = Number(o.zx >> cut) * scale, y = Number(o.zy >> cut) * scale;
     return Math.max(Math.abs(x), Math.abs(y)) < 2 ** -60 ? small(o) : [x, y, 0];
   }
+  /* ---- for a formula in the deep zoom: `q.exact` is what Formula.forDeep says ----
+     Of each point of an orbit there is a record in o.R, three numbers for each value, (x + iy) 2^e: Z - S, S being the point where the orbits begin; the coefficients T1, T2, ...; f_c, f_zc, f_cc / 2; and then the logarithms of the sizes */
+  let exact = null, record = 0, count_ = 0;
+  const signed = (x, p) => { const cut = BigInt(Math.max(0, p - 960)); return Number(x >> cut) * 2 ** -Math.min(p, 960); };
+  const BIG = {
+    div(ax, ay, bx, by, P) {   // (a pole gives a very large number)
+      const s = bx * bx + by * by;
+      return s ? [(ax * bx + ay * by << P) / s, (ay * bx - ax * by << P) / s] : [1n << P + 200n, 0n];
+    },
+    number(e, P) {   // a number of a formula with P places
+      const p = BigInt(P), one = 1n << p;
+      if (e.d) return [(e.n << p) / e.d, (e.m << p) / e.d];
+      if (e.op === 'e') { let sum = one, t = one; for (let k = 1n; t; k++) sum += t /= k; return [sum, 0n]; }
+      if (e.op === 'pi') { const arc = k => { let sum = 0n, t = one / k; for (let j = 1n; t; j += 2n, t /= -k * k) sum += t / j; return sum; }; return [16n * arc(5n) - 4n * arc(239n), 0n]; }   // (Machin)
+      const more = p + 64n, [a, b] = BIG.number(e.a, P + 64), [c, d] = BIG.number(e.b, P + 64);
+      const v = e.op === 'add' ? [a + c, b + d] : e.op === 'sub' ? [a - c, b - d] : e.op === 'mul' ? [a * c - b * d >> more, a * d + b * c >> more] : BIG.div(a, b, c, d, more);
+      return v.map(x => x >> 64n);
+    }
+  };
+  const compute = (t, places, ...at) => {   // one of the programs, with that many places
+    t.run = t.run || new Function('B', 'K', 'P', 'zx', 'zy', 'cx', 'cy', t.text);
+    if (t.places !== places) { t.places = places; t.K = t.constants.map(e => BIG.number(e, places)); }
+    return t.run(BIG, t.K, BigInt(places), ...at);
+  };
+  function useExact(e) {
+    const own = (text, ...last) => new Function('C', 'zx', 'zy', 'cx', 'cy', ...last, text);
+    exact = { ...e, estimate: own(e.estimate), start: own(e.start, 'T'), baseSlope: e.base && own(e.baseSlope) }; count_ = e.terms + 3; record = 3 * (count_ + 1) + e.sizes;
+  }
+  /* The point where the orbits of c begin, and its derivative. A critical point is computed in doubles and then made exact with Newton's method. other: the one on the other side of the cut */
+  function beginningOf(x, y, places, other = false) {
+    const cx = signed(x, places), cy = signed(y, places); let turn = 0, base = null;
+    if (exact.base) {
+      const [u, v] = compute(exact.base, places, 0n, 0n, x, y), [a, b] = exact.baseSlope(COMPLEX, 0, 0, cx, cy);
+      base = { left: u < 0n, v: small({ zx: 0n, zy: v, places }), slope: [a, b] };
+      if (v < 0n && signed(v, places) === 0) turn = -2 * Math.PI;   // (too small for a double, so that it does not know the side)
+      if (other) turn += v >= 0n ? -2 * Math.PI : 2 * Math.PI;
+    }
+    const [a, b, da, db] = exact.start(COMPLEX, 0, 0, cx, cy, Array(exact.turned).fill(turn)); let S;
+    if (exact.exactStart) S = compute(exact.exactStart, places, 0n, 0n, x, y);
+    else {
+      const big = v => { const e = v ? Math.floor(Math.log2(Math.abs(v))) - 53 : 0, m = BigInt(Math.round(v / 2 ** e)), t = places + e; return t >= 0 ? m << BigInt(t) : m >> BigInt(-t); }, P = BigInt(places);
+      S = [big(a), big(b)];
+      for (let k = 0; k < 100; k++) {
+        const [p, r, s, t] = compute(exact.critical, places, ...S, x, y), [u, v] = BIG.div(p, r, s, t, P);
+        S = [S[0] - u, S[1] - v];
+        if (-4n < u && u < 4n && -4n < v && v < 4n) break;
+      }
+    }
+    return { S, dS: [da, db], base };
+  }
+  const single = x => Number.isFinite(Math.fround(x)) ? x : 0, sizeOf = (R, i) => R[i] || R[i + 1] ? logSize(R[i], R[i + 1]) + R[i + 2] : -Infinity;
+  /* index: 0, the reference point's orbit; 1, for a Julia set that of S, and otherwise that of the points on the other side of the cut */
+  function exactOrbit(index, places) {
+    const [cx, cy] = q.c ? [at(q.c.x, q.c.p, places), at(q.c.y, q.c.p, places)] : [at(q.x, q.places, places), at(q.y, q.places, places)], begun = beginningOf(cx, cy, places, !q.c && index === 1), finest = 64 - q.places;
+    const o = orbit(places, ...(q.c && !index ? [at(q.x, q.places, places), at(q.y, q.places, places)] : begun.S), cx, cy, !q.c ? logSize(...begun.dS) + finest : index ? null : finest);
+    Object.assign(o, begun, { index, cx: signed(cx, places), cy: signed(cy, places), R: new Float64Array(4096 * record) });
+    fromS(o);
+    return o;
+  }
+  function fromS(o) {   // Z - S for the present point
+    const { S, zx, zy, places, n, R } = o, x = zx - S[0], y = zy - S[1], a = signed(x, places), b = signed(y, places);
+    R.set(Math.max(Math.abs(a), Math.abs(b)) < 2 ** -60 ? small({ zx: x, zy: y, places }) : [a, b, 0], n * record);
+  }
+  /* The slopes at the present point. In doubles; but where so much cancels that they would not be right in single precision, or where they are nearly too small for a double, with all places. Answers the places that the next step calls for, so that 64 are left after it */
+  function slopesAt(o) {
+    const { n, R } = o, i = n * record + 3, f = 2 ** o.E[n], L = exact.estimate(COMPLEX, o.X[n] * f, o.Y[n] * f, o.cx, o.cy), { order } = exact; let W = null;
+    if (exact.zero.some((zero, k) => !zero && !(Math.hypot(L[2 * k], L[2 * k + 1]) > Math.max(L[2 * count_ + k] * 2 ** -26, 2 ** -900)))) W = compute(exact.slopes, o.places, o.zx, o.zy, o.x, o.y);
+    for (let k = 0; k < count_; k++) R.set(W ? small({ zx: W[2 * k], zy: W[2 * k + 1], places: o.places }) : split(L[2 * k], L[2 * k + 1], 0), i + 3 * k);
+    for (let k = 0; k < exact.sizes; k++) R[i + 3 * count_ + k] = Math.log2(L[3 * count_ + k]);
+    if (o.spread === null) return 0;
+    const slope = sizeOf(R, i), next = order < exact.terms ? sizeOf(R, i + 3 * order) + Math.log2(order + 1) + order * o.spread : -Infinity, least = q.c ? -Infinity : sizeOf(R, i + 3 * exact.terms) + 64 - q.places;
+    const low = Math.max(Math.max(slope - order * q.across, next) + o.spread, least), loss = L[L.length - 1];   // (any other point of the picture can come closer to a critical point than this one)
+    o.spread = Math.max(Math.max(slope, next) + o.spread, least);
+    return low > -Infinity ? 64 - low + (loss > 1 && loss < 2 ** 200 ? Math.log2(loss) : 0) : 0;
+  }
+  /* Can some points of the picture be on the other side of the cut? */
+  const divided = ({ base }) => !!base && base.left && Math.log2(Math.abs(base.v[1])) + base.v[2] <= logSize(...base.slope) + Math.log2(q.reach.m) + q.reach.e + 1;
+  /* The rows of the orbit itself for each point: Z, Z - S; the exponents of Z - S and f_c, f_c; f_zc, f_cc / 2; and for each T its exponent, with T1 the logarithm of the largest |d| for which the series is as good as single precision */
+  function writeExact(o, t, whole, dc) {
+    const { terms } = exact, most = 2 ** 100, held = x => Math.max(-most, Math.min(most, x)) || 0;
+    for (let m = 0; m <= o.n; m++) {
+      const k = 4 * rowsEach * m, i = record * m, R = o.R, f = 2 ** o.E[m];
+      t[k] = held(o.X[m] * f); t[k + 1] = held(o.Y[m] * f); t[k + 2] = held(R[i]); t[k + 3] = held(R[i + 1]); whole[k + 4] = R[i + 2];
+      if (m === o.n) break;
+      const T = i + 3, c = T + 3 * terms;
+      whole[k + 5] = R[c + 2]; t[k + 6] = R[c]; t[k + 7] = R[c + 1];
+      for (let j = 0; j < 2; j++) for (let l = 0; l < 2; l++) t[k + 8 + 2 * j + l] = single(R[c + 3 * (j + 1) + l] * 2 ** R[c + 3 * (j + 1) + 2]);
+      for (let j = 0; j < terms; j++) { t[k + 12 + 4 * j] = R[T + 3 * j]; t[k + 13 + 4 * j] = R[T + 3 * j + 1]; whole[k + 14 + 4 * j] = R[T + 3 * j + 2]; }
+      t[k + 15] = seriesFor(R, T, dc);
+    }
+  }
+  const FAR = 1e30;
+  function seriesFor(R, T, dc) {
+    const { terms } = exact, s = T + 3 * count_, late = R[s + terms + 1] + 2 * dc, fits = r => {
+      let main = -Infinity; for (let k = 1; k <= terms; k++) main = Math.max(main, sizeOf(R, T + 3 * (k - 1)) + k * r);
+      if (R[s] + (terms + 1) * r > main - 25 || R[s + terms] + r + 2 * dc > main - 24) return false;
+      for (let k = 2; k <= terms; k++) if (R[s + k - 1] + k * r + dc > main - 24) return false;
+      return true;
+    };
+    if (late > -Infinity && late > sizeOf(R, T + 3 * terms) - 24) return -FAR;
+    let any = R[s] > -Infinity; for (let k = 1; k <= terms; k++) any = any || R[s + k] > -Infinity;
+    if (!any) return FAR;
+    for (let r = 4; r > -100; r -= 2) if (fits(r)) return r;
+    return -FAR;
+  }
+  /* The logarithm of the largest |d| for which the step is linear up to the tolerance; -Infinity if no block may contain it */
+  function linearFor(R, T, dc) {
+    const { terms } = exact, lost = Math.log2(q.tolerance), first = sizeOf(R, T), c = T + 3 * terms;
+    if (!(first > -Infinity) || sizeOf(R, c + 3) + dc > lost + first || sizeOf(R, c + 6) + dc > lost + sizeOf(R, c)) return -Infinity;
+    let r = (lost + first - R[T + 3 * count_]) / terms;
+    for (let k = 2; k <= terms; k++) r = Math.min(r, (lost + first - sizeOf(R, T + 3 * (k - 1))) / (k - 1));
+    return Math.min(r, 100);
+  }
   /* The places that the next step calls for, so that 64 are left after it */
   function called(o) {
     const { power, spread, n } = o, z = logSize(o.X[n], o.Y[n]) + o.E[n], grown = by => Math.log2(power) + (power - 1) * Math.max(spread, by) + spread;
@@ -587,13 +1413,13 @@ function referenceWorker() {
   /* Is Z(from) ... Z(to) a closed cycle? It must attract, and all of it must agree with the period before in relative terms,
      also where it passes close to 0 */
   function closed(o, from, to) {
-    const { X, Y, E } = o, period = to - from;
+    const { X, Y, E } = o, period = to - from, slopes = q.formula ? localOf(o) : null;
     if (from < period) return false;
     let derivative = 0;   // (its logarithm)
     for (let k = from + 1; k <= to; k++) {
       const p = k - period, s = 2 ** (E[p] - E[k]), size = Math.hypot(X[k], Y[k]);
       if (Math.hypot(X[k] - s * X[p], Y[k] - s * Y[p]) > size * 2 ** -24) return false;
-      derivative += Math.log2(o.power) + (o.power - 1) * (Math.log2(size) + E[k]);
+      derivative += q.exact ? sizeOf(o.R, (k - 1) * record + 3) : slopes ? logSize(slopes[(k - 1) * stride], slopes[(k - 1) * stride + 1]) : Math.log2(o.power) + (o.power - 1) * (Math.log2(size) + E[k]);
     }
     return derivative < 0;
   }
@@ -624,22 +1450,102 @@ function referenceWorker() {
       }
     }
   }
+  /* ---- for a formula ---- */
+  let value = null, local = null, stride = 0, rowsEach = 1;   // the two programs, and how many numbers the second one gives
+  const still = [], out = (x, y, limit) => !(Math.hypot(x, y) <= limit);   // (also what is undefined is outside)
+  function useFormula({ value: a, local: b, cuts, phases }) {
+    const [f, g] = [new Function('C', 'zx', 'zy', 'cx', 'cy', 'T', a), new Function('C', 'zx', 'zy', 'cx', 'cy', b)];
+    still.length = 0; for (let k = 0; k < cuts; k++) still.push(0);
+    value = (o, x, y, turns = still) => f(COMPLEX, x, y, o.x, o.y, turns); local = (o, x, y) => g(COMPLEX, x, y, o.x, o.y); stride = 10 + 6 * cuts + 2 * phases.length; rowsEach = 3 + Math.ceil(phases.length / 2);
+  }
+  function escapes(o, x, y) {   // as the card decides it
+    const { attracts, radius, near, lost } = q.formula;
+    if (attracts) return out(x, y, radius);
+    const was = o.far; o.far = out(x, y, lost);
+    return was && out(x, y, radius) || !Number.isFinite(x + y);
+  }
+  function localOf(o) {   // the derivatives at all points of the orbit but the last one, computed once
+    if (!o.local || o.local.length < stride * o.n) { const a = new Float64Array(stride * Math.max(o.n, 2 * (o.known || 0))); if (o.local) a.set(o.local.subarray(0, stride * o.known)); o.local = a; }
+    for (let m = o.known || 0; m < o.n; m++) o.local.set(local(o, o.X[m], o.Y[m]), stride * m);
+    o.known = Math.max(o.known || 0, o.n);
+    return o.local;
+  }
+  /* How far z may be from Z(m), in any direction, before the argument of the k-th cut can cross the axis, if c differs by dc */
+  function room(a, i, k, dc) {
+    const j = i + 10 + 6 * k, x = a[j], y = a[j + 1], away = x < 0 ? Math.abs(y) : Math.hypot(x, y);
+    return Math.max(0, away - Math.hypot(a[j + 4], a[j + 5]) * dc) / (Math.hypot(a[j + 2], a[j + 3]) || 1e-300);
+  }
+  const growth = (a, i, r, dc) => Math.hypot(a[i], a[i + 1]) * r + Math.hypot(a[i + 2], a[i + 3]) * dc + (Math.hypot(a[i + 4], a[i + 5]) * r + 2 * Math.hypot(a[i + 6], a[i + 7]) * dc) * r + Math.hypot(a[i + 8], a[i + 9]) * dc * dc;   // of a distance r in one step, with twice the terms of second order
+  function branchFormula() {   // as branch(); o.twins: for m + (the number of the cut) / 4
+    const zero = q.c ? 1 : 0, dc = q.c ? 0 : q.reach.m * 2 ** q.reach.e, count = Math.min(3, q.formula.cuts);
+    orbits.length = zero + 1; orbits.forEach(o => { o.twins = new Map(); });
+    if (!count) return;
+    const S = orbits[zero];
+    for (const far of [2 ** -16, 2 ** -8, 2 ** -2]) for (let todo = [[0, 0, q.c ? q.reach.m * 2 ** q.reach.e : q.startReach * dc]], again = 8; todo.length; ) {
+      let [i, m, r] = todo.pop();
+      for (const o = orbits[i], a = localOf(o); m < o.n && r < far; m++) {
+        const next = growth(a, stride * m, r, dc);
+        if (Math.hypot(o.X[m] - S.X[0], o.Y[m] - S.Y[0]) <= r && (i !== zero || m) && again) { again--; todo.push([zero, 0, 2 * r]); }
+        for (let k = 0; k < count; k++) {
+          const j = stride * m + 10 + 6 * k, key = m + k / 4;
+          if (!(a[j] < 0 && room(a, stride * m, k, dc) <= r)) continue;
+          if (!o.twins.has(key) && orbits.length < MOST) {
+            const turns = still.slice(); turns[k] = a[j + 1] >= 0 ? -2 * Math.PI : 2 * Math.PI;
+            const twin = orbit(64, ...value(o, o.X[m], o.Y[m], turns), o.x, o.y);
+            twin.twins = new Map(); o.twins.set(key, orbits.length); orbits.push(twin);
+            while (!advance(twin, q.length)) ;
+          }
+          if (o.twins.has(key)) todo.push([o.twins.get(key), 0, next]);
+        }
+        r = next;
+      }
+    }
+  }
+  /* The rows of the orbit itself for each point: Z, Z - S; f_z, f_c; the orbits beyond the three first cuts, and whether the slopes can be used; the cosines and sines of the angles */
+  function writeOrbit(o, t, whole) {
+    const a = localOf(o), S = orbits[q.c ? 1 : 0], single = x => Number.isFinite(Math.fround(x));
+    for (let m = 0; m <= o.n; m++) {
+      const k = 4 * rowsEach * m, i = stride * m;
+      const { limit } = q.formula, big = Math.max(1, Math.abs(o.X[m]) / limit, Math.abs(o.Y[m]) / limit);   // (the last number can be too large for single precision)
+      t[k] = o.X[m] / big || 0; t[k + 1] = o.Y[m] / big || 0; t[k + 2] = o.X[m] / big - S.X[0] || 0; t[k + 3] = o.Y[m] / big - S.Y[0] || 0;
+      if (m === o.n) break;
+      const usable = [0, 1, 2, 3].every(j => single(a[i + j]));
+      for (let j = 0; j < 4; j++) t[k + 4 + j] = usable ? a[i + j] : 0;
+      whole[k + 11] = usable ? 1 : 0;
+      q.formula.phases.forEach((part, j) => { const angle = a[i + 10 + 6 * q.formula.cuts + 2 * j + part]; t[k + 12 + 2 * j] = Math.cos(angle) || 0; t[k + 13 + 2 * j] = Math.sin(angle) || 0; });
+    }
+    o.twins.forEach((i, key) => { const m = Math.floor(key); whole[4 * rowsEach * m + 8 + 4 * (key - m)] = i + 1; });
+  }
+  /* The logarithm of the largest |d| for which the step from Z(m) is linear up to the tolerance; -Infinity if no block may contain it */
+  function linear(o, m, dc) {
+    if (!q.formula.attracts && (out(o.X[m], o.Y[m], q.formula.near) || out(o.X[m + 1], o.Y[m + 1], q.formula.near))) return -Infinity;   // (there the card must look at each number)
+    const a = o.local, i = stride * m, size = j => Math.hypot(a[i + j], a[i + j + 1]), { tolerance } = q;
+    if (!(size(6) * dc <= tolerance * size(0) && size(8) * dc <= 2 * tolerance * size(2))) return -Infinity;
+    let r = 2 * tolerance * size(0) / (size(4) || 1e-300);
+    for (let k = 0; k < q.formula.cuts; k++) r = Math.min(r, room(a, i, k, dc) / 2);
+    return r > 0 ? Math.log2(r) : -Infinity;
+  }
   const gap = (x, y) => x < 0 ? Math.log2(Math.abs(y)) : logSize(x, y);   // the logarithm of the distance from the negative real axis
   function advance(o, until) {   // some steps of the orbit; true when the end is reached
-    const P = BigInt(o.places), Q = P - 1n, fround = Math.fround, most = 64 + o.power * (q.places - 64);
-    const radius2 = 2 ** (16 / (o.power - 1));   // (see POWER; 256^2 for q = 2)
+    const P = BigInt(o.places), Q = P - 1n, fround = Math.fround, most = 64 + (q.exact ? exact.order + 1 : o.power) * (q.places - 64) + (q.exact ? 1024 : 0);
+    const radius2 = q.exact ? exact.radius ** 2 : 2 ** (16 / (o.power - 1));   // (see POWER; 256^2 for q = 2)
     const stop = Math.min(until, o.n + (q.double ? 20000 : 2000));
     while (o.n < stop && !o.end) {
       let { zx, zy, n } = o;
-      if (o.spread !== null && o.places < most) {
+      if (o.spread !== null && !q.exact && o.places < most) {
         const places = Math.min(most, Math.ceil(called(o) / 64) * 64);
         if (places > o.places) { orbits[0] = first(places); return false; }   // (once more, with more places)
       }
       if (n === o.longest) { o.end = 'longest'; break; }
       if (n + 1 >= o.X.length) {
-        try { const [X, Y, E] = [longer(o.X), longer(o.Y), longer(o.E)]; Object.assign(o, { X, Y, E }); } catch (e) { o.end = 'longest'; break; }   // (no more memory)
+        try { const [X, Y, E] = [longer(o.X), longer(o.Y), longer(o.E)]; Object.assign(o, { X, Y, E, ...(q.exact && { R: longer(o.R) }) }); } catch (e) { o.end = 'longest'; break; }   // (no more memory)
       }
-      if (q.double) [zx, zy] = image(o, zx, zy);
+      if (q.exact) {
+        const wanted = Math.ceil(slopesAt(o) / 64) * 64;
+        if (wanted > o.places && o.places < most) { orbits[orbits.indexOf(o)] = exactOrbit(o.index, Math.min(most, wanted + Math.ceil(wanted / 512) * 64)); return false; }   // (once more, with more places)
+        [zx, zy] = compute(exact.value, o.places, zx, zy, o.x, o.y);
+      } else if (q.formula) [zx, zy] = value(o, zx, zy);
+      else if (q.double) [zx, zy] = image(o, zx, zy);
       else if (o.power === 2) {
         const xx = zx * zx, yy = zy * zy;
         zy = (zx * zy >> Q) + o.y; zx = (xx - yy >> P) + o.x;
@@ -655,17 +1561,40 @@ function referenceWorker() {
       Object.assign(o, { zx, zy, n });
       const [x, y, e] = nearly(o);
       o.X[n] = x; o.Y[n] = y; o.E[n] = e;
-      if (x * x + y * y > radius2) { o.end = 'escaped'; break; }
+      if (q.exact) fromS(o);
+      if (q.formula ? escapes(o, x, y) : !(x * x + y * y <= radius2)) { o.end = 'escaped'; break; }
       // the orbit has closed when it returns, in 32 bits, to its value at the last power of 2 (Brent) and
       // the cycle attracts; near a repelling one it can stay for long, but then it leaves. (For a Julia set the whole number counts, not each coordinate: one of them can go to 0)
-      const [u, v] = [o.X[o.mark], o.Y[o.mark]], back = q.c || q.double ? Math.hypot(x - u, y - v) <= Math.hypot(x, y) * 2 ** -24 : fround(x) === fround(u) && fround(y) === fround(v);
+      const [u, v] = [o.X[o.mark], o.Y[o.mark]], back = q.c || q.double || q.exact ? Math.hypot(x - u, y - v) <= Math.hypot(x, y) * 2 ** -24 : fround(x) === fround(u) && fround(y) === fround(v);
       if (back && e === o.E[o.mark] && closed(o, o.mark, n)) { o.end = 'periodic'; o.period = n - o.mark; break; }
       if ((n & (n - 1)) === 0) o.mark = n;
     }
     return o.end || o.n >= until;
   }
   /* The logarithm of a radius: a pixel as near as that to Z(n - period) comes as near again after each period, so it never escapes. Only for a Julia set, where d goes to 0 then, without end */
-  function trap({ X, Y, E, n, period, power }) {
+  function trap(o) {
+    const { X, Y, E, n, period, power } = o;
+    if (q.formula) {   // (with the terms up to the second order, the last one twice)
+      const a = localOf(o);
+      for (let r = 1; r < 2 ** 40; r *= 2) {
+        let d = 2 ** -r;
+        for (let k = n - period; k < n; k++) { for (let c = 0; c < q.formula.cuts; c++) if (d >= room(a, stride * k, c, 0)) d = Infinity; d = growth(a, stride * k, d, 0); }
+        if (d < 2 ** -r) return -r - 0.5;
+      }
+      return -Infinity;
+    }
+    if (q.exact) {   // (with all terms of the series, and the first one beyond it twice)
+      const { terms } = exact;
+      for (let r = 1; r < 2 ** 40; r *= 2) {
+        let d = -r;   // (a logarithm)
+        for (let k = n - period; k < n; k++) {
+          const T = record * k + 3, parts = [o.R[T + 3 * count_] + 1 + (terms + 1) * d]; for (let j = 0; j < terms; j++) parts.push(sizeOf(o.R, T + 3 * j) + (j + 1) * d);
+          const top = Math.max(...parts); d = top > -Infinity ? top + Math.log2(parts.reduce((a, b) => a + 2 ** (b - top), 0)) : top;
+        }
+        if (d < -r) return -r - 0.5;
+      }
+      return -Infinity;
+    }
     for (let r = 1; r < 2 ** 40; r *= 2) {
       let d = -r;
       for (let k = n - period; k < n; k++) {   // |w^q - Z^q| <= q (|Z| + |d|)^(q-1) |d|
@@ -679,10 +1608,11 @@ function referenceWorker() {
   }
   const HEAD = 9;   // rows of four numbers: length, end, period, top; base, trap; then the offsets
   function answer() {
-    if (q.double) branch();
-    let rows = q.double ? HEAD * orbits.length : 0;
+    if (q.formula) branchFormula(); else if (q.double) branch();
+    const heads = q.double || !!q.exact;
+    let rows = heads ? HEAD * orbits.length : 0;
     const parts = orbits.map(o => {
-      while (!o.table || !q.c || q.double) try { o.table = makeTable(o); break; } catch (e) {   // no memory for it: an orbit of half the length must do
+      while (!o.table || !q.c || heads) try { o.table = makeTable(o); break; } catch (e) {   // no memory for it: an orbit of half the length must do
         if (!(e instanceof RangeError)) throw e;
         o.n >>= 1; o.end = 'longest'; o.longest = o.n;
       }
@@ -691,26 +1621,37 @@ function referenceWorker() {
       return { data, length: o.n, end: o.end, period: o.period, trap: q.c && o.end === 'periodic' ? trap(o) : -Infinity, top, base, offsets: offsets.map(k => k + base) };
     });
     let data = parts[0].data;
-    if (parts.length > 1 || q.double) { data = new Float32Array(4 * rows); parts.forEach(p => data.set(p.data, 4 * p.base)); }
-    if (q.double) parts.forEach((p, i) => {   // the orbits' heads, see `orbitOf`
+    if (parts.length > 1 || heads) { data = new Float32Array(4 * rows); parts.forEach(p => data.set(p.data, 4 * p.base)); }
+    if (heads) parts.forEach((p, i) => {   // the orbits' heads, see `orbitOf`
       const whole = new Uint32Array(data.buffer), k = 4 * HEAD * i;
       whole.set([p.length, { escaped: 1, periodic: 2 }[p.end] || 0, p.period, Math.max(p.top, 0), p.base], k); data[k + 5] = Math.max(p.trap, -1e30); whole.set(Array.from(p.offsets, x => x || 0), k + 8);
+      if (q.exact) { const { base, dS } = orbits[i]; if (base && parts.length > 1) { data[k + 28] = base.v[1]; data[k + 30] = base.slope[0]; data[k + 31] = base.slope[1]; whole[k + 32] = base.v[2]; whole[k + 33] = 1; } data[k + 34] = single(dS[0]); data[k + 35] = single(dS[1]); }   // (see `begin` in DEEP_RATIONAL; no orbit is so long that its offsets come this far)
     });
     const ends = parts.map(p => p.end), end = ends.includes(null) ? null : ends.includes('longest') ? 'longest' : ends[0];
     if (!q.c) orbits[0].table = null;
-    postMessage({ id: q.id, length: Math.max(...parts.map(p => p.length)), end, reach: q.reach, digits: orbits[0].places, orbits: parts.map(p => ({ ...p, data: null })), data }, [data.buffer]);
+    postMessage({ id: q.id, heads, length: Math.max(...parts.map(p => p.length)), end, reach: q.reach, digits: orbits[0].places, orbits: parts.map(p => ({ ...p, data: null })), data }, [data.buffer]);
   }
   function makeTable(o) {
     const { X, Y, E, n: L, power } = o, { tolerance, lowest } = q, reach = q.c ? -Infinity : Math.log2(q.reach.m) + q.reach.e, offsets = [], counts = [];
-    let top = lowest - 1, size = L + 1;
+    let top = lowest - 1, size = (q.formula || q.exact ? rowsEach : 1) * (L + 1);
     for (let l = lowest; 2 ** l <= L - 1; l++) { top = l; offsets[l] = size; counts[l] = Math.floor((L - 1) / 2 ** l); size += 2 * counts[l]; }
     const t = new Float32Array(4 * size), whole = new Int32Array(t.buffer);
-    for (let m = 0; m <= L; m++) { t[4 * m] = X[m]; t[4 * m + 1] = Y[m]; whole[4 * m + 2] = E[m]; }
-    if (q.double) o.twins.forEach((i, m) => { whole[4 * m + 3] = i + 1; });
+    if (q.formula) writeOrbit(o, t, whole);
+    else if (q.exact) writeExact(o, t, whole, reach);
+    else for (let m = 0; m <= L; m++) { t[4 * m] = X[m]; t[4 * m + 1] = Y[m]; whole[4 * m + 2] = E[m]; }
+    if (q.double && !q.formula) o.twins.forEach((i, m) => { whole[4 * m + 3] = i + 1; });
     // level 0: A = q Z^(q-1) for the power q, B = 1; then two blocks, x followed by y, make one of the next level. Of each: A, its exponent, B, its exponent, the logarithm of the radius
     let count = Math.max(0, L - 1);
     const b = new Float64Array(7 * count);
-    for (let j = 0; j < count; j++) {
+    if (q.exact) for (let j = 0; j < count; j++) {
+      const T = record * (j + 1) + 3, r = linearFor(o.R, T, reach);
+      if (r > -Infinity) { b.set(o.R.subarray(T, T + 3), 7 * j); b.set(o.R.subarray(T + 3 * exact.terms, T + 3 * exact.terms + 3), 7 * j + 3); }
+      b[7 * j + 6] = r;
+    } else if (q.formula) for (let j = 0; j < count; j++) {   // (A = f_z, B = f_c)
+      const i = stride * (j + 1); for (let k = 0; k < 2; k++) { b[7 * j + k] = o.local[i + k]; b[7 * j + 3 + k] = q.c ? 0 : o.local[i + 2 + k]; }
+      b[7 * j + 6] = linear(o, j + 1, q.c ? 0 : 2 ** reach);
+      if (!(b[7 * j + 6] > -Infinity)) b.fill(0, 7 * j, 7 * j + 6);
+    } else for (let j = 0; j < count; j++) {
       const x = X[j + 1], y = Y[j + 1], e = E[j + 1];
       let ax = x, ay = y, ae = e;
       if (q.double) { const s = Math.hypot(x, y) ** (power - 1), a = (power - 1) * Math.atan2(y || 0, x); ax = s * Math.cos(a); ay = s * Math.sin(a); }
@@ -750,19 +1691,23 @@ function referenceWorker() {
     if (m.id) {
       const old = q, kept = orbits[1];
       q = m;
-      if (m.double) orbits = m.c ? [orbit(64, m.x, m.y, m.c.x, m.c.y), orbit(64, 0, 0, m.c.x, m.c.y)] : [orbit(64, 0, 0, m.x, m.y)];
+      if (m.exact) { useExact(m.exact); rowsEach = 3 + exact.terms; orbits = [exactOrbit(0, m.places + 64), ...(kept && m.c && old.exact && old.c && old.exact.key === exact.key && same(old.c, m.c) ? [kept] : [])]; }
+      else if (m.formula) { useFormula(m.formula); orbits = m.c ? [orbit(64, m.x, m.y, m.c.x, m.c.y), orbit(64, m.start.x, m.start.y, m.c.x, m.c.y)] : [orbit(64, m.start.x, m.start.y, m.x, m.y)]; }
+      else if (m.double) orbits = m.c ? [orbit(64, m.x, m.y, m.c.x, m.c.y), orbit(64, 0, 0, m.c.x, m.c.y)] : [orbit(64, 0, 0, m.x, m.y)];
       else if (!m.c) orbits = [orbit(m.places, 0n, 0n, m.x, m.y)];
-      else orbits = [first(m.places), ...(kept && old.power === m.power && same(old.c, m.c) ? [kept] : [])];   // (the orbit of 0 depends on c alone)
+      else orbits = [first(m.places), ...(kept && !old.exact && old.power === m.power && same(old.c, m.c) ? [kept] : [])];   // (the orbit of 0 depends on c alone)
     }
     if (m.reach) q.reach = m.reach;
     if (m.length) { q.length = m.length; if (q.double) orbits.length = q.c ? 2 : 1; }
-    for (let i = 0; m.length && i < orbits.length; i++) {
-      while (!advance(orbits[i], m.length)) {
+    const missing = () => q.exact && orbits.length === 1 && (q.c || divided(orbits[0]));   // (the second orbit)
+    for (let i = 0; (m.length || missing()) && i < orbits.length; i++) {
+      while (!advance(orbits[i], q.length)) {
         await new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });   // (a newer message comes first)
         if (mine !== run) return;
       }
       orbits[i].table = orbits[i].table && orbits[i].table.length === orbits[i].n ? orbits[i].table : null;
-      if (q.c && !q.double && !i && !(orbits[1] && orbits[1].places >= orbits[0].places)) { const p = orbits[0].places; orbits[1] = orbit(p, 0n, 0n, at(q.c.x, q.c.p, p), at(q.c.y, q.c.p, p)); }
+      if (q.exact) { if (missing() || !i && orbits.length > 1 && orbits[1].places < orbits[0].places) orbits[1] = exactOrbit(1, orbits[0].places); }
+      else if (q.c && !q.double && !i && !(orbits[1] && orbits[1].places >= orbits[0].places)) { const p = orbits[0].places; orbits[1] = orbit(p, 0n, 0n, at(q.c.x, q.c.p, p), at(q.c.y, q.c.p, p)); }
     }
     answer();
   };
@@ -773,7 +1718,7 @@ let asked = null;         // the question that the worker has not answered yet
 let worker = null, lastId = 0;
 function ask(question, about) {
   if (!worker) {
-    worker = new Worker(URL.createObjectURL(new Blob([`(${referenceWorker})()`], { type: 'text/javascript' })));
+    worker = new Worker(URL.createObjectURL(new Blob([`const limited = ${limited}; const COMPLEX = {}; ${Object.entries(COMPLEX).map(([name, f]) => `COMPLEX.${name} = ${f};`).join(' ')} (${referenceWorker})()`], { type: 'text/javascript' })));
     worker.onmessage = answered;
     worker.onerror = e => { log('Worker: ' + e.message); say('Worker: ' + e.message); };
   }
@@ -793,16 +1738,17 @@ function answered(e) {
   if (old && !(job && job.reference === old)) old.buffer.destroy();
   wakeUp();
 }
-/* The arithmetic: what is asked for (`arithmetic`), but instead of the deep zoom, which only a whole number p can have, double precision. That is computed like the deep zoom: with one orbit (for a whole number
+/* The arithmetic: what is asked for (`arithmetic`), but instead of the deep zoom, which only a whole number p and rational functions can have, double precision. That is computed like the deep zoom: with one orbit (for a whole number
    p with more digits than doubles have, otherwise in doubles) and with the pixels' differences from it, only that the pixels' coordinates are rounded to doubles, so that one sees where they end */
 let arithmetic = 'deep';
-const mode = () => arithmetic === 'deep' && !Number.isInteger(power) ? 'double' : arithmetic;
+const deepest = () => fn.formula ? !!fn.formula.forDeep : Number.isInteger(power);   // is there a deep zoom for the present function?
+const mode = () => arithmetic === 'deep' && !deepest() ? 'double' : arithmetic;
 /* Is this computation called for? As soon as a pixel is so small that the rounding errors of 32-bit arithmetic, which grow to a few times 2^-24, begin to show */
-const isDeepAt = e => mode() !== 'single' && (JULIA ? power : 1) * e < -20;   // for pixels of a width from 2^e on. In a Julia set what matters is z^p for the pixels next to 0, because c is added to it
+const isDeepAt = e => mode() !== 'single' && (JULIA ? fn.formula ? 2 : power : 1) * e < -20;   // for pixels of a width from 2^e on. In a Julia set what matters is z^p for the pixels next to 0, because c is added to it; for a formula it is taken for z^2
 const isDeep = v => isDeepAt(v.unit.e);
 const placesFor = v => 32 - v.unit.e;
 /* The longest orbit whose table fits into one buffer: 32 bytes for each step. For some c, such as 1/4, all orbits in the Julia set's inside creep toward a cycle and never close: a million steps must do then */
-const longestOrbit = () => Math.min(Math.floor(Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize) / 32), Number.isInteger(power) ? JULIA ? 2 ** 20 : Infinity : 2 ** 19);
+const longestOrbit = () => Math.min(Math.floor(Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize) / (fn.formula ? 400 : 32)), !fn.formula && Number.isInteger(power) ? JULIA ? 2 ** 20 : Infinity : 2 ** 19);
 /* In double precision: the point, or the view with its center, rounded to doubles */
 const snapped = v => ({ ...v, x: toFixedPoint(toNumber(v.x, v.p), v.p), y: toFixedPoint(toNumber(v.y, v.p), v.p) });
 /* The distance of the center from the reference point in pixels, and the largest |dc|, with a margin of so many pixels */
@@ -823,9 +1769,9 @@ function prepare(v, wide = scaled(0), f = fn) {
   if (!inside || r.places < placesFor(v) + 32) {
     if (mode() === 'double') { const a = snapped(point), at = placeOf(v, a); point = at.right <= v.W / 2 && at.down <= v.H / 2 ? a : snapped(v); }
     const about = { fn: f, mode: mode() };
-    if (!Number.isInteger(f.power)) {
+    if (mode() === 'double') {
       const [x, y] = [point.x, point.y].map(b => toNumber(b, point.p)), id = ++lastId, own = { x: point.x, y: point.y, p: point.p };
-      ask({ id, double: true, x, y, ...(JULIA && { c: { x: f.c.re, y: f.c.im } }), power: f.power, places: 64, length: Math.max(1024, (aloft() ? land.needed : front && front.needed) || 0), reach: larger(placeOf(v, own, 1).reach, wide),
+      ask({ id, double: true, x, y, ...(JULIA && { c: { x: f.c.re, y: f.c.im } }), ...(f.formula && f.formula.beginning(...(JULIA ? [f.c.re, f.c.im] : [x, y]))), power: f.power, places: 64, length: Math.max(1024, (aloft() ? land.needed : front && front.needed) || 0), reach: larger(placeOf(v, own, 1).reach, wide),
             tolerance: 2 ** -24, lowest: LOWEST, zero: ZERO, longest: longestOrbit() }, { id, point: own, places: Infinity, ...about });
       return usable;
     }
@@ -833,7 +1779,7 @@ function prepare(v, wide = scaled(0), f = fn) {
     const fit = b => places >= point.p ? b << shift : b >> shift, x = fit(point.x), y = fit(point.y), id = ++lastId;
     const own = { x, y, p: places };
     const across = Math.log2(Math.hypot(v.W, v.H)), { c } = f;
-    ask({ id, x, y, ...(JULIA && { c: { x: c.x, y: c.y, p: c.p }, across }), power: f.power, places, length: Math.max(1024, (aloft() ? land.needed : front && front.needed) || 0), reach: JULIA ? scaled(0) : larger(placeOf(v, own, 1).reach, wide),
+    ask({ id, x, y, across, ...(JULIA && { c: { x: c.x, y: c.y, p: c.p } }), ...(f.formula && { exact: f.formula.forDeep }), power: f.power, places, length: Math.max(1024, (aloft() ? land.needed : front && front.needed) || 0), reach: JULIA ? scaled(0) : larger(placeOf(v, own, 1).reach, wide),
           tolerance: 2 ** -24, lowest: LOWEST, zero: ZERO, longest: longestOrbit() }, { id, point: own, places, ...about });   // (the error of a block is no more than that of rounding to 32 bits)
     return usable;
   }
@@ -904,22 +1850,27 @@ const LEAVE = `
   override measured: bool;   // is the distance from the set wanted?
   override listed: bool;     // are the points given one by one, instead of by columns and rows? (x > 1e14: no point)
   fn size(v: vec2f) -> f32 { return max(abs(v.x), abs(v.y)); }
-  // pixel i escapes at z after n iterations, where dz/dc, with the width of a pixel as the unit of c, is D 2^e
-  fn leave(i: u32, z: vec2f, n: u32, D: vec2f, e: i32) {
+  // what is kept of a pixel (see LEVELS) that escapes at z after n iterations, where dz/dc, with the width of a pixel as the unit of c, is D 2^e
+  fn worth(z: vec2f, n: u32, D: vec2f, e: i32) -> vec2f {
     let v = max(f32(n) + fraction(z), 0.001);
     var more = fraction(z);
     if (measured) { let s = max(size(D), 0x1p-120); more = clamp(1.0 + reach(z) - log2(s) - log2(max(length(D / s), 0x1p-120)) - f32(e), -100.0, 100.0); }
-    levels[i] = vec2f(v, more);
+    return vec2f(v, more);
+  }
+  fn finish(i: u32, w: vec2f, n: u32) {
+    levels[i] = w;
     atomicAdd(&control.escaped, 1u); atomicMax(&control.reached, n);
-    atomicMin(&control.low, bitcast<u32>(v));   // (positive numbers are in the same order as their bits)
-  }`;
-const SHADER = wgsl => `
+    atomicMin(&control.low, bitcast<u32>(w.x));   // (positive numbers are in the same order as their bits)
+  }
+  fn leave(i: u32, z: vec2f, n: u32, D: vec2f, e: i32) { finish(i, worth(z, n, D, e), n); }`;
+/* own: is it the program of a formula? Then z and D are computed together, because they have much in common. free: one for which infinity does not attract, so that the distance is found on the way (see `approach`); marks[i].zw keeps what is needed for that */
+const SHADER = (wgsl, own = false, free = false) => `
   struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32, unit: f32, c: i32, re: f32, im: f32 }   // (re, im: c of a Julia set)
   struct Control { undecided: u32, next: atomic<u32>, escaped: atomic<u32>, work: f32, reached: atomic<u32>, waiting: atomic<u32>, low: atomic<u32>, spent: atomic<u32> }
   @group(0) @binding(0) var<uniform> pass_: Pass;
   @group(0) @binding(1) var<storage, read> coords: array<f32>;
   @group(0) @binding(2) var<storage, read_write> zs: array<vec4f>;      // z and dz/dc
-  @group(0) @binding(3) var<storage, read_write> marks: array<vec2f>;
+  @group(0) @binding(3) var<storage, read_write> marks: array<${free ? 'vec4f' : 'vec2f'}>;
   @group(0) @binding(4) var<storage, read_write> levels: array<vec2f>;   // 0 undecided, -1 never escapes, > 0 escaped; see LEVELS
   @group(0) @binding(5) var<storage, read_write> listIn: array<u32>;
   @group(0) @binding(6) var<storage, read_write> listOut: array<u32>;
@@ -931,8 +1882,8 @@ const SHADER = wgsl => `
   @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
     let i = g.x;
     if (i >= pass_.W * pass_.H) { return; }
-    let z = ${JULIA ? 'pointAt(i)' : 'start(pointAt(i))'};
-    zs[i] = vec4f(z, ${JULIA ? '1.0' : '0.0'}, 0.0); marks[i] = z; levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
+    ${JULIA ? 'let z = pointAt(i); let D = vec2f(1.0, 0.0);' : own ? 'let s = start(pointAt(i)); let z = s.xy; let D = s.zw;' : 'let z = start(pointAt(i)); let D = vec2f(0.0);'}
+    zs[i] = vec4f(z, D); marks[i] = ${free ? 'vec4f(z, 0x1p100, 0.0)' : 'z'}; levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
   }
   @compute @workgroup_size(${GROUP}) fn iterate(@builtin(global_invocation_id) g: vec3u) {
     if (g.x >= control.undecided) { return; }
@@ -941,21 +1892,36 @@ const SHADER = wgsl => `
     let c = ${JULIA ? 'vec2f(pass_.re, pass_.im)' : 'pointAt(i)'};
     var z = zs[i].xy;
     var D = zs[i].zw;
-    var mark = marks[i];
+    var mark = marks[i]${free ? '.xy; near = marks[i].z; thinness = marks[i].w; let scale = log2(pass_.unit) + f32(pass_.e)' : ''};
     var n = pass_.n;
     let end = n + pass_.count;
     while (n < end) {
+      ${own ? `before = z;
       if (measured) {
+        if (bits(D) > 0x5d800000u) { D *= 0x1p-30; }   // (2^60; see below. After the last step D may be larger, and must be right)
+        let w = advance(z, D, c); ${free ? 'approach(w.xy, sizeOf(w.zw) + scale, sizeOf(D) + scale); ' : ''}z = w.xy; D = w.zw;
+      } else { z = step(z, c); }
+      n++;
+      if (escaped(z, c)) {
+        ${free ? `var level = worth(z, n, D * pass_.unit, pass_.e);
+        if (measured) {
+          for (var k = 0; k < 4 && thinness < near && largest(z) < 0x1p99; k++) {   // (the same steps that \`escaped\` has looked at)
+            let w = advance(z, D, c); approach(w.xy, sizeOf(w.zw) + scale, sizeOf(D) + scale); z = w.xy; D = w.zw;
+          }
+          level.y = distanceNow();
+        }
+        finish(i, level, n);` : 'prepareLeaving(c); leave(i, z, n, D * pass_.unit, pass_.e);'} decided(n - pass_.n); return;
+      }` : `if (measured) {
         D = derived(z, D);
         if (size(D) > 0x1p100) { D *= 0x1p-30; }   // (no overflow; such a point is all but in the set, and its distance stays tiny)
       }
       z = step(z, c);
       n++;
-      if (escaped(z)) { leave(i, z, n, D * pass_.unit, pass_.e); decided(n - pass_.n); return; }
+      if (escaped(z)) { leave(i, z, n, D * pass_.unit, pass_.e); decided(n - pass_.n); return; }`}
       if (all(z == mark)) { levels[i] = vec2f(-1.0, 0.0); decided(n - pass_.n); return; }
       if ((n & (n - 1u)) == 0u) { mark = z; }
     }
-    zs[i] = vec4f(z, D); marks[i] = mark;
+    zs[i] = vec4f(z, D); marks[i] = ${free ? 'vec4f(mark, near, thinness)' : 'mark'};
     listOut[atomicAdd(&control.next, 1u)] = i;
   }`;
 /* The same for the deep zoom. A pixel's d is kept as d 2^e, with e = 0 unless it is too small for a 32-bit number; m
@@ -1009,6 +1975,20 @@ const DEEP_STEPS = {
 /* Where a pixel can go over from one reference orbit to another, `at` is the one that it follows: for a Julia set the first one or that of 0 (`second`), and for a p that is not whole (`many`) any one of a list,
    which has the number `which`; the orbits' heads are in the same buffer then. ZERO_ORBIT: the number of the orbit of 0 */
 const ZERO_ORBIT = JULIA ? 1 : 0;
+const SCALED = many => `fn tidy(v: vec2f, e: i32) -> Scaled {   // 1/2 <= size(v) < 1
+    let s = size(v);
+    if (s == 0.0) { return Scaled(v, ${ZERO}); }
+    let k = frexp(s).exp;
+    return Scaled(ldexp(v, vec2i(-k)), e + k);
+  }
+  fn add(a: Scaled, b: Scaled) -> Scaled {
+    let e = max(a.e, b.e);
+    return tidy(ldexp(a.v, vec2i(max(a.e - e, -120))) + ldexp(b.v, vec2i(max(b.e - e, -120))), e);
+  }
+  fn settle(a: Scaled) -> Scaled {   // an ordinary number again, if it is large enough${many ? ' (in double precision it always is)\n    if (a.e < -125) { return Scaled(vec2f(0.0), 0); }' : ''}
+    if (a.e > ${many ? -126 : -40}) { return Scaled(ldexp(a.v, vec2i(a.e)), 0); }
+    return a;
+  }`;
 const DEEP = (wgsl, plain, many = false) => {
   const two = JULIA && !many, HERE = two || many ? 'at' : 'pass_';
   const TO_ZERO = 'm = 0u;' + (two ? ' if (!second) { second = true; at = orbitOf(true); }' : many ? ` if (which != ${ZERO_ORBIT}u) { which = ${ZERO_ORBIT}u; at = orbitOf(which); }` : '');
@@ -1046,20 +2026,7 @@ const DEEP = (wgsl, plain, many = false) => {
   fn Z(m: u32) -> Scaled { let o = orbit[${two || many ? 'at.base + ' : ''}m]; return Scaled(bitcast<vec2f>(o.xy), o.z); }   // (e = 0 unless it is small)
   fn times(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
   ${LEAVE}
-  fn tidy(v: vec2f, e: i32) -> Scaled {   // 1/2 <= size(v) < 1
-    let s = size(v);
-    if (s == 0.0) { return Scaled(v, ${ZERO}); }
-    let k = frexp(s).exp;
-    return Scaled(ldexp(v, vec2i(-k)), e + k);
-  }
-  fn add(a: Scaled, b: Scaled) -> Scaled {
-    let e = max(a.e, b.e);
-    return tidy(ldexp(a.v, vec2i(max(a.e - e, -120))) + ldexp(b.v, vec2i(max(b.e - e, -120))), e);
-  }
-  fn settle(a: Scaled) -> Scaled {   // an ordinary number again, if it is large enough${many ? ' (in double precision it always is)\n    if (a.e < -125) { return Scaled(vec2f(0.0), 0); }' : ''}
-    if (a.e > ${many ? -126 : -40}) { return Scaled(ldexp(a.v, vec2i(a.e)), 0); }
-    return a;
-  }
+  ${SCALED(many)}
   fn smaller(a: Scaled, b: Scaled) -> bool { let u = tidy(a.v, a.e); let v = tidy(b.v, b.e); return u.e < v.e || (u.e == v.e && size(u.v) < size(v.v)); }
 
   @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
@@ -1136,6 +2103,272 @@ const DEEP = (wgsl, plain, many = false) => {
       }
     }
     s.d = d.v; s.e = d.e; s.D = D.v; s.De = D.e; s.m = m${many ? ' | (which << 26u)' : two ? ' | select(0u, 0x80000000u, second)' : ''}; s.n = n;
+    states[i] = s;
+    atomicMax(&control.reached, n);
+    listOut[atomicAdd(&control.next, 1u)] = i;
+  }`;
+};
+/* The same for a formula, in double precision. d is an ordinary number here. Of each point of an orbit there are ROWS rows: see writeOrbit */
+const DEEP_FORMULA = (wgsl, attracts, phases, ROWS = 3 + Math.ceil(phases / 2)) => `
+  struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32, unit: f32, trap: f32, offsets: array<vec4u, 8> }   // (of the offsets only the last: c of the reference)
+  struct Control { undecided: u32, next: atomic<u32>, escaped: atomic<u32>, work: f32, reached: atomic<u32>, waiting: atomic<u32>, low: atomic<u32>, spent: atomic<u32> }
+  struct State { d: vec2f, mark: vec2f, run: i32, markM: i32, m: u32, n: u32, returns: u32, De: i32, D: vec2f, first: f32, near: f32, thinness: f32 }   // run: 1 if z is beyond the smaller circle, 2 if also beyond LOST; first: its level if it escapes from there, from the first number of this run on; near, thinness: see approach()
+  struct Scaled { v: vec2f, e: i32 }   // v 2^e
+  struct Orbit { L: u32, end: u32, period: u32, top: u32, base: u32, trap: f32 }
+  @group(0) @binding(0) var<uniform> pass_: Pass;
+  @group(0) @binding(1) var<storage, read> coords: array<f32>;
+  @group(0) @binding(2) var<storage, read_write> states: array<State>;
+  @group(0) @binding(3) var<storage, read> orbit: array<vec4i>;
+  @group(0) @binding(4) var<storage, read_write> levels: array<vec2f>;
+  @group(0) @binding(5) var<storage, read_write> listIn: array<u32>;
+  @group(0) @binding(6) var<storage, read_write> listOut: array<u32>;
+  @group(0) @binding(7) var<storage, read_write> control: Control;
+  ${wgsl}
+  fn pointAt(i: u32) -> vec2f { if (listed) { return vec2f(coords[2u * i], coords[2u * i + 1u]); } let x = 2u * (i % pass_.W); let y = 2u * (pass_.W + i / pass_.W); return vec2f(coords[x] + coords[y], coords[x + 1u] + coords[y + 1u]); }
+  var<private> at: Orbit; var<private> which: u32;
+  fn orbitOf(k: u32) -> Orbit { let a = bitcast<vec4u>(orbit[9u * k]); let b = orbit[9u * k + 1u]; return Orbit(a.x, a.y, a.z, min(a.w, pass_.top), u32(b.x), bitcast<f32>(b.y)); }
+  fn offsetOf(l: u32) -> u32 { return u32(orbit[9u * which + 2u + (l >> 2u)][l & 3u]); }
+  fn follow(k: u32) { if (which != k) { which = k; at = orbitOf(k); } }
+  fn Z(m: u32) -> vec4f { return bitcast<vec4f>(orbit[at.base + ${ROWS}u * m]); }   // and Z - S
+  ${LEAVE}
+  ${SCALED(true)}
+  @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
+    let i = g.x;
+    if (i >= pass_.W * pass_.H) { return; }
+    let p = ldexp(pointAt(i), vec2i(pass_.e)); let c0 = bitcast<vec2f>(pass_.offsets[7].xy);
+    which = 0u; at = orbitOf(0u);
+    ${JULIA ? `var d = p; let D = ONE;
+    let q = Z(0u).zw + d; if (size(q) < size(d)) { d = q; which = ${ZERO_ORBIT}u; }`
+    : `crossed = 0u; var d = anchorChange0(c0, p).all; let s = start(c0 + p); let D = s.zw;
+    if (crossed != 0u) { d = s.xy - Z(0u).xy; }   // (in single precision)`}
+    states[i] = State(d, vec2f(0.0), 0, -1, which << 26u, 0u, 0u, 0, D, 0.0, 0x1p100, 0.0);
+    levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
+  }
+  @compute @workgroup_size(${GROUP}) fn iterate(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= control.undecided) { return; }
+    let i = listIn[g.x];
+    if (levels[i].x != 0.0) { return; }   // (no point)
+    let c0 = bitcast<vec2f>(pass_.offsets[7].xy); let dc = ${JULIA ? 'vec2f(0.0)' : 'ldexp(pointAt(i), vec2i(pass_.e))'}; let c = c0 + dc;
+    var s = states[i];
+    var d = s.d; var D = Scaled(s.D, s.De);
+    var m = s.m & 0x3ffffffu; which = s.m >> 26u; at = orbitOf(which);
+    var n = s.n;
+    ${attracts ? '' : 'near = s.near; thinness = s.thinness; let scale = log2(pass_.unit) + f32(pass_.e);'}
+    for (var k = 0u; k < pass_.count; k++) {
+      var back = false;   // has m gone back?
+      if (m == at.L) {
+        if (at.end == 0u) { atomicAdd(&control.waiting, 1u); decided(k); break; }   // the orbit must be continued first
+        if (at.end == 2u) {
+          m -= at.period;
+          ${JULIA ? 'if (size(d) == 0.0 || log2(size(d)) < at.trap) { levels[i] = vec2f(-1.0, 0.0); decided(k + 1u); return; }' : ''}
+        } else { d = Z(m).zw + d; follow(${ZERO_ORBIT}u); m = 0u; }
+        back = true;
+      } else {
+        ${attracts ? '' : 'let last = D;'}
+        var block = 0u;   // the longest block that begins here and allows so large a d
+        if (m > 0u && at.top >= ${LOWEST}u) {
+          let j = m - 1u; let most = min(countTrailingZeros(j), at.top); let height = log2(size(d));
+          for (var l = ${LOWEST}u; l <= most && j + (1u << l) < at.L; l++) {
+            let row = orbit[offsetOf(l) + 2u * (j >> l) + 1u];
+            if (row.w == 0 || bitcast<f32>(row.z) <= height) { break; }
+            block = l;
+          }
+        }
+        if (block > 0u) {
+          let a = offsetOf(block) + 2u * ((m - 1u) >> block);
+          let ab = bitcast<vec4f>(orbit[a]); let ex = orbit[a + 1u];
+          if (measured) { D = ${JULIA ? 'tidy(product(ab.xy, D.v), ex.x + D.e)' : 'add(Scaled(product(ab.xy, D.v), ex.x + D.e), Scaled(ab.zw, ex.y))'}; }
+          d = settle(${JULIA ? 'tidy(product(ab.xy, d), ex.x)' : 'add(Scaled(product(ab.xy, d), ex.x), Scaled(product(ab.zw, dc), ex.y))'}).v;
+          m += 1u << block; n += 1u << block;
+          before = Z(m - 1u).xy;
+        } else {
+          let z = Z(m).xy; let w = z + d; before = w;
+          if (measured) { let f = slopes(w, c); D = ${JULIA ? 'tidy(product(f.xy, D.v), D.e)' : 'add(tidy(product(f.xy, D.v), D.e), tidy(f.zw, 0))'}; }
+          crossed = 0u; coarse = false; known = true; var lose = false;   // lose: did it cross a cut beyond which there is no orbit?
+          ${Array.from({ length: phases }, (_, k) => `phases[${k}] = bitcast<vec2f>(orbit[at.base + ${ROWS}u * m + ${3 + (k >> 1)}u].${k % 2 ? 'zw' : 'xy'});`).join(' ')}
+          let new_ = change(z, d, c0, dc); let row = orbit[at.base + ${ROWS}u * m + 2u];
+          if (crossed == 0u) {
+            if (row.w == 1 && !coarse) { let f = bitcast<vec4f>(orbit[at.base + ${ROWS}u * m + 1u]); d = product(f.xy, d)${JULIA ? '' : ' + product(f.zw, dc)'} + new_.rest; } else { d = new_.all; }
+            m++;
+          } else {
+            let cut = firstTrailingBit(crossed); var twin = 0;
+            if (cut < 3u && crossed == (1u << cut)) { twin = row[cut]; }
+            if (twin > 0) { d = new_.all; follow(u32(twin) - 1u); m = 0u; }
+            else { d = new_.all; coarse = true; lose = true; }
+          }
+          ${attracts ? 'if (lose) {' : 'if (coarse) {'}   /* The difference has few digits, compared with the distance of these numbers from S or from the number after S. Orbits that come back from far away, where exp is 0, come back to one of these, all to nearly the same point.
+               So the difference from there is computed as well, and the one with the smallest error is taken: of d, how far f as computed here is from the true next number; of the others, that of the angle of w, and what is lost by rounding */
+            crossed = 0u; known = false; var a = above0(w, c); let ea = 0x1p-22 * (1.0 + size(w)) * size(a) + 0x1p-24 * ROUNDED.x * size(step(w, c)); a += anchorChange0(c0, dc).all;
+            if (crossed != 0u) { a = step(w, c) - bitcast<vec4f>(orbit[orbitOf(${ZERO_ORBIT}u).base]).xy; }
+            crossed = 0u; var b = above1(w, c); var eb = 0x1p-22 * (1.0 + size(w)) * size(b) + 0x1p-24 * ROUNDED.y * size(step(w, c)); b += anchorChange1(c0, dc).all;
+            if (crossed != 0u) { eb = 0x1p126; }
+            let next_ = Z(m).xy; let error = max(size(new_.value - next_) - 0x1p-21 * size(next_), 0.0) + 0x1p-22 * size(d);
+            if (lose || min(ea, eb) < error) { follow(${ZERO_ORBIT}u); if (ea < eb || (ea == eb && size(a) <= size(b))) { d = a; m = 0u; } else { d = b; m = 1u; } }
+          }
+          n++;
+        }
+        let here = Z(m); let w = here.xy + d;
+        ${attracts ? 'if (escaped(w, c)) { prepareLeaving(c); leave(i, w, n, D.v * pass_.unit, D.e + pass_.e); decided(k + 1u); return; }' : `// here one cannot look ahead with single precision, as \`escaped\` does: so the orbit goes on until it is decided
+        if (measured) { approach(w, sizeOf(D.v) + f32(D.e) + scale, sizeOf(last.v) + f32(last.e) + scale); }
+        if (!beyond(w)) { s.run = 0; }
+        else {
+          if (s.run == 2 && large(w)) { finish(i, vec2f(s.first, distanceNow()), n); decided(k + 1u); return; }
+          if (s.run == 0) { s.first = worth(w, n, D.v * pass_.unit, D.e + pass_.e).x; }
+          s.run = select(1, 2, lost(w));
+        }`}
+        let q = here.zw + d;
+        if (size(q) < size(d)) { d = q; follow(${ZERO_ORBIT}u); m = 0u; back = true; }
+      }
+      if (back) {
+        if (all(d == s.mark) && i32(m) == s.markM) { levels[i] = vec2f(-1.0, 0.0); decided(k + 1u); return; }
+        s.returns++;
+        if ((s.returns & (s.returns - 1u)) == 0u) { s.mark = d; s.markM = i32(m); }
+      }
+    }
+    s.d = d; s.D = D.v; s.De = D.e; s.m = m | (which << 26u); s.n = n;${attracts ? '' : ' s.near = near; s.thinness = thinness;'}
+    states[i] = s;
+    atomicMax(&control.reached, n);
+    listOut[atomicAdd(&control.next, 1u)] = i;
+  }`;
+/* The same for a rational function in the deep zoom. d is kept as in DEEP. As long as |d| is small enough, a step is f's Taylor series about the reference with K terms (see Formula.forDeep), in which nothing cancels unless the result really is small; otherwise it is computed
+   by the differences of the operations, as above. Of each point of an orbit there are ROWS rows: see writeExact */
+const DEEP_RATIONAL = (wgsl, K, ROWS = 3 + K) => {
+  const HOME = JULIA ? '1u' : 'which', powers = Array.from({ length: K - 1 }, (_, j) => K - 1 - j), forC = text => JULIA ? '' : text;   // HOME: the orbit that begins at S, for the present pixel
+  return `
+  struct Pass { n: u32, count: u32, W: u32, H: u32, L: u32, end: u32, period: u32, top: u32, e: i32, last: u32, unit: f32, trap: f32, offsets: array<vec4u, 8> }   // (of the offsets only the last: c of the reference)
+  struct Control { undecided: u32, next: atomic<u32>, escaped: atomic<u32>, work: f32, reached: atomic<u32>, waiting: atomic<u32>, low: atomic<u32>, spent: atomic<u32> }
+  struct State { d: vec2f, mark: vec2f, e: i32, markE: i32, m: u32, n: u32, returns: u32, De: i32, D: vec2f, markM: u32 }
+  struct Scaled { v: vec2f, e: i32 }   // v 2^e
+  struct Orbit { L: u32, end: u32, period: u32, top: u32, base: u32, trap: f32 }
+  @group(0) @binding(0) var<uniform> pass_: Pass;
+  @group(0) @binding(1) var<storage, read> coords: array<f32>;
+  @group(0) @binding(2) var<storage, read_write> states: array<State>;
+  @group(0) @binding(3) var<storage, read> orbit: array<vec4i>;
+  @group(0) @binding(4) var<storage, read_write> levels: array<vec2f>;
+  @group(0) @binding(5) var<storage, read_write> listIn: array<u32>;
+  @group(0) @binding(6) var<storage, read_write> listOut: array<u32>;
+  @group(0) @binding(7) var<storage, read_write> control: Control;
+  ${wgsl}
+  fn pointAt(i: u32) -> vec2f { if (listed) { return vec2f(coords[2u * i], coords[2u * i + 1u]); } let x = 2u * (i % pass_.W); let y = 2u * (pass_.W + i / pass_.W); return vec2f(coords[x] + coords[y], coords[x + 1u] + coords[y + 1u]); }
+  var<private> at: Orbit; var<private> which: u32;
+  fn orbitOf(k: u32) -> Orbit { let a = bitcast<vec4u>(orbit[9u * k]); let b = orbit[9u * k + 1u]; return Orbit(a.x, a.y, a.z, min(a.w, pass_.top), u32(b.x), bitcast<f32>(b.y)); }
+  fn offsetOf(l: u32) -> u32 { return u32(orbit[9u * which + 2u + (l >> 2u)][l & 3u]); }
+  fn follow(k: u32) { if (which != k) { which = k; at = orbitOf(k); } }
+  fn Z(m: u32) -> vec2f { return bitcast<vec2f>(orbit[at.base + ${ROWS}u * m].xy); }
+  fn fromS(m: u32) -> Scaled { let k = at.base + ${ROWS}u * m; return Scaled(bitcast<vec2f>(orbit[k].zw), orbit[k + 1u].x); }   // Z - S
+  fn term(m: u32, j: u32) -> Scaled { let t = orbit[at.base + ${ROWS}u * m + 2u + j]; return Scaled(bitcast<vec2f>(t.xy), t.z); }
+  fn plain(a: Scaled) -> vec2f { return ldexp(a.v, vec2i(clamp(a.e, -126, 126))); }
+  fn by(a: Scaled, b: Scaled) -> Scaled { return tidy(product(a.v, b.v), a.e + b.e); }
+  fn height(d: Scaled) -> f32 { let m = size(d.v); if (m == 0.0) { return -1e30; } return log2(m) + f32(d.e); }
+  ${LEAVE}
+  ${SCALED(false)}
+  fn smaller(a: Scaled, b: Scaled) -> bool { let u = tidy(a.v, a.e); let v = tidy(b.v, b.e); return u.e < v.e || (u.e == v.e && size(u.v) < size(v.v)); }
+
+  @compute @workgroup_size(${GROUP}) fn begin(@builtin(global_invocation_id) g: vec3u) {
+    let i = g.x;
+    if (i >= pass_.W * pass_.H) { return; }
+    let p = tidy(pointAt(i), pass_.e); which = 0u;
+    ${JULIA ? `at = orbitOf(0u); var d = settle(p); let D = ONE;
+    let q = settle(add(fromS(0u), d)); if (smaller(q, d)) { d = q; which = 1u; }`
+    : `// S jumps where the number under a root crosses the negative real axis: y 2^e is that number's imaginary part at the reference, which lies to the left, and v its derivative. Beyond it the pixels have an orbit of their own to follow
+    let cut = orbit[7]; let more = orbit[8];
+    if (more.y == 1) {
+      let y = bitcast<f32>(cut.x); let v = product(bitcast<vec2f>(cut.zw), p.v); let there = add(Scaled(vec2f(y, 0.0), more.x), Scaled(vec2f(v.y, 0.0), p.e));
+      if ((y >= 0.0) != (there.v.x >= 0.0)) { which = 1u; }
+    }
+    let D = bitcast<vec2f>(orbit[9u * which + 8u].zw); var d = settle(tidy(product(D, p.v), p.e));
+    if (pass_.e > -90) { crossed = 0u; let a = anchorChange0(bitcast<vec2f>(pass_.offsets[7].xy), plain(p)).all; if ((crossed != 0u) == (which == 1u)) { d = settle(tidy(a, 0)); } }   // (farther in, the change of S is linear)`}
+    states[i] = State(d.v, vec2f(0.0), d.e, 1, which << 26u, 0u, 0u, 0, D, 0u);
+    levels[i] = vec2f(select(0.0, -1.0, listed && pointAt(i).x > 1e14), 0.0); listOut[i] = i;
+  }
+  @compute @workgroup_size(${GROUP}) fn iterate(@builtin(global_invocation_id) g: vec3u) {
+    if (g.x >= control.undecided) { return; }
+    let i = listIn[g.x];
+    if (levels[i].x != 0.0) { return; }   // (no point)
+    let c0 = bitcast<vec2f>(pass_.offsets[7].xy); let dc = ${JULIA ? `Scaled(vec2f(0.0), ${ZERO})` : 'Scaled(pointAt(i), pass_.e)'}; let plainC = ldexp(dc.v, vec2i(max(dc.e, -126))); let c = c0 + plainC;
+    var s = states[i];
+    var d = Scaled(s.d, s.e); var D = Scaled(s.D, s.De);
+    var m = s.m & 0x3ffffffu; which = s.m >> 26u; at = orbitOf(which);
+    var n = s.n;
+    for (var k = 0u; k < pass_.count; k++) {
+      var back = false;   // has m gone back?
+      if (m == at.L) {
+        if (at.end == 0u) { atomicAdd(&control.waiting, 1u); decided(k); break; }   // the orbit must be continued first
+        if (at.end == 2u) {
+          m -= at.period;
+          ${JULIA ? 'if (size(d.v) == 0.0 || height(d) < at.trap) { levels[i] = vec2f(-1.0, 0.0); decided(k + 1u); return; }' : ''}
+        } else { d = settle(add(fromS(m), d)); follow(${HOME}); m = 0u; }
+        back = true;
+      } else {
+        let high = height(d);
+        var block = 0u;   // the longest block that begins here and allows so large a d
+        if (m > 0u && at.top >= ${LOWEST}u) {
+          let j = m - 1u; let most = min(countTrailingZeros(j), at.top);
+          for (var l = ${LOWEST}u; l <= most && j + (1u << l) < at.L; l++) {
+            let row = orbit[offsetOf(l) + 2u * (j >> l) + 1u];
+            if (row.w == 0 || bitcast<f32>(row.z) <= high) { break; }
+            block = l;
+          }
+        }
+        if (block > 0u) {
+          let a = offsetOf(block) + 2u * ((m - 1u) >> block);
+          let ab = bitcast<vec4f>(orbit[a]); let ex = orbit[a + 1u];
+          if (measured) { D = ${JULIA ? 'tidy(product(ab.xy, D.v), ex.x + D.e)' : 'add(Scaled(product(ab.xy, D.v), ex.x + D.e), Scaled(ab.zw, ex.y))'}; }
+          d = settle(${JULIA ? 'tidy(product(ab.xy, d.v), ex.x + d.e)' : 'add(Scaled(product(ab.xy, d.v), ex.x + d.e), Scaled(product(ab.zw, dc.v), ex.y + dc.e))'});
+          m += 1u << block; n += 1u << block;
+        } else {
+          let base = at.base + ${ROWS}u * m; let far = d.e == 0; let w = Z(m) + plain(d);
+          if (bitcast<f32>(orbit[base + 3u].w) > high) {
+            ${forC('let e1 = orbit[base + 1u]; let c1 = Scaled(bitcast<vec2f>(e1.zw), e1.y); let c2 = bitcast<vec4f>(orbit[base + 2u]);   // f_c; f_zc and f_cc / 2')}
+            if (d.e == 0 && size(d.v) >= ${2 ** -Math.floor(100 / K)}) {   // (so large that no power of it gets lost)
+              var sum = plain(term(m, ${K}u)); var slope = ${K}.0 * sum;
+              ${powers.map(j => `{ let t = plain(term(m, ${j}u)); sum = product(sum, d.v) + t; if (measured) { slope = product(slope, d.v) + ${j}.0 * t; } }`).join(' ')}
+              ${forC('let more = plain(c1) + product(c2.xy, d.v);')}
+              if (measured) { D = ${JULIA ? 'tidy(product(slope, D.v), D.e)' : 'add(tidy(product(slope + product(c2.xy, plainC), D.v), D.e), tidy(more + 2.0 * product(c2.zw, plainC), 0))'}; }
+              d.v = product(sum, d.v)${forC(' + product(more + product(c2.zw, plainC), plainC)')};
+              if (size(d.v) < 0x1p-50) { d = tidy(d.v, 0); }
+            } else {
+              var sum = term(m, ${K}u); var slope = Scaled(${K}.0 * sum.v, sum.e);
+              ${powers.map(j => `{ let t = term(m, ${j}u); sum = add(by(sum, d), t); if (measured) { slope = add(by(slope, d), Scaled(${j}.0 * t.v, t.e)); } }`).join(' ')}
+              ${forC('let more = add(c1, Scaled(product(c2.xy, d.v), d.e));')}
+              if (measured) { D = ${JULIA ? 'by(slope, D)' : 'add(by(add(slope, Scaled(product(c2.xy, dc.v), dc.e)), D), add(more, Scaled(2.0 * product(c2.zw, dc.v), dc.e)))'}; }
+              d = settle(${JULIA ? 'by(sum, d)' : 'add(by(sum, d), by(add(more, Scaled(product(c2.zw, dc.v), dc.e)), dc))'});
+            }
+          } else {
+            let z = Z(m); let h = plain(d); let f = slopes(w, c);
+            if (measured) { D = ${JULIA ? 'tidy(product(f.xy, D.v), D.e)' : 'add(tidy(product(f.xy, D.v), D.e), tidy(f.zw, 0))'}; }
+            crossed = 0u; coarse = false; known = false;
+            let new_ = change(z, h, c0, plainC); var v = new_.all;
+            if (!coarse) { v = product(plain(term(m, 1u)), h)${forC(' + product(plain(Scaled(bitcast<vec2f>(orbit[base + 1u].zw), orbit[base + 1u].y)), plainC)')} + new_.rest; }
+            d = Scaled(v, 0); if (size(v) < 0x1p-50) { d = tidy(v, 0); }
+          }
+          m++; n++;
+          // the reference's next number can be very large, near a pole or when it escapes, and the pixel's own much smaller: then the difference says little about it, and the number itself, computed from w, is better. The errors are compared, in units of 2^-24
+          if (far && d.e == 0 && size(Z(m) + d.v) < size(d.v)) {
+            let own = step(w, c); let f = slopes(w, c); let S = bitcast<vec2f>(orbit[orbitOf(${HOME}).base].xy);
+            if (size(f.xy) * size(w) + size(f.zw) * size(c) + size(own) + size(S) < size(d.v)) { follow(${HOME}); m = 0u; d = settle(tidy(own - S, 0)); back = true; }
+          }
+        }
+        let w = Z(m) + plain(d);
+        if (escaped(w, c)) { prepareLeaving(c); leave(i, w, n, D.v * pass_.unit, D.e + pass_.e); decided(k + 1u); return; }
+        if (m > 0u || which != ${HOME}) {
+          let y = fromS(m);
+          if (d.e == 0 && y.e == 0) {
+            let q = y.v + d.v;
+            if (size(q) < size(d.v)) { d = settle(tidy(q, 0)); follow(${HOME}); m = 0u; back = true; }
+          } else if (y.e != 0 || size(y.v) < 0x1p-40) {
+            let q = add(y, d);
+            if (smaller(q, d)) { d = settle(q); follow(${HOME}); m = 0u; back = true; }
+          }
+        }
+      }
+      if (back) {
+        if (all(d.v == s.mark) && d.e == s.markE && m == s.markM) { levels[i] = vec2f(-1.0, 0.0); decided(k + 1u); return; }
+        s.returns++;
+        if ((s.returns & (s.returns - 1u)) == 0u) { s.mark = d.v; s.markE = d.e; s.markM = m; }
+      }
+    }
+    s.d = d.v; s.e = d.e; s.D = D.v; s.De = D.e; s.m = m | (which << 26u); s.n = n;
     states[i] = s;
     atomicMax(&control.reached, n);
     listOut[atomicAdd(&control.next, 1u)] = i;
@@ -1756,12 +2989,15 @@ async function startCard() {
   gatherGroup = device.createBindGroup({ layout: gatherLayout, entries: [
     { binding: 0, resource: { buffer: passBuffer, size: 48 } }, { binding: 1, resource: { buffer: controlBuffer } },
     { binding: 2, resource: { buffer: groupsBuffer } }] });
+  compileFormula = async (code, free) => { const m = module(SHADER(code, true, free)), [begin, iterate] = await Promise.all([begins(iterLayout, m), both(iterLayout, m)]); return { begin, iterate, layout: iterLayout }; };
+  compileDeepFormula = async code => { const m = module(code), [begin, iterate] = await Promise.all([begins(deepLayout, m), both(deepLayout, m)]); return { begin, iterate, layout: deepLayout }; };
   otherPowers = async () => {   // what is needed for p other than 2; the first picture does not wait for it
     const [pm, deepPower, double] = [module(SHADER(POWER(IN_DIRECT))), module(DEEP(POWER(IN_DEEP), DEEP_STEPS.power)), module(DEEP(POWER(IN_DOUBLE), DEEP_STEPS.fraction, true))];
     const [begin, iterate, deepBegin, deepIterate, doubleBegin, doubleIterate] = await Promise.all([begins(iterLayout, pm), both(iterLayout, pm), begins(deepLayout, deepPower), both(deepLayout, deepPower), begins(deepLayout, double), both(deepLayout, double)]);
     Object.assign(pipes, { power: { begin, iterate, layout: iterLayout }, deepPower: { begin: deepBegin, iterate: deepIterate, layout: deepLayout }, doublePower: { begin: doubleBegin, iterate: doubleIterate, layout: deepLayout } });
   };
 }
+const pipesOf = j => j.fn.formula ? j.deep ? j.fn.formula.deepPipes[j.reference.mode] : j.fn.formula.pipes : pipes[j.kind];
 let otherPowers = null, compiling = null;
 const compiled = () => compiling = compiling || otherPowers();
 function levelsFor(slot, pixels) {   // (a buffer that is larger than necessary will do)
@@ -1770,11 +3006,11 @@ function levelsFor(slot, pixels) {   // (a buffer that is larger than necessary 
   slot.levels = device.createBuffer({ size: 8 * pixels, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
   slot.pixels = pixels;
 }
-function workFor(n, deep) {
-  if (work && work.n >= n && work.deep === deep) return;
+function workFor(n, deep, own) {   // own: for a formula
+  if (work && work.n >= n && work.deep === deep && work.own === own) return;
   if (work) work.all.forEach(b => b.destroy());
   const b = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-  work = { n, deep, coords: b(8 * n), orbits: deep ? [b(48 * n)] : [b(16 * n), b(8 * n)], lists: [b(4 * n), b(4 * n)] };
+  work = { n, deep, own, coords: b(8 * n), orbits: deep ? [b(64 * n)] : [b(16 * n), b((own ? 16 : 8) * n)], lists: [b(4 * n), b(4 * n)] };
   work.all = [work.coords, ...work.orbits, ...work.lists];
 }
 
@@ -1789,7 +3025,7 @@ let job = null, wake = null;
    it says nothing about the next picture, unless it is lower.
    The time is that of the card's own clock, if it has one (`timer`). From here one sees only when the answer comes, and that includes the time in which the card works for something else, such as the Julia window.
    Taken for work, waiting made the batches smaller, and as the waiting did not become less, they stayed small, with everything a hundred times too slow. */
-const rates = { direct: 1000, power: 1000, deep: 1000, deepPower: 1000, doublePower: 1000 };
+const rates = { direct: 1000, power: 1000, deep: 1000, deepPower: 1000, doublePower: 1000, formula: 1000, deepFormula: 1000 };
 let overhead = Infinity;  // the least time that a batch has ever taken, however little it did
 let jobTime = 0;          // how long the last picture took to become presentable,
 let fullTime = 0;         // and how long it would have taken with all its pixels
@@ -1823,18 +3059,18 @@ function beginJob(v, base = null, index = 0, own = {}) {
   const deep = own.fill ? own.deep : isDeep(v), measured = measuring(), f = own.fn || fn, p = f.power, slot = own.slot || slots.find(s => s !== front && s !== former), n = v.W * v.H;
   const from = own.fill ? v.unit : points(v, deep);
   dropJob();
-  workFor(n, deep); levelsFor(slot, n);
+  workFor(n, deep, !!f.formula); levelsFor(slot, n);
   Object.assign(slot, { view: v, busy: 0, deep, measured, low: 1, dark: 1, from: view.unit, fn: f });
   if (own.fill) own.fill(); else device.queue.writeBuffer(work.coords, 0, from.a);
   device.queue.writeBuffer(controlBuffer, 0, new Uint32Array([n, 0, 0, 0, 0, 0, 0xffffffff, 0]));
   device.queue.writeBuffer(groupsBuffer, 0, new Uint32Array([Math.ceil(n / GROUP), 1, 1]));
-  job = { view: v, base, index, deep, measured, fn: f, power: p, kind: !deep ? p === 2 ? 'direct' : 'power' : p === 2 ? 'deep' : Number.isInteger(p) ? 'deepPower' : 'doublePower', reference: deep ? reference : null, e: from.e, slot, n: 0, undecided: n,
-          escaped: 0, work: 0, reached: 0, since: 0, waiting: 0, side: 1, listed: !!own.fill, loud: false, reach: own.reach || (deep ? placeOf(v, reference.point).reach : null), groups: null,
+  job = { view: v, base, index, deep, measured, fn: f, power: p, kind: f.formula ? deep ? 'deepFormula' : 'formula' : !deep ? p === 2 ? 'direct' : 'power' : p === 2 ? 'deep' : Number.isInteger(p) ? 'deepPower' : 'doublePower', reference: deep ? reference : null, e: from.e, slot, n: 0, undecided: n,
+          escaped: 0, work: 0, reached: 0, since: 0, waiting: 0, side: 1, pixel: own.pixel || view.unit, hairs: f.formula && !f.formula.growth ? log2Of(own.pixel || view.unit) - log2Of(v.unit) : null, listed: !!own.fill, loud: false, reach: own.reach || (deep ? placeOf(v, reference.point).reach : null), groups: null,
           rate: 0, begun: false, shown: false, started: performance.now() };
   job.rate = rates[job.kind];
 }
 function groupsFor(j) {
-  return [0, 1].map(side => device.createBindGroup({ layout: pipes[j.kind].layout, entries: [
+  return [0, 1].map(side => device.createBindGroup({ layout: pipesOf(j).layout, entries: [
     { buffer: passBuffer, size: !j.deep ? 64 : JULIA ? 320 : 176 }, { buffer: work.coords },
     ...(j.deep ? [{ buffer: work.orbits[0] }, { buffer: j.reference.buffer }] : work.orbits.map(buffer => ({ buffer }))),
     { buffer: j.slot.levels }, { buffer: work.lists[side] }, { buffer: work.lists[1 - side] }, { buffer: controlBuffer }
@@ -1844,12 +3080,13 @@ function groupsFor(j) {
 function passNumbers(j) {
   const a = new Uint32Array(PASS - 4), r = j.reference, i = new Int32Array(a.buffer), f = new Float32Array(a.buffer);
   i[4] = j.e; f[6] = j.view.unit.m;
+  if (j.hairs !== null) f[0] = j.hairs;
   if (!r) {
-    if (j.power !== 2) powerNumbers(j.power, false, a);
+    if (j.kind === 'power') powerNumbers(j.power, false, a);
     if (JULIA) f.set([j.fn.c.re, j.fn.c.im], 8);
     return a;
   }
-  if (r.places === Infinity) { a[3] = ratio(j.reach, r.reach) <= 1 ? 31 : 0; powerNumbers(j.power, true, a); return a; }   // (the rest is in the buffer of the orbits; 0: no blocks)
+  if (r.heads) { a[3] = JULIA && r.mode === 'deep' || ratio(j.reach, r.reach) <= 1 ? 31 : 0; if (j.fn.formula) f.set(JULIA ? [j.fn.c.re, j.fn.c.im] : [r.point.x, r.point.y].map(b => toNumber(b, r.point.p)), 36); else powerNumbers(j.power, true, a); return a; }   // (the rest is in the buffer of the orbits; 0: no blocks)
   const [one, zero] = r.orbits, orbit = o => [o.length, { escaped: 1, periodic: 2, longest: 0 }[o.end] || 0, o.period, JULIA || ratio(j.reach, r.reach) <= 1 ? o.top : 0], number = x => Math.max(x, -1e30);
   a.set(orbit(one)); one.offsets.forEach((o, l) => { a[8 + l] = o; }); f[7] = number(one.trap);
   if (zero) { a.set(orbit(zero), 40); zero.offsets.forEach((o, l) => { a[44 + l] = o; }); a[72] = zero.base; f[73] = number(zero.trap); }
@@ -1863,7 +3100,7 @@ async function runBatch() {
   let room = j.rate * planned / Math.max(j.undecided, FULL), n = j.n, passes = 0;
   // in a video with limited work: only so far that fewer points than W + H can be expected to be left (at best their number falls like 1 / n), and at least until n has doubled, which shows whether they are still escaping
   if (film && film.hurry && j.begun) room = Math.min(room, n * Math.max(1, j.undecided / (v.W + v.H)));
-  const enc = device.createCommandEncoder(), cp = enc.beginComputePass(timer ? { timestampWrites: { querySet: timer.set, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : undefined), { begin, iterate } = pipes[j.kind];
+  const enc = device.createCommandEncoder(), cp = enc.beginComputePass(timer ? { timestampWrites: { querySet: timer.set, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : undefined), { begin, iterate } = pipesOf(j);
   const more = passNumbers(j), length = j.deep ? j.reference.length : 0;
   j.groups = j.groups || groupsFor(j);
   params.set([0, 0, v.W, v.H, ...more], 0);
@@ -1920,7 +3157,7 @@ async function runBatch() {
 function presentable() {
   if (!front || !job.undecided || job.given || job.undecided === job.waiting && job.reference.end) return true;
   if (front.deep === job.deep && job.n < front.busy) return false;
-  if ((JULIA || !Number.isInteger(job.power)) && job.quiet && job.n >= 2 * Math.max(job.slot.busy, front.busy)) return true;   // (its inside can fill the field, however little of it was there before)
+  if ((JULIA || job.fn.formula || !Number.isInteger(job.power)) && job.quiet && job.n >= 2 * Math.max(job.slot.busy, front.busy)) return true;   // (its inside can fill the field, however little of it was there before)
   return job.quiet && (2 * job.undecided < job.view.W * job.view.H || job.slot.dark <= 2 * front.dark || ratio(front.from, view.unit) >= 2) || ratio(front.from, view.unit) >= 4;
 }
 /* Finds the true distances of a picture from the bounds that the iteration has left */
@@ -2110,6 +3347,8 @@ function tend() {   // after a batch
   // for some c the inside of a Julia set creeps toward its cycle: as good as finished if the reference orbits have closed, but nothing much has been decided while n has doubled.
   // (The pictures for its averages need not wait for that again)
   if (JULIA && job.deep && job.reference.end === 'periodic' && job.undecided >= job.view.W + job.view.H && job.n >= 2 * Math.max(job.since, job.base && job.base.given ? 0 : job.reference.length)) job.given = true;
+  // the orbits of a formula can wander about in a bounded region for ever: they are given up when nothing much has been decided while n has doubled. An orbit that is attracted by a cycle needs some hundreds or thousands of steps to come to it
+  if (job.fn.formula && job.undecided >= job.view.W + job.view.H && job.n >= 2 * Math.max(job.since, 2 ** 13)) job.given = true;
   if (job.waiting && !job.given && !job.reference.end && !asked && !stranded()) ask({ length: 2 * job.reference.length }, { id: job.reference.id, places: job.reference.places });
 }
 
@@ -2118,6 +3357,7 @@ async function compute() {
   while (device) {
     if (film) film.look();
     if (power !== 2 && !pipes.power) await compiled();
+    if (fn.formula && isDeepAt(view.unit.e - 8) && !fn.formula.deepPipes[mode()]) { await fn.formula.compileDeep(); continue; }
     if (aloft() || camera.waiting) { await landStep(); continue; }
     if (job && job.land) dropJob();
     if (job && job.base && job.base.view === view && camera.moving) { await new Promise(requestAnimationFrame); continue; }   // (the averages wait while the camera turns)
@@ -2168,7 +3408,7 @@ const shownNow = () => job.view === view && job.shown && job.fn === fn;
 /* What follows when the picture on the screen is finished; true if the first of the pictures for the averages has been begun */
 async function completed() {
   if (!job.shown || !finished(job) || job.fn !== fn) return false;
-  compiled();   // (now there is time for it)
+  compiled(); if (fn.formula && mode() !== 'single') fn.formula.compileDeep();   // (now there is time for it)
   await measure(job);
   for (let u; job.view === view && !zooming() && job.measured === 2 && (u = surroundings(view, front.far, true)); ) {
     const main = job, done = await lookAround(u);
@@ -2289,7 +3529,7 @@ const cornerSine = (w, h) => { const d = Math.hypot(w, h) / (2 * w); return d / 
 const narrowed = () => { const angle = angleOf(Math.hypot(W, H) / 2); return Math.min(1, cornerSine(1, 1) / (angle < Math.PI / 2 ? Math.sin(angle) : 1)); };   // (a short lens has such rays, too)
 const RINGS = 10;
 const LAND_NUMBERS = 32 + 12 * RINGS;
-const camera = { tilt: 0, turn: 0, extra: 0, lens: 1, bend: 1, rim: Math.PI, skyward: 0, aim: null, look: null, base: 0, lag: [0, 0], settling: null, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false };
+const camera = { tilt: 0, turn: 0, extra: 0, lens: 1, bend: 1, rim: Math.PI, skyward: 0, aim: null, look: null, base: 0, lag: [0, 0], settling: null, low: 1, high: 1, under: 0, moving: false, waiting: false, aroundEye: false, arrived: false };   // arrived: after a jump, until the range of the levels there is known
 const trail = [];   // [time, view] of the last moments, to foresee where the camera will be
 const held = new Set();   // the keys for flying that are down
 let swing = null;         // the last position of the mouse while the wheel is pressed
@@ -2439,12 +3679,15 @@ function glideLand(seconds) {
     camera.settling = null;
     if (camera.base !== needed) {
       const third = 1 - Math.exp(-3 * seconds / FOLLOW), [a, b] = camera.lag, c = a + third * (needed - a), d = b + third * (c - b), e = camera.base + third * (d - camera.base);
-      if (Math.max(...[c, d, e].map(x => Math.abs(x - needed))) < 0.001 * height) lift(needed); else { camera.lag = [c, d]; camera.base = e; }
+      if (Math.max(...[c, d, e].map(x => Math.abs(x - needed))) < 0.001 * (height + needed)) lift(needed); else { camera.lag = [c, d]; camera.base = e; }
       camera.moving = true; dirty = true;
     }
   }
   land.rings.forEach(r => { if (r && r.ready < 1) { r.ready = Math.min(1, r.ready + seconds / FOLLOW); dirty = true; } });
-  if (here('low') !== undefined) { follow('low', here('low'), 1); follow('high', here('high'), here('high')); }
+  if (here('low') !== undefined) {
+    if (camera.arrived) { Object.assign(camera, { low: here('low'), high: here('high'), arrived: false }); dirty = true; }
+    follow('low', here('low'), 1); follow('high', here('high'), here('high'));
+  }
 }
 /* ---- a click: look at that point ----
    The camera turns until the point is in the middle of the picture; the eye stays where it is. For that the center of the view, which is as far from the eye as the view is wide, must be another one, and the view as much wider as the
@@ -2485,7 +3728,8 @@ function turnToLook(seconds) {
     }
   }
   look.now = { tilt: +$('opt-tilt').value, turn: +$('opt-turn').value };
-  if (left < pixel && look.base === camera.base) { camera.look = null; view.gaze = land ? look.now : undefined; remember(); }
+  if (left < pixel && Math.abs(look.base - camera.base) < pixel) {   // (not equal: the height measured below the eye is never quite the same twice)
+    camera.look = null; view.gaze = land ? look.now : undefined; remember(); }
   look.base = camera.base;
 }
 /* When the eye rises while one flies toward a point, the point moves away from the cursor, with a long lens far away. So then the eye goes back along the ray through the cursor, `aim`, instead of straight up; also
@@ -2650,7 +3894,7 @@ function apart(u, v) {
 }
 /* After a jump the land says nothing about the new one: in the new pixels the old mountains can be higher than any number. `anew`: a ring that is being computed is no longer wanted */
 function forgetLand() {
-  land.rings = []; land.anew = true; Object.assign(camera, { base: 0, lag: [0, 0], under: 0, settling: null }); picks++;
+  land.rings = []; land.anew = true; Object.assign(camera, { base: 0, lag: [0, 0], under: 0, settling: null, arrived: true }); picks++;
 }
 function covers(ring, [a, b, c, d]) {
   const [dx, dy] = offset(ring.view, view), half = (land.S / 2 - 1) * ratio(ring.view.unit, view.unit);
@@ -2715,7 +3959,7 @@ function findPeaks(ring) {
 const bind = (layout, ...resources) => device.createBindGroup({ layout, entries: resources.map((resource, binding) => ({ binding, resource })) });
 /* A finished ring takes its place */
 function install(j) {
-  const S = land.S, ring = { l: j.l, view: j.view, low: j.slot.low, high: j.reached + 1, measured: j.measured, far: j.slot.far, place: ((j.l % RINGS) + RINGS) % RINGS, ready: ringOf(j.l) ? ringOf(j.l).ready : 0 }, enc = device.createCommandEncoder();
+  const S = land.S, ring = { l: j.l, view: j.view, low: j.slot.low, high: j.reached + 1, measured: j.measured, pixel: j.pixel, far: j.slot.far, place: ((j.l % RINGS) + RINGS) % RINGS, ready: ringOf(j.l) ? ringOf(j.l).ready : 0 }, enc = device.createCommandEncoder();
   enc.copyBufferToBuffer(j.slot.levels, 0, land.atlas, 8 * S * S * ring.place, 8 * S * S);
   if (j.measured === 2) enc.copyBufferToBuffer(seeds.best, 0, land.best, 4 * S * S * ring.place, 4 * S * S);
   device.queue.submit([enc.finish()]);
@@ -2730,13 +3974,16 @@ function useScreen() {
   if (land.kind !== screen[78]) { land.kind = screen[78]; land.rings.forEach(findPeaks); }
 }
 const cut = () => $('opt-cut').value === $('opt-cut').max ? Infinity : $('opt-cut').value / 100;   // of the field's width
+/* No land is higher than this, in pixels of the view. In a ring a distance is cut off at 2^100 of its own pixels, which is another height in each ring; far outside the set, in a deep view, the eye would go to and fro between
+   those heights for ever. So this must be lower than any of them, though the rings' pixels differ by up to 2^RINGS and the land can be made lower by the slider */
+const HIGHEST_LAND = 2 ** (100 - 2 * RINGS);
 function landNumbers(target, shift, deep = false) {
   const u = new Float32Array(LAND_NUMBERS), ints = new Uint32Array(u.buffer), { ahead } = axes(), look = sight(), eye = [-ahead[0], -ahead[1], W * cosTilt() + camera.base];
   const kind = $('opt-altitude').value, { unit, pixels, plateau } = ALTITUDES[kind], height = 2 ** $('opt-height').value, rise = height * (pixels ? 1 : (unit || 0) * W);
   const above = Math.max(0, camera.high - camera.low), raised = { iterations: a => a, root: a => Math.sqrt(1 + a) - 1, logarithm: a => Math.log2(1 + a) }[kind];
   const needed = neededRings(), reach = l => { const n = needed.find(n => n.l === l); return n ? n.reach : reachOf(l); }, covering = new Set(needed.filter(isCovered).map(n => n.l));
   const rings = visibleRings(needed);
-  u.set([...look.right, rings.length, ...look.up, plateau ? Math.min(1e30, cut() * W, raised(above) * rise) : 1e30, ...look.ahead, 0, ...eye, Math.min(FAR * W, Math.max(reachOf(coarsest()), needed[needed.length - 1].reach))], 0);
+  u.set([...look.right, rings.length, ...look.up, plateau ? Math.min(HIGHEST_LAND, cut() * W, raised(above) * rise) : HIGHEST_LAND, ...look.ahead, 0, ...eye, Math.min(FAR * W, Math.max(reachOf(coarsest()), needed[needed.length - 1].reach))], 0);
   if (gesture && gesture.kind === 'rect') {
     const [x, y, a, b] = rectangle();
     u.set([x - W / 2, y - H / 2, x + a - W / 2, y + b - H / 2], 16); u[11] = 2.5 / W / camera.lens;   // (2.5 pixels at the center)
@@ -2780,7 +4027,7 @@ async function landStep() {
   land.anew = false;
   makeLand();
   // while p or c is being changed, all rings for one of them are finished before those for the next are begun
-  if (land.fn !== fn && (!powering || !JULIA && (Number.isInteger(land.fn.power) || Number.isInteger(power)) || landReady())) { land.fn = fn; land.rings = []; if (job) dropJob(); }
+  if (land.fn !== fn && (!powering || !sameFormula(land.fn.formula, fn.formula) || !JULIA && (Number.isInteger(land.fn.power) || Number.isInteger(power)) || landReady())) { land.fn = fn; land.rings = []; if (job) dropJob(); }
   const needed = neededRings(), deepEnough = isDeepAt(Math.min(needed[0].l, view.unit.e) - 4);
   const wide = times(view.unit, 1.5 * Math.min(FAR * W, needed[needed.length - 1].reach)), ready = !deepEnough || prepare(view, wide, land.fn);
   if (job) {
@@ -2797,11 +4044,13 @@ async function landStep() {
   }
   // a ring that is not there at all, the coarsest first, so that there is always something to see; then one that has to be moved, the finest first, because it is nearest
   land.soon = camera.moving ? foreseen(Math.min(1, 1.5 * land.ringTime / 1000)) : view;
-  const missing = needed.slice().reverse().find(n => !ringOf(n.l)) || needed.find(n => !isCovered(n));
+  // for some formulas the distances depend on the width of the view's pixels (see `thinness`): at rest, rings that have been computed for another width are renewed
+  const resting = !camera.moving && !gesture, outdated = n => ratio(ringOf(n.l).pixel, view.unit) !== 1;
+  const missing = needed.slice().reverse().find(n => !ringOf(n.l)) || needed.find(n => !isCovered(n)) || resting && land.fn.formula && !land.fn.formula.growth && measuring() && needed.find(outdated);
   if (missing) {
     const v = ringView(missing);
     if (isDeep(v) && !ready) { await sleep(); return; }
-    beginJob(v, null, 0, { slot: land.slot, fn: land.fn }); Object.assign(job, { land: true, l: missing.l });
+    beginJob(v, null, 0, { slot: land.slot, fn: land.fn, pixel: !resting && ratio(v.unit, view.unit) < 1 ? v.unit : view.unit }); Object.assign(job, { land: true, l: missing.l });   // (in motion a finer ring is for a later view)
   } else if (aloft() && !camera.moving && !gesture && !dirty && land.fn === fn && land.sharpCount < +$('opt-samples').value) {
     const deep = isDeepAt(view.unit.e - 2 - Math.ceil(Math.log2(long())));   // (the nearest pixels are smaller than those at the center)
     if (deep && !ready) { await sleep(); return; }
@@ -2964,7 +4213,7 @@ class Pace {
 /* The zoom of Z that has been stopped, with the view where that happened. It can be continued as long as this is the view on the screen; tilting and turning do not matter */
 let stopped = null;
 const resumable = () => {
-  if (!stopped || gesture || swing || stopped.power !== power) return false;
+  if (!stopped || gesture || swing || stopped.power !== power || !sameFormula(stopped.formula, fn.formula)) return false;
   const v = stopped.view;
   return v === view || v.W === view.W && v.H === view.H && Math.abs(ratio(v.unit, view.unit) - 1) < 1e-9 && Math.hypot(...offset(v, view)) < 1 / 256;   // (but for rounding)
 };
@@ -3106,7 +4355,7 @@ function endGesture(finish) {
     };
     if (aloft()) pick(g.sx, g.sy, use); else use(g.x, g.y);
   }
-  stopped = g.kind === 'zoom' && g.target && ratio(view.unit, g.target.unit) > 1 ? { gesture: g, view, power } : stopped;
+  stopped = g.kind === 'zoom' && g.target && ratio(view.unit, g.target.unit) > 1 ? { gesture: g, view, power, formula: fn.formula } : stopped;
   if (g.kind === 'zoom' || g.kind === 'shift') { setView(view); remember(); } else if (g.target) { if (g.course.land) setTilt(g.course.to.tilt); setTurn(g.course.to.turn); setView(g.target); }   // (stopped before it began)
   if (g.lookout) camera.settling = { view, tilt: camera.tilt, from: camera.base, time: 0, length: secondsToRest() };
   dirty = true;
@@ -3235,7 +4484,7 @@ function describeScene(counts = null) {
   settings.turn = around(settings.turn + camera.extra); settings.arithmetic = arithmetic;
   for (const name in COLORS) settings[name] = [...chosen[COLORS[name]]];
   // coordinates and lengths are strings, because a number in a JSON file would be read as a double, with 16 digits only and none below 10^-324
-  const d = { format: 'fractals-scene', program: $('app-version').textContent, date: now, function: `z^${power} + c`,
+  const d = { format: 'fractals-scene', program: $('app-version').textContent, date: now, function: fn.formula ? fn.formula.text : `z^${power} + c`, ...(fn.formula && { start: fn.formula.startText }),
     rectangle: { xmin: number(v.x - half[0]), xmax: number(v.x + half[0]), ymin: number(v.y - half[1]), ymax: number(v.y + half[1]) },
     center: { x: number(v.x), y: number(v.y) }, width: length(times(v.unit, v.W)), height: length(times(v.unit, v.H)), magnification: length(quotient(homeView().unit, v.unit)),
     pixels: { width: v.W, height: v.H, size: length(v.unit) }, iterations: counts, averagedPointsPerPixel: aloft() ? land.sharpCount : averaged() ? fine.count : 1, method: !deep ? '32-bit' : mode() === 'double' ? 'double precision' : 'perturbation', graphicsCard: card, settings };
@@ -3251,18 +4500,21 @@ async function saveScene(name) {
   download(name, new Blob([JSON.stringify(describeScene(counts), null, 2) + '\n'], { type: 'application/json' }));
 }
 function saveLog(name) { download(name, new Blob([logLines.join('\n') + '\n'], { type: 'text/plain' })); }
-function loadScene(name, text) {
+async function loadScene(name, text) {
   let d;
   try { d = JSON.parse(text); } catch (e) { throw new Error('it is not a JSON file'); }
-  applyScene(d);
+  await applyScene(d);
   log('Loaded ' + name);
 }
 function applyScene(d) {
   if (d.format !== 'fractals-scene' && d.format !== 'fractals-picture') throw new Error('it is not a scene of this program');   // (-picture: version 6)
-  const [, exponent] = /^z\^([\d.]+) \+ c$/.exec(d.function) || [];
+  // a formula has `start`, and must be compiled first
+  const typed = d.start === undefined ? null : { text: String(d.function), start: String(d.start) }, formula = typed && formulas.get(formulaKey(typed)) || null;
+  if (typed && !formula) return formulaFor(typed).then(() => applyScene(d));
+  const exponent = typed ? power : (/^z\^([\d.]+) \+ c$/.exec(d.function) || [])[1], choose = () => formula ? setFormula(formula) : setPower(+exponent);
   if (!allowed(+exponent)) throw new Error('its function is unknown to this version');
   if (JULIA && d.plane !== 'z') throw new Error('it does not show a Julia set; load it in the main window');
-  if (!JULIA && d.plane === 'z') { setPower(+exponent); julia.follows = false; julia.c = asPoint(d.c); julia.kept = d; if (julia.window) juliaReady(julia.window); else showJulia('panel'); return; }
+  if (!JULIA && d.plane === 'z') { choose(); julia.follows = false; julia.c = asPoint(d.c); julia.kept = d; if (julia.window) juliaReady(julia.window); else showJulia('panel'); return; }
   const { width, height } = d.pixels || {}, unit = d.pixels ? fromExponential(String(d.pixels.size)) : scaled(0), center = d.center || {};
   if (![width, height, unit.m].every(x => x > 0) || ordinary(unit) > 4) throw new Error('its rectangle has no size that can be shown');
   const p = Math.ceil((64 - log2Of(unit)) / 64) * 64, v = { x: fromDecimal(center.x, p), y: fromDecimal(center.y, p), p, unit, W: width, H: height };
@@ -3281,7 +4533,7 @@ function applyScene(d) {
     $('color-' + COLORS[name]).refresh();
   }
   showValues();
-  if (JULIA) { const c = asPoint(d.c); setFunction(+exponent, { ...c, re: toNumber(c.x, c.p), im: toNumber(c.y, c.p) }); if (host && host.juliaChose) host.juliaChose(+exponent, c); } else setPower(+exponent);
+  if (JULIA) { const c = asPoint(d.c); setFunction(+exponent, { ...c, re: toNumber(c.x, c.p), im: toNumber(c.y, c.p) }, formula); if (host && host.juliaChose) host.juliaChose(+exponent, c, typed); } else choose();
   showRows();
   setView(refit(v)); remember(); restoreVideo(d.video); restoreCalculator(d.calculator);
   if (d.julia && !JULIA) {
@@ -3291,7 +4543,7 @@ function applyScene(d) {
 }
 const chooser = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
 async function readScene(name, read) {
-  try { loadScene(name, await read()); } catch (e) { const why = `${name} could not be loaded: ${e.message}`; log(why); say(why); }
+  try { await loadScene(name, await read()); } catch (e) { const why = `${name} could not be loaded: ${e.message}`; log(why); say(why); }
 }
 chooser.addEventListener('change', async () => {
   const f = chooser.files[0];
@@ -3432,7 +4684,7 @@ function askExtent(key, levels, offset, count, use = x => { if (x) used.goal = x
 let names = 0;
 function watchExtent() {
   if (!scaleShown()) { used.goal = null; used.key = ''; return; }
-  if (!aloft()) { front.view.name = front.view.name || ++names; askExtent(`map ${front.view.name} ${power} ${job && job.view === front.view ? job.undecided : ''}`, front.levels, 0, front.view.W * front.view.H); return; }
+  if (!aloft()) { front.view.name = front.view.name || ++names; askExtent(`map ${front.view.name} ${functionName()} ${job && job.view === front.view ? job.undecided : ''}`, front.levels, 0, front.view.W * front.view.H); return; }
   if (land.sharpCount || !land.atlas) return;   // (see sharpen)
   const rings = visibleRings(neededRings()), missing = rings.find(q => q.numbers === undefined), size = 8 * land.S * land.S;
   if (missing) askExtent(`ring ${++names}`, land.atlas, size * missing.place, land.S * land.S, x => { missing.numbers = x; });
@@ -3513,8 +4765,8 @@ function showStatus() {
   const mag = m < 1e6 ? m.toLocaleString('en-US', { maximumSignificantDigits: 4 }) : scientific(magnification);
   let s = (gesture && gesture.kind === 'rect' ? 'Rectangle ' + size(...rectangle().slice(2).map(x => times(view.unit, x))) : 'Size ' + size(times(shown, W), times(shown, H))) +
     `  \u00b7  Magnification ${mag}`;   // (the center comes last: it can have hundreds of digits)
-  if (JULIA) s = 'Julia: ' + (parent === window ? `z^${power} + c, c = ${complexText(fn.c.re, fn.c.im)}  \u00b7  ` : power === 2 ? '' : `z^${power} + c  \u00b7  `) + s;   // (in the panel, c is in the title)
-  else if (power !== 2) s = `z^${power} + c  \u00b7  ` + s;
+  if (JULIA) s = 'Julia: ' + (parent === window ? `${functionName()}, c = ${complexText(fn.c.re, fn.c.im)}  \u00b7  ` : power === 2 && !fn.formula ? '' : `${functionName()}  \u00b7  `) + s;   // (in the panel, c is in the title)
+  else if (power !== 2 || fn.formula) s = `${functionName()}  \u00b7  ` + s;
   const j = job && (job.main || job.base || job);
   if (aloft()) s += `  \u00b7  Tilt ${Math.round(camera.tilt)}\u00b0, turn ${Math.round(camera.turn)}\u00b0` + (usualLens() ? '' : `, ${+(36 * camera.lens).toPrecision(3)} mm${camera.bend < 1 ? circular() ? ' circular fisheye' : ' fisheye' : ''}`) + (camera.skyward ? ', looking up' : '') + (land.sharpCount ? `  \u00b7  ${land.sharpCount} points per pixel` : '');
   else if (j) s += `  \u00b7  ${j.reached.toLocaleString('en-US')} iterations` +
@@ -3534,9 +4786,9 @@ function showStatus() {
     return;
   }
   if (resumable()) { remark('The zoom has been stopped; Z continues it'); return; }
-  const full = j && !zooming() && j.deep && (j.waiting > 0 && j.reference.end === 'longest' || JULIA && j.given), name = mode() === 'single' ? 'single' : 'double', c = mode() !== 'deep' && coordinates(view);
+  const full = j && !zooming() && (j.fn.formula ? j.given : j.deep && (j.waiting > 0 && j.reference.end === 'longest' || JULIA && j.given)), name = mode() === 'single' ? 'single' : 'double', c = mode() !== 'deep' && coordinates(view);
   remark(halted ? `Stopped: ${name} precision runs out here.` : c && !c.resolved ? `${name[0].toUpperCase() + name.slice(1)} precision exhausted: ${W} \u00d7 ${H} pixels, but only ${c.columns} \u00d7 ${c.rows} different points` :
-    !full ? '' : JULIA ? 'Some orbits move so slowly that they have neither escaped nor closed; these points count as belonging to the inside.' : Number.isInteger(power) ?
+    !full ? '' : fn.formula ? `Some orbits have neither escaped nor settled down after ${j.n.toLocaleString('en-US')} steps; these points are shown as belonging to the set.` : JULIA ? 'Some orbits move so slowly that they have neither escaped nor closed; these points count as belonging to the inside.' : Number.isInteger(power) ?
       'Some points need a longer reference orbit than there is memory for; they stay undecided.' : `Some orbits have neither escaped nor closed after ${longestOrbit().toLocaleString('en-US')} steps; these points stay undecided.`);
 }
 
@@ -3613,7 +4865,7 @@ function showCamera() {   // what concerns only how the land is looked at, not i
 }
 function showRows() {   // only the settings that apply
   document.querySelectorAll('.row.limited').forEach(r => { r.hidden = mode() === 'deep'; });
-  $('opt-arithmetic').options[0].disabled = !Number.isInteger(power); $('opt-arithmetic').value = mode();
+  $('opt-arithmetic').options[0].disabled = !deepest(); $('opt-arithmetic').value = mode();
   for (const { value } of $('opt-coloring').options)
     document.querySelectorAll('.row.' + value).forEach(r => { r.hidden = $('opt-coloring').value !== value; });
   const adapts = $('opt-adapt').checked;
@@ -3631,18 +4883,50 @@ const computeAgain = () => { vicinity.view = null; forgetPast(); if (view) { set
 /* The function has been changed: nothing that was computed before may be mixed with what comes now, but the last picture stays on the screen until the next one is ready */
 const allowed = p => p >= +$('opt-power').min && p <= +$('opt-power').max;
 function setPower(p) {
-  if (!allowed(p) || p === power) { $('opt-power').value = power; return; }
+  if (!allowed(p) || p === power && !fn.formula) { $('opt-power').value = power; return; }
   if (gesture) endGesture(true);
   $('opt-power').value = $('opt-power-slider').value = p; $('val-exponent').textContent = p;
   setFunction(p, null);
 }
-function setFunction(p, c) {
-  const other = p !== power;
-  power = p; fn = { power: p, c };
+function setFormula(formula) {
+  if (sameFormula(formula, fn.formula)) return;
+  if (gesture) endGesture(true);
+  setFunction(power, null, formula);
+}
+function setFunction(p, c, formula = null) {
+  const another = !sameFormula(formula, fn.formula), other = p !== power || another;
+  power = p; fn = { power: p, c, formula };
+  if (another) { rates.formula = rates.deepFormula = 1000; if (formula && julia.linked === 'match') link('same'); showFunction(); }
   whole.view = vicinity.view = null; forgetPast(); trail.length = 0; if (other) showRows();
   if (calc.orbits.length) renewOrbits();
-  if (view) { const now = views[at] === view; setView(view.home ? homeView() : { ...view }); if (now) views[at] = view; }
+  if (view) { const now = views[at] === view; setView(view.home || another ? homeView() : { ...view }); if (now) views[at] = view; }   // (a formula has nothing to do with the one before: it begins with the whole set)
 }
+/* The menu Function */
+let functionAsked = 0;
+function showFunction() {
+  const f = fn.formula;
+  $('opt-function').value = f ? 'own' : 'power'; showFunctionRows();
+  if (f) { $('formula-text').value = f.text; $('formula-start').value = f.startText; $('formula-slope').textContent = `f_z = ${asText(f.byZ)}`; $('formula-about').textContent = f.about + (f.forDeep ? ' You can zoom in without limit.' : ' It is computed in double precision, good to a magnification of about 10^12.') + (f.growth ? '' : ' Infinity does not attract all orbits far out, so the distances are only roughly right.'); }
+  $('opt-link').options[2].disabled = !!f; showOrbits();
+}
+function showFunctionRows() {
+  const own = $('opt-function').value === 'own';
+  document.querySelectorAll('.own-function').forEach(r => { r.hidden = !own; }); document.querySelectorAll('.power-function').forEach(r => { r.hidden = own; });
+}
+async function useFormula(start) {
+  const number = ++functionAsked;
+  try {
+    const f = await formulaFor({ text: $('formula-text').value, start });
+    if (number === functionAsked && !film) { setFormula(f); showFunction(); }
+  } catch (e) {
+    if (number !== functionAsked) return;
+    log(`The formula ${$('formula-text').value}, ${start || 'without a starting point'}: ${e.message}`); $('formula-slope').textContent = ''; $('formula-about').textContent = `This formula cannot be used: ${e.message}.`;
+  }
+}
+$('formula-text').addEventListener('change', () => { $('formula-text').blur(); $('formula-start').value = ''; useFormula(''); });
+$('formula-start').addEventListener('change', () => { $('formula-start').blur(); useFormula($('formula-start').value.trim()); });
+$('opt-function').addEventListener('input', () => { showFunctionRows(); if ($('opt-function').value === 'own') useFormula($('formula-start').value.trim()); else { functionAsked++; setPower(power); } });
+showFunctionRows();
 $('opt-power').addEventListener('change', () => setPower(+$('opt-power').value));
 $('opt-power-slider').addEventListener('input', () => { powering = true; setPower(+$('opt-power-slider').value); });
 $('opt-power-slider').addEventListener('change', () => { powering = false; computeAgain(); });
@@ -3691,13 +4975,21 @@ const RABBIT = { x: toFixedPoint(-0.1226, 64), y: toFixedPoint(0.7449, 64), p: 6
 const julia = { shown: 'off', window: null, popup: null, follows: true, c: RABBIT, cursor: null, told: null, kept: null, linked: 'own', shared: null };   // window: the functions of the Julia page; kept: its scene, for when it moves; linked: own, same or match, see THE SAME VIEW IN BOTH WINDOWS; shared: what they showed when that was last seen to
 const complexText = (re, im) => `${+re.toPrecision(6)} ${im < 0 ? '\u2212' : '+'} ${+Math.abs(im).toPrecision(6)}i`.replace(/^-/, '\u2212');
 const pointFrom = (dx, dy) => { const v = makeView(view.x, view.y, view.p, view.unit); return { x: v.x + lengthOf(dx, v.unit, v.p), y: v.y - lengthOf(dy, v.unit, v.p), p: v.p }; };
-const setJulia = (p, c) => film ? null : setFunction(p, { ...c, re: toNumber(c.x, c.p), im: toNumber(c.y, c.p) });
+let juliaAsked = null;   // the last call that waits for its formula to be compiled
+function setJulia(p, c, given = null) {   // given: a formula, as the main page knows it
+  if (film) return;
+  const point = { ...c, re: toNumber(c.x, c.p), im: toNumber(c.y, c.p) }, f = given && formulas.get(formulaKey(given));
+  if (!given || f) { juliaAsked = null; setFunction(p, point, f); return; }
+  juliaAsked = { p, c, given };
+  formulaFor(given).then(() => { const q = juliaAsked; if (q && formulas.has(formulaKey(q.given))) setJulia(q.p, q.c, q.given); }).catch(e => { log('Julia set: ' + e.message); say(e.message); });
+}
 
+const juliaPage = () => `${location.pathname}?julia&v=${/\d+$/.exec($('app-version').textContent)}`;   // (with the version, so that the browser does not take an older page from its cache)
 function showJulia(how) {
   if (julia.window) try { julia.kept = julia.window.describe() || julia.kept; } catch (e) { log('Julia set: ' + e.message); }   // (its window may have been closed)
   julia.window = julia.told = julia.shared = null; letLoose();
   if (how === 'window') {
-    julia.popup = open(location.pathname + '?julia', 'fractals-julia', `popup,width=${Math.round(screen.availWidth / 2)},height=${Math.round(screen.availHeight / 2)}`);
+    julia.popup = open(juliaPage(), 'fractals-julia', `popup,width=${Math.round(screen.availWidth / 2)},height=${Math.round(screen.availHeight / 2)}`);
     if (!julia.popup) { say('The browser did not allow another window.'); how = 'panel'; }
   } else if (julia.popup) { julia.popup.close(); julia.popup = null; }
   const panel = $('julia'), frame = panel.querySelector('iframe');
@@ -3705,7 +4997,7 @@ function showJulia(how) {
   panel.hidden = how !== 'panel';
   if (how === 'panel') {
     if (!panel.style.width) { const w = stage.clientWidth, h = stage.clientHeight; placeJulia(0.6 * w, 0.5 * h, 0.4 * w - 12, 0.5 * h - 12); }
-    panel.append(Object.assign(document.createElement('iframe'), { src: location.pathname + '?julia', allow: 'fullscreen' }));
+    panel.append(Object.assign(document.createElement('iframe'), { src: juliaPage(), allow: 'fullscreen' }));
   }
   julia.shown = how; showChoice(); showPointRows(); log('Julia set: ' + how);
 }
@@ -3744,16 +5036,19 @@ function fixJulia(c) { if (julia.shown === 'off') return; julia.c = c; follow(fa
 /* From the Julia page: it is ready; it has loaded a scene with another c; a key that concerns both was pressed there */
 window.juliaReady = functions => {
   julia.window = functions; julia.told = julia.shared = null;
-  if (julia.kept) { try { functions.load(julia.kept); } catch (e) { log('Julia set: ' + e.message); } }
+  if (julia.kept) { const failed = e => log('Julia set: ' + e.message); try { Promise.resolve(functions.load(julia.kept)).catch(failed); } catch (e) { failed(e); } }
   julia.kept = null;
 };
-window.juliaChose = (p, c) => { if (julia.kept) return; setPower(p); fixJulia(c); };
+window.juliaChose = (p, c, given) => {
+  if (julia.kept) return;
+  if (given) formulaFor(given).then(f => { setFormula(f); fixJulia(c); }).catch(e => log(e.message)); else { setPower(p); fixJulia(c); }
+};
 /* An orbit has been begun in the Julia window: it belongs to the present c, which therefore stays */
 window.juliaHold = () => { if (julia.follows) { log('c is fixed'); julia.follows = false; showPoint(); } };
 window.juliaKey = key => {
   if (key === 'w') showJulia(julia.shown === 'window' ? 'panel' : 'window');
   else if (julia.shown === 'off') { showJulia('panel'); if (key === 'l') link('same'); }
-  else if (key === 'l') link({ own: 'same', same: 'match', match: 'own' }[julia.linked]);
+  else if (key === 'l') link({ own: 'same', same: fn.formula ? 'own' : 'match', match: 'own' }[julia.linked]);
   else follow(!julia.follows);
 };
 /* In every frame of the main page */
@@ -3768,7 +5063,7 @@ function juliaStep() {
   }
   const told = julia.told;
   if (!told || told.c !== julia.c || told.fn !== fn) {
-    if (julia.window) julia.window.set(power, julia.c);
+    if (julia.window) julia.window.set(power, julia.c, fn.formula && fn.formula.given);
     julia.told = { c: julia.c, fn, window: julia.window }; showPoint();
   } else if (told.window !== julia.window) julia.told = null;
   placeMarker(julia.c, julia.follows);
@@ -3797,7 +5092,7 @@ function take(s, match) {
   if (focal() !== s.lens || stance().glass.join() !== s.glass.join()) { $('opt-lens').value = s.lens; ['opt-fisheye', 'opt-circular', 'opt-up'].forEach((id, i) => { $(id).checked = s.glass[i]; }); showCamera(); }
   if (+$('opt-tilt').value !== s.tilt || +$('opt-turn').value !== s.turn) { $('opt-tilt').value = s.tilt; $('opt-turn').value = s.turn; showCamera(); }
   if (led) { if (ledOnLand) [camera.tilt, , camera.lens, camera.bend, camera.rim, camera.skyward] = s.now; camera.turn = around(s.now[1] + camera.extra); dirty = true; wakeUp(); }   // (it does not glide there by itself, or it would lag behind)
-  if (led && ALTITUDES[$('opt-altitude').value].pixels) scaleLift(ratio(view.unit, v.unit));
+  if (led && ALTITUDES[$('opt-altitude').value].pixels && !apart(view, v)) scaleLift(ratio(view.unit, v.unit));   // (after a jump to another depth the ratio can be infinite)
   if (g) {
     const x = (g.x - s.W / 2) / k + W / 2, y = (g.y - s.H / 2) / k + H / 2;
     gesture = { kind: 'zoom', led: true, out: g.out, speed: s.speed, x, y, outside: x < 0 || x > W || y < 0 || y > H, anchor: g.anchor && { ...carry(g.anchor), px: x, py: y } };
@@ -3857,6 +5152,7 @@ function shareView() {
   if (julia.linked === 'match') { const { re, im } = match(); $('julia-match').textContent = `Near z = c: ${+Math.hypot(re, im).toPrecision(3)} times as large, turned by ${Math.round(Math.atan2(im, re) * 180 / Math.PI)}\u00b0.`; }
 }
 function link(how) {
+  if (how === 'match' && fn.formula) how = 'same';   // (the factor is known for z^p + c only)
   if (how !== julia.linked) log({ own: 'Each window has its own view', same: 'Both windows show the same rectangle', match: 'The Julia window is turned and scaled to match' }[how]);
   julia.linked = how; julia.shared = null; $('opt-link').value = how; showPointRows();
   if (how === 'own') { letLoose(); if (julia.window) julia.window.letLoose(); }
@@ -3881,6 +5177,7 @@ function showPoint() {
 /* What the orbit of 0 does, in ordinary numbers. By Fatou's theorem an attracting cycle attracts it, so the cycle is found that way (Brent). It can also
    land on a repelling one exactly, as far as these numbers can tell (at the Misiurewicz points) */
 function kindOf(re, im) {
+  if (fn.formula) return kindOfFormula(re, im);
   const radius = 2 ** (8 / (power - 1)), whole = Number.isInteger(power), MOST = 5000;
   let x = 0, y = 0, a = 0, b = 0, mark = 0, growth = 0;   // growth: the logarithm of the derivative since `mark`
   for (let n = 1; n <= MOST; n++) {
@@ -3895,6 +5192,18 @@ function kindOf(re, im) {
     if ((n & (n - 1)) === 0) { a = x; b = y; mark = n; growth = 0; }
   }
   return `undecided (0 has not escaped after ${MOST.toLocaleString('en-US')} steps)`;
+}
+function kindOfFormula(re, im) {   // the same for the starting point of a formula
+  const f = fn.formula, MOST = 5000; let [x, y] = f.startAt(0, 0, re, im), a = x, b = y, mark = 0, growth = 0, large = false;
+  for (let n = 1; n <= MOST; n++) {
+    const [u, v, p, q] = f.withSlope(x, y, re, im), r = Math.hypot(u, v);
+    growth += Math.log2(Math.hypot(p, q)); x = u; y = v;
+    if (!(r < 1e150) || r > f.radius && (f.growth || large)) return `the starting point escapes after ${n} steps`;
+    large = r > LOST;
+    if (Math.hypot(x - a, y - b) < 1e-11 * Math.max(1, r)) { const period = n - mark, cycle = period === 1 ? 'fixed point' : `cycle of period ${period}`; return growth > 0 ? `the starting point lands on a repelling ${cycle}` : `attracting ${cycle}`; }
+    if ((n & (n - 1)) === 0) { a = x; b = y; mark = n; growth = 0; }
+  }
+  return `undecided (the starting point has not escaped after ${MOST.toLocaleString('en-US')} steps)`;
 }
 if (!JULIA) {
   showPointRows();
@@ -3912,7 +5221,7 @@ if (!JULIA) {
 }
 
 /* ======================== CALCULATOR ========================
-   Shows single orbits: y_0 = 0, y_(n+1) = y_n^p + c in the main window, where a click chooses c; in a Julia window c is the same for all, and a click chooses y_0. The orbits lie in the plane of z,
+   Shows single orbits: y_0 = 0 (or the starting point of the formula), y_(n+1) = y_n^p + c (or f(y_n, c)) in the main window, where a click chooses c; in a Julia window c is the same for all, and a click chooses y_0. The orbits lie in the plane of z,
    and are drawn over the picture, at the same coordinates.
    The panel shows y_i and y_(i+1) of the current orbit, the one begun last, for i = calc.at. */
 /* ---- the orbit ----
@@ -3932,14 +5241,14 @@ function short(x, y, e) {   // as doubles; what is too large for them keeps its 
 }
 class Orbit {
   /* start: the first number, c: what is added, both { x, y, d }; places: those of the scene; goal: the last n that is wanted */
-  constructor(start, c, p, places, goal) {
-    Object.assign(this, { start, c, p, places, goal, whole: Number.isInteger(p), P: Math.max(128, places + 64), terms: [], X: [], Y: [], uncertain: Infinity, restarts: 0 });
+  constructor(start, c, p, places, goal, formula = null) {   // start: null for the starting point of the formula
+    Object.assign(this, { start, c, p, places, goal, formula, whole: !formula && Number.isInteger(p), P: Math.max(128, places + 64), terms: [], X: [], Y: [], uncertain: Infinity, restarts: 0 });
     const [re, im] = short(...placed(c, 1000), -1000n);
-    this.re = re; this.im = im; this.radius = Math.max(2 ** (1 / (p - 1)), Math.hypot(re, im));   // beyond it, and if |y| >= |c|, |y| grows without end
+    this.re = re; this.im = im; this.radius = formula ? formula.circle(re, im) || formula.radius : Math.max(2 ** (1 / (p - 1)), Math.hypot(re, im));   // beyond it, and if |y| >= |c|, |y| grows without end
     this.begin();
   }
   begin() {
-    this.n = -1; this.escaped = this.cycle = null; this.mark = 0; this.growth = 0; this.error = 0; this.ended = false;
+    this.n = -1; this.escaped = this.cycle = null; this.mark = 0; this.growth = 0; this.error = 0; this.ended = this.large = false;
     this.runs = this.whole ? [this.P, this.P + 64].map(P => ({ P, e: BigInt(-P), z: null, c: placed(this.c, P) })) : null;
   }
   power(x, y) {   // of whole numbers
@@ -3970,7 +5279,13 @@ class Orbit {
     return z;
   }
   inDoubles() {
-    const p = this.p, i = this.n, z = this.now;
+    const p = this.p, i = this.n, z = this.now, f = this.formula;
+    if (f) {
+      if (i < 0) { const [x, y] = this.start ? short(...placed(this.start, 1000), -1000n) : f.startAt(0, 0, this.re, this.im); this.error = 2 ** -52 * Math.hypot(x, y); return this.now = { x, y }; }
+      const [x, y, a, b] = f.withSlope(z.x, z.y, this.re, this.im); this.slope = Math.hypot(a, b);
+      this.error = this.slope * (this.error + 2 ** -52 * Math.hypot(z.x, z.y)) + 2 ** -50 * Math.hypot(x, y);
+      return this.now = { x, y };
+    }
     if (i < 0) { [this.re0, this.im0] = short(...placed(this.start, 1000), -1000n); this.error = 2 ** -53 * Math.hypot(this.re0, this.im0); return this.now = { x: this.re0, y: this.im0 }; }
     if (z.r === undefined) {
       const r = Math.hypot(z.x, z.y), l = p * Math.log2(r), a = p * Math.atan2(z.y || 0, z.x);
@@ -3994,6 +5309,7 @@ class Orbit {
     } else {
       const w = this.inDoubles(), polar = w.r !== undefined;
       if (polar && !(w.r < 2 ** 900)) { this.ended = true; return true; }
+      if (!polar && !(Math.hypot(w.x, w.y) < 1e300)) { this.ended = true; if (this.escaped === null) this.escaped = this.n + 1; return true; }   // (it can come there in one step)
       const k = polar ? Math.floor(w.r) : 0, s = polar ? 2 ** (w.r - k) : 1, [x, y] = polar ? [s * Math.cos(w.a), s * Math.sin(w.a)] : [w.x, w.y];
       z = { x: toFixedPoint(x, 128), y: toFixedPoint(y, 128), e: BigInt(k) - 128n };
       if (this.error > SHOWN * (polar ? 1 : Math.hypot(x, y))) this.uncertain = Math.min(this.uncertain, this.n + 1);
@@ -4015,10 +5331,11 @@ class Orbit {
   }
   watch(n, z, X, Y) {
     const r = Math.hypot(X, Y), near = Math.abs(r - this.radius) < 1e-12 && this.p === 2 && this.radius === 2;
-    if (near ? z.x * z.x + z.y * z.y > 4n << BigInt(-2n * z.e) : r > this.radius) { this.escaped = n; this.cycle = null; return; }
+    if (this.formula) { if (r > this.radius && (this.formula.growth || this.large)) { this.escaped = n; this.cycle = null; return; } this.large = r > LOST; }
+    else if (near ? z.x * z.x + z.y * z.y > 4n << BigInt(-2n * z.e) : r > this.radius) { this.escaped = n; this.cycle = null; return; }
     if (this.cycle) return;
     if (n) {
-      this.growth += Math.log2(this.p) + (this.p - 1) * Math.log2(Math.hypot(this.X[n - 1], this.Y[n - 1]));
+      this.growth += this.formula ? Math.log2(this.slope) : Math.log2(this.p) + (this.p - 1) * Math.log2(Math.hypot(this.X[n - 1], this.Y[n - 1]));
       const m = this.mark;
       if (Math.hypot(X - this.X[m], Y - this.Y[m]) <= 1e-5 * r) {
         const o = this.terms[m], [dx, dy] = short(z.x - o.x, z.y - o.y, z.e), d = Math.hypot(dx, dy), exact = z.x === o.x && z.y === o.y;
@@ -4098,7 +5415,9 @@ function beginOrbit(what, more = {}) {
   o.run.advance(100); showOrbits();
   log(`Orbit of ${complexDigits(o.run.terms[JULIA ? 0 : 1] || o.run.terms[0])}`);
 }
-const runOf = (o, goal) => new Orbit(JULIA ? o.what : ORIGIN, JULIA ? asFraction(fn.c) : o.what, power, o.scene.view.p, goal);
+const runOf = (o, goal) => new Orbit(JULIA ? o.what : fn.formula ? null : ORIGIN, JULIA ? asFraction(fn.c) : o.what, power, o.scene.view.p, goal, fn.formula);
+/* The circle for Vicinity */
+const radiusFor = o => o ? o.run.radius : fn.formula ? fn.formula.circle(...(JULIA ? [fn.c.re, fn.c.im] : TRIALS[0])) || fn.formula.radius : bound(power);
 /* The function has changed: the same starting points, with as many steps as before */
 function renewOrbits() {
   for (const o of calc.orbits) { const { goal, n } = o.run; o.run = runOf(o, goal === Infinity ? goal : Math.max(DRAWN, n)); o.run.advance(2); }
@@ -4181,7 +5500,7 @@ function goLocal() {
 }
 function goGlobal() { calc.circle = false; showScene('global', homeView()); }
 function goVicinity() {
-  const o = current(), h = 1.1 * 2 * (o ? o.run.radius : bound(power)) / Math.min(W, H);
+  const o = current(), h = 1.1 * 2 * (radiusFor(o)) / Math.min(W, H);
   calc.circle = true; showScene('vicinity', makeView(0n, 0n, 64, scaled(h)), { tilt: 0, turn: +$('opt-turn').value });
 }
 function showScene(name, v, angles) {
@@ -4205,11 +5524,12 @@ function toggleCalculator() {
 const verdict = o => {
   const { run } = o, name = JULIA ? 'y\u2080' : 'c', set = JULIA ? 'the filled Julia set' : 'the set', steps = n => n.toLocaleString('en-US'), n = run.terms.length - 1;
   let s;
-  if (run.escaped !== null) s = `Leaves the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(run.escaped)} and goes to infinity: ${name} is outside ${set}.`;
+  if (run.escaped !== null && run.formula && !run.formula.growth) s = `Escapes at n = ${steps(run.escaped)}: ${name} is outside ${set}.`;
+  else if (run.escaped !== null) s = `Leaves the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(run.escaped)} and goes to infinity: ${name} is outside ${set}.`;
   else if (run.cycle) { const { period: q, attracts } = run.cycle, what = q === 1 ? 'a fixed point' : `a cycle of length ${steps(q)}`; s = attracts ? `Approaches ${what}: ${name} is inside ${set}.` : `Lands exactly on ${what} that repels: ${name} is on the boundary of ${set}.`; }
   else if (run.busy && run.goal === Infinity) s = `${steps(n)} steps so far \u2026 Esc stops.`;
   else if (o.stuck === n) s = `Still undecided after ${steps(n)} steps, and no longer reaching new pixels. \u201corbit\u201d goes on.`;
-  else s = `Still inside the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(n)}.`;
+  else s = run.formula && !run.formula.growth ? `Has not escaped at n = ${steps(n)}.` : `Still inside the circle |y| = ${+run.radius.toPrecision(6)} at n = ${steps(n)}.`;
   if (run.uncertain <= calc.at + 1) s += ` From n = ${steps(run.uncertain)} on, double precision does not give all six digits.`;
   return s;
 };
@@ -4245,7 +5565,7 @@ function showOrbits() {
   });
   $('calc-back').disabled = !o || !calc.at; $('calc-ahead').disabled = $('calc-orbit').disabled = $('calc-play').disabled = $('calc-local').disabled = !o;
   $('calc-play').textContent = calc.playing === null ? 'play' : 'pause';
-  $('calc-line').classList.toggle('off', !calc.line); $('calc-arrows').classList.toggle('off', !calc.arrows); $('calc-arrows').disabled = !calc.line; $('calc-hover').classList.toggle('on', calc.hover); showPlace();
+  $('calc-line').classList.toggle('off', !calc.line); $('calc-arrows').classList.toggle('off', !calc.arrows); $('calc-arrows').disabled = !calc.line; $('calc-hover').classList.toggle('on', calc.hover); $('calc-vicinity').disabled = !!fn.formula && !fn.formula.growth; showPlace();   // (without a power's growth there is no such circle)
   const list = [...new Set(calc.orbits.map(q => q.color))], key = list.map(c => c.name).join();
   if (color2.dataset.key !== key) {
     color2.replaceChildren(new Option('Auto', 'auto'), ...list.map(c => { const q = new Option(c.name, c.value); Object.assign(q.style, { background: '#102040', color: c.value }); return q; })); color2.dataset.key = key;
@@ -4353,7 +5673,7 @@ function drawOrbits() {
   if (current()) strokeBoth(c, bigger, colorFor(current()), 3);
   calc.drawnAt = performance.now(); calc.cost = calc.drawnAt - start;
 }
-const circleRadius = () => { const o = current(); return ratio(scaled(o ? o.run.radius : bound(power)), view.unit); };   // in pixels
+const circleRadius = () => { const o = current(); return ratio(scaled(radiusFor(o)), view.unit); };   // in pixels
 function drawCircle(c, [x, y]) {   // what is outside is covered with a color that differs from those of the picture
   const r = circleRadius(), all = new Path2D();
   if (!(r < 2 ** 20)) return;   // (so far inside, the circle is far away)
